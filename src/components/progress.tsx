@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { ProgressView } from "@/lib/streak.ts";
 import { FlameIcon } from "./icons";
 
@@ -10,17 +10,19 @@ export function Progress({
   view,
   dateLabel,
   actions,
+  ref,
 }: {
   view: ProgressView | null;
   dateLabel?: string;
   actions?: ReactNode;
+  ref?: Ref<HTMLElement>;
 }) {
   const label = view?.stage === "cycle" ? "Ciclo de 7 dias" : "Primeiros 3 dias";
   const goal = view?.goal ?? 3;
   const active = (view?.streakDays ?? 0) > 0;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-stone-200/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
+    <header ref={ref} className="sticky top-0 z-20 border-b border-stone-200/60 bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-lg">
       <div className="mx-auto w-full max-w-xl px-5 pt-4 pb-3.5">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">

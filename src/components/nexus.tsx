@@ -71,20 +71,20 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const MAIN =
   "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(var(--footer-height,calc(4rem+env(safe-area-inset-bottom)))+2rem)]";
 
-function useFooterHeight() {
-  const footer = useRef<HTMLDivElement>(null);
+function useHeightVar<T extends HTMLElement>(name: string) {
+  const ref = useRef<T>(null);
   useLayoutEffect(() => {
-    const el = footer.current;
+    const el = ref.current;
     if (!el) return;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty("--footer-height", `${el.offsetHeight}px`));
+    const observer = new ResizeObserver(() => root.style.setProperty(name, `${el.offsetHeight}px`));
     observer.observe(el, { box: "border-box" });
     return () => {
       observer.disconnect();
-      root.style.removeProperty("--footer-height");
+      root.style.removeProperty(name);
     };
-  }, []);
-  return footer;
+  }, [name]);
+  return ref;
 }
 
 export function Nexus() {
@@ -111,7 +111,8 @@ function App() {
   useReminders(state.tasks, today);
 
   const [tab, setTab] = useState<Tab>("today");
-  const footer = useFooterHeight();
+  const footer = useHeightVar<HTMLDivElement>("--footer-height");
+  const header = useHeightVar<HTMLElement>("--header-height");
   const [typing, setTyping] = useState(false);
 
   const setTasks = (fn: (tasks: Task[]) => Task[]) => setState((s) => ({ ...s, tasks: fn(s.tasks) }));
@@ -142,7 +143,7 @@ function App() {
 
   return (
     <LinksProvider value={{ goals: state.goals, tasks: state.tasks, completions: state.completions, today }}>
-      <Progress view={view} dateLabel={dateLabel} actions={<ThemeToggle />} />
+      <Progress ref={header} view={view} dateLabel={dateLabel} actions={<ThemeToggle />} />
       <main className={MAIN}>
         {tab === "tasks" ? (
           <TasksPanel
