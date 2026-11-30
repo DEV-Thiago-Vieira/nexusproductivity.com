@@ -177,6 +177,7 @@ function App() {
           <TasksPanel
             tasks={state.tasks}
             today={today}
+            onMove={listProps.onMove}
             onUpdate={listProps.onUpdate}
             onRemove={listProps.onRemove}
           />
