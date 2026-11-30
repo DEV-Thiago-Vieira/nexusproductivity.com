@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays } from "./dates.ts";
 import { ALL_WEEKDAYS } from "./schedule.ts";
-import { dayStatus, progressView, rollover } from "./streak.ts";
+import { completesCycle, cyclesIn, dayStatus, progressView, rollover } from "./streak.ts";
 import type { AppState, Task, Weekday } from "./types.ts";
 
 const D0 = "2026-01-01"; // quinta-feira
@@ -188,7 +188,7 @@ test("a cada X dias: calendário fixo; se não fizer, o dia zera e ela volta no 
 // --- Comportamento já existente ---
 
 test("estatísticas: atual zera ao falhar, melhor e totais ficam", () => {
-  let s = days(start(), 12); // 12 dias: 3 de aquecimento + 9 (1 ciclo)
+  let s = days(start(), 12);
   assert.deepEqual(stats(s), { atual: [12, 1], melhor: [12, 1], total: 1, dias: 12 });
 
   s = nextDay(s); // falhou
@@ -219,7 +219,7 @@ test("rollover remove normais e agendadas concluídas em dias anteriores", () =>
   );
 });
 
-test("sequência: 3 dias de aquecimento e depois ciclos de 7", () => {
+test("sequência: os 3 dias iniciais são a primeira meta e contam para o primeiro ciclo de 7", () => {
   let s = start();
   const seen: string[] = [view(s)];
   for (let day = 0; day < 12; day++) {
@@ -232,28 +232,31 @@ test("sequência: 3 dias de aquecimento e depois ciclos de 7", () => {
     "0/3 c0",
     "1/3 c0", "1/3 c0",
     "2/3 c0", "2/3 c0",
-    "3/3 c0", "0/7 c0",
-    "1/7 c0", "1/7 c0",
-    "2/7 c0", "2/7 c0",
-    "3/7 c0", "3/7 c0",
+    "3/3 c0", "3/7 c0",
     "4/7 c0", "4/7 c0",
     "5/7 c0", "5/7 c0",
     "6/7 c0", "6/7 c0",
     "7/7 c1", "0/7 c1",
     "1/7 c1", "1/7 c1",
     "2/7 c1", "2/7 c1",
+    "3/7 c1", "3/7 c1",
+    "4/7 c1", "4/7 c1",
+    "5/7 c1", "5/7 c1",
   ]);
 });
 
-test("ciclos se repetem indefinidamente", () => {
-  const s = days(start(), 3 + 7 * 3);
+test("ciclos fecham em múltiplos de 7 e se repetem indefinidamente", () => {
+  assert.deepEqual([7, 14, 21].map(completesCycle), [true, true, true]);
+  assert.deepEqual([0, 3, 10, 13].map(completesCycle), [false, false, false, false]);
+  assert.deepEqual([0, 6, 7, 13, 14, 24].map(cyclesIn), [0, 0, 1, 1, 2, 3]);
+  const s = days(start(), 7 * 3);
   assert.equal(view(s), "0/7 c3");
 });
 
 test("dia não concluído zera a sequência mas mantém o total de ciclos", () => {
   let s = days(start(), 12);
-  assert.equal(view(s), "2/7 c1");
-  s = nextDay(s); // dia sem concluir
+  assert.equal(view(s), "5/7 c1");
+  s = nextDay(s);
   assert.equal(view(s), "0/3 c1");
 });
 

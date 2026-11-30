@@ -2,7 +2,7 @@
 
 **Tarefas do dia e uma sequência que te mantém constante.**
 
-O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia central: separar o que é *importante fazer hoje* do resto, e transformar a constância em uma sequência de dias. Você marca o que é prioritário, conclui, e o medidor no topo avança — 3 dias de aquecimento e depois ciclos de 7. As tarefas podem ser ligadas a objetivos com início e fim, que mostram o quanto você avançou.
+O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia central: separar o que é *importante fazer hoje* do resto, e transformar a constância em uma sequência de dias. Você marca o que é prioritário, conclui, e o medidor no topo avança — primeiro uma meta de 3 dias, que já conta para o primeiro ciclo de 7, e depois ciclos de 7 dias. As tarefas podem ser ligadas a objetivos com início e fim, que mostram o quanto você avançou.
 
 🔗 **Acesse:** [nexusproductivity.com](https://nexusproductivity.com)
 
@@ -19,7 +19,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
   - **Agendada:** aparece a partir de uma data e, se passar do dia sem ser concluída, é marcada como **atrasada**.
 - **Horário opcional** em agendadas e periódicas: a tarefa aparece desde o início do dia e o app avisa no horário com uma notificação (enquanto estiver aberto).
 - **Prioridade:** qualquer tarefa pode ser prioritária. São as prioritárias que decidem se o dia conta para a sequência (veja a regra abaixo).
-- **Sequência diária:** medidor de 3 dias de aquecimento seguido de ciclos de 7 dias, com estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
+- **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
 - **Organização:** abas Hoje / Objetivos, listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.

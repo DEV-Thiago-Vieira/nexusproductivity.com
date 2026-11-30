@@ -24,7 +24,7 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 - Criar, editar e remover tarefas.
 - Tipos: **normal** (permanece até ser concluída) e **recorrente** (volta desmarcada no dia seguinte).
-- Medidor de sequência: meta inicial de 3 dias, seguida de ciclos de 7 dias repetidos indefinidamente.
+- Medidor de sequência: meta inicial de 3 dias, seguida de ciclos de 7 dias repetidos indefinidamente. Desde a v1.3 os 3 dias iniciais contam para o primeiro ciclo (ciclos fecham nos dias 7, 14, 21…).
 - Falhar um dia zera a sequência.
 - Dados salvos no `localStorage`.
 - Deploy na Vercel com domínio próprio.

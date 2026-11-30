@@ -122,8 +122,8 @@ test("progressTotals: sequência com a prévia de hoje, ciclos, dias e objetivos
     streakDays: 10,
     streakCycles: 1,
     bestDays: 15,
-    bestCycles: 1,
-    totalCycles: 3,
+    bestCycles: 2,
+    totalCycles: 2,
     completedDays: 41,
     goalsDone: 1,
   });

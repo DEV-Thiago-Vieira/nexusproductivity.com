@@ -18,14 +18,12 @@ export function dayStatus(tasks: Task[], day: DayKey): DayStatus {
   return tasks.some((t) => t.doneOn === day) ? "done" : "failed";
 }
 
-/** Um ciclo de 7 se completa quando a sequência chega a 3 + 7k dias (k ≥ 1). */
 export function completesCycle(length: number): boolean {
-  return length > WARMUP_DAYS && (length - WARMUP_DAYS) % CYCLE_DAYS === 0;
+  return length > 0 && length % CYCLE_DAYS === 0;
 }
 
-/** Quantos ciclos de 7 completos cabem numa sequência de `length` dias. */
 export function cyclesIn(length: number): number {
-  return length > WARMUP_DAYS ? Math.floor((length - WARMUP_DAYS) / CYCLE_DAYS) : 0;
+  return Math.floor(length / CYCLE_DAYS);
 }
 
 /**
@@ -94,14 +92,11 @@ export function progressView(streak: Streak, tasks: Task[], today: DayKey): Prog
     completedDays: streak.completedDays + (todayDone ? 1 : 0),
   };
 
-  if (length <= WARMUP_DAYS) {
-    if (length === WARMUP_DAYS && !todayDone) {
-      return { stage: "cycle", current: 0, goal: CYCLE_DAYS, ...stats };
-    }
+  if (length < WARMUP_DAYS || (length === WARMUP_DAYS && todayDone)) {
     return { stage: "warmup", current: length, goal: WARMUP_DAYS, ...stats };
   }
 
-  const current = ((length - WARMUP_DAYS - 1) % CYCLE_DAYS) + 1;
+  const current = ((length - 1) % CYCLE_DAYS) + 1;
   if (current === CYCLE_DAYS && !todayDone) {
     return { stage: "cycle", current: 0, goal: CYCLE_DAYS, ...stats };
   }
