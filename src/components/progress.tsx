@@ -27,13 +27,13 @@ export function Progress({
             <p className="text-lg leading-tight font-bold tracking-tight text-stone-900">Nexus</p>
             <p className="truncate text-[13px] text-stone-500 first-letter:uppercase">{dateLabel ?? " "}</p>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex shrink-0 items-center gap-1">
             <span
-              className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold tabular-nums transition-colors ${
+              className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm font-bold whitespace-nowrap tabular-nums transition-colors ${
                 active ? "bg-red-50 text-red-600" : "bg-stone-100 text-stone-400"
               }`}
             >
-              <FlameIcon className="size-4" />
+              <FlameIcon className="size-4 shrink-0" />
               {view ? days(view.streakDays) : "–"}
             </span>
             {actions}
@@ -51,7 +51,7 @@ export function Progress({
               />
             ))}
           </span>
-          <span className="shrink-0 text-[13px] text-stone-500">
+          <span className="shrink-0 text-[13px] whitespace-nowrap text-stone-500">
             <span className="font-bold text-stone-900 tabular-nums">{view ? `${view.current}/${view.goal}` : "–"}</span>{" "}
             · {label}
           </span>
