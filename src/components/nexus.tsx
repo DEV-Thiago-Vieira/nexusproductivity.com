@@ -129,6 +129,15 @@ function App() {
   useReminders(state.tasks, today);
 
   const [tab, setTab] = useState<Tab>("today");
+  const scrollByTab = useRef<Partial<Record<Tab, number>>>({});
+  const changeTab = (next: Tab) => {
+    if (next === tab) return;
+    scrollByTab.current[tab] = window.scrollY;
+    setTab(next);
+  };
+  useLayoutEffect(() => {
+    window.scrollTo({ top: scrollByTab.current[tab] ?? 0, behavior: "instant" });
+  }, [tab]);
   const footer = useHeightVar<HTMLDivElement>("--footer-height");
   const header = useHeightVar<HTMLElement>("--header-height");
   const [typing, setTyping] = useState(false);
@@ -231,7 +240,7 @@ function App() {
         >
           <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />
         </div>
-        <BottomNav value={tab} onChange={setTab} hideOnTouch={typing && keyboardOpen && withForm} />
+        <BottomNav value={tab} onChange={changeTab} hideOnTouch={typing && keyboardOpen && withForm} />
       </div>
     </LinksProvider>
   );
