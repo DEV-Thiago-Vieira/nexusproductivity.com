@@ -27,7 +27,9 @@ export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "nor
     initial.type === "periodic" ? initial.weekdays : [...ALL_WEEKDAYS],
   );
   const [every, setEvery] = useState(initial.type === "interval" ? initial.every : MIN_INTERVAL);
-  const [start, setStart] = useState<DayKey>(initial.type === "interval" ? initial.start : today);
+  const [start, setStart] = useState<DayKey>(
+    initial.type === "interval" ? initial.start : initial.type === "periodic" ? (initial.start ?? "") : today,
+  );
   const [date, setDate] = useState<DayKey>(initial.type === "scheduled" ? initial.date : addDays(today, 1));
   const [time, setTime] = useState(initial.type === "normal" ? "" : (initial.time ?? ""));
   const withTime = time ? { time } : {};
@@ -37,8 +39,8 @@ export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "nor
       ? { type: "scheduled", date, ...withTime }
       : kind === "periodic"
         ? mode === "interval"
-          ? { type: "interval", every, start, ...withTime }
-          : { type: "periodic", weekdays, ...withTime }
+          ? { type: "interval", every, start: start || today, ...withTime }
+          : { type: "periodic", weekdays, ...(start ? { start } : {}), ...withTime }
         : { type: "normal" };
 
   return { schedule, kind, mode, time, setKind, setMode, setWeekdays, setEvery, setStart, setDate, setTime };
@@ -76,28 +78,31 @@ export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
         </div>
 
         {schedule.type === "periodic" && (
-          <div role="group" aria-label="Dias da semana" className="flex gap-1.5">
-            {WEEKDAYS.map((d, i) => {
-              const day = i as Weekday;
-              const selected = schedule.weekdays.includes(day);
-              return (
-                <button
-                  key={d.name}
-                  type="button"
-                  aria-pressed={selected}
-                  aria-label={d.name}
-                  onClick={() => draft.setWeekdays(toggleWeekday(schedule.weekdays, day))}
-                  className={`flex size-9 items-center justify-center rounded-full text-[13px] font-semibold ring-1 transition ${
-                    selected
-                      ? "bg-red-50 text-red-600 ring-red-200"
-                      : "bg-white text-stone-400 ring-stone-200 hover:text-stone-700"
-                  }`}
-                >
-                  {d.short}
-                </button>
-              );
-            })}
-          </div>
+          <>
+            <div role="group" aria-label="Dias da semana" className="flex gap-1.5">
+              {WEEKDAYS.map((d, i) => {
+                const day = i as Weekday;
+                const selected = schedule.weekdays.includes(day);
+                return (
+                  <button
+                    key={d.name}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={d.name}
+                    onClick={() => draft.setWeekdays(toggleWeekday(schedule.weekdays, day))}
+                    className={`flex size-9 items-center justify-center rounded-full text-[13px] font-semibold ring-1 transition ${
+                      selected
+                        ? "bg-red-50 text-red-600 ring-red-200"
+                        : "bg-white text-stone-400 ring-stone-200 hover:text-stone-700"
+                    }`}
+                  >
+                    {d.short}
+                  </button>
+                );
+              })}
+            </div>
+            <StartField draft={draft} value={schedule.start ?? ""} optional />
+          </>
         )}
 
         {schedule.type === "interval" && (
@@ -116,16 +121,7 @@ export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
               />
               dias
             </label>
-            <label className="flex items-center gap-2">
-              a partir de
-              <input
-                type="date"
-                required
-                value={schedule.start}
-                onChange={(e) => draft.setStart(e.target.value)}
-                className={SMALL_INPUT}
-              />
-            </label>
+            <StartField draft={draft} value={schedule.start} />
           </div>
         )}
         <TimeField draft={draft} />
@@ -152,6 +148,35 @@ export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
   }
 
   return null;
+}
+
+function StartField({ draft, value, optional = false }: { draft: ScheduleDraft; value: DayKey; optional?: boolean }) {
+  return (
+    <div className="flex items-center gap-2 text-[13px] text-stone-500">
+      <label className="flex items-center gap-2">
+        {optional ? "A partir de" : "a partir de"}
+        <input
+          type="date"
+          required={!optional}
+          value={value}
+          onChange={(e) => draft.setStart(e.target.value)}
+          className={SMALL_INPUT}
+        />
+      </label>
+      {optional &&
+        (value ? (
+          <button
+            type="button"
+            onClick={() => draft.setStart("")}
+            className="h-8 rounded-lg px-2 font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+          >
+            Sem data
+          </button>
+        ) : (
+          <span className="text-stone-400">desde sempre</span>
+        ))}
+    </div>
+  );
 }
 
 function TimeField({ draft }: { draft: ScheduleDraft }) {

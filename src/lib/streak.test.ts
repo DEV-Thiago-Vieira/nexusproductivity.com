@@ -302,3 +302,9 @@ test("rollover grava no histórico cada dia fechado, com o total de conclusões 
   assert.deepEqual(s.history.map((h) => h.day), [D0, addDays(D0, 1), addDays(D0, 2), addDays(D0, 3)]);
   assert.equal(rollover(s, addDays(D0, 4)).history, s.history);
 });
+
+test("prioritária periódica que ainda não começou não decide o dia", () => {
+  const future: Task = { ...per("f"), type: "periodic", weekdays: ALL_WEEKDAYS, start: addDays(D0, 1) };
+  assert.equal(dayStatus([future, normal("n", D0)], D0), "done");
+  assert.equal(dayStatus([future, normal("n", addDays(D0, 1))], addDays(D0, 1)), "failed");
+});

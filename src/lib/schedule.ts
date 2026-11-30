@@ -19,7 +19,7 @@ export function appliesOn(schedule: Schedule, day: DayKey): boolean {
     case "normal":
       return true;
     case "periodic":
-      return schedule.weekdays.includes(weekdayOf(day) as Weekday);
+      return (schedule.start === undefined || day >= schedule.start) && schedule.weekdays.includes(weekdayOf(day) as Weekday);
     case "interval": {
       const n = daysBetween(schedule.start, day);
       return n >= 0 && n % schedule.every === 0;
@@ -59,7 +59,7 @@ export function isValidSchedule(schedule: Schedule): boolean {
     case "normal":
       return true;
     case "periodic":
-      return schedule.weekdays.length > 0;
+      return schedule.weekdays.length > 0 && (schedule.start === undefined || isDayKey(schedule.start));
     case "interval":
       return isValidInterval(schedule.every) && isDayKey(schedule.start);
     case "scheduled":
@@ -100,7 +100,9 @@ export function describeSchedule(schedule: Schedule, today: DayKey): string {
     case "normal":
       return "Até concluir";
     case "periodic":
-      return describeWeekdays(schedule.weekdays);
+      return schedule.start !== undefined && schedule.start > today
+        ? `${describeWeekdays(schedule.weekdays)}, a partir de ${dateLabel(schedule.start, today)}`
+        : describeWeekdays(schedule.weekdays);
     case "interval":
       return `A cada ${schedule.every} dias, desde ${dateLabel(schedule.start, today)}`;
     case "scheduled":

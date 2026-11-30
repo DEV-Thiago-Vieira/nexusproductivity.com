@@ -308,3 +308,13 @@ test("migração: objetivo já encerrado é congelado e desvinculado na primeira
   );
   assert.deepEqual(s.completions, data.completions);
 });
+
+test("migração: periódica sem data de início continua valendo desde sempre; data inválida é removida", () => {
+  const base = { id: "p", text: "p", priority: true, type: "periodic", weekdays: [1], doneOn: null, goalId: null, linkedOn: null };
+  const old = migrateTask(base);
+  assert.deepEqual(old, base);
+  assert.equal(old && "start" in old, false);
+  assert.deepEqual(migrateTask({ ...base, start: TODAY }), { ...base, start: TODAY });
+  assert.deepEqual(migrateTask({ ...base, start: "amanhã" }), base);
+  assert.deepEqual(parseState(V12, TODAY).tasks[0], JSON.parse(V12).tasks[0]);
+});

@@ -353,3 +353,9 @@ test("ao reabrir, o progresso é recalculado: conclusões únicas continuam e re
   assert.deepEqual(goalProgress(s.goals[0], s.tasks, s.completions), { done: 1, total: 4 });
   assert.equal(goalState(s.goals[0], s.tasks, s.completions, TODAY), "active");
 });
+
+test("goalProgress: periódica com data de início conta a partir do maior entre início do objetivo, vínculo e início da tarefa", () => {
+  const g = goal("g", { start: MON, end: "2026-12-13" });
+  const daily = task("t", { type: "periodic", weekdays: ALL_WEEKDAYS, start: "2026-12-10", goalId: "g", linkedOn: TODAY } as Partial<Task>);
+  assert.deepEqual(goalProgress(g, [daily], [done("t", "2026-12-10")]), { done: 1, total: 4 });
+});

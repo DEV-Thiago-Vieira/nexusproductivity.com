@@ -52,6 +52,7 @@ export function migrateTask(value: unknown): Task | null {
         priority: priority(true),
         type: "periodic",
         weekdays: [...new Set(days)].sort((a, b) => a - b),
+        ...(isDayKey(t.start) ? { start: t.start } : {}),
         ...time,
       };
     }

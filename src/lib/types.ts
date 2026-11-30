@@ -7,7 +7,7 @@ export type Schedule =
   /** Fica até ser concluída; removida na virada do dia em que foi concluída. */
   | { type: "normal" }
   /** Aparece só nos dias da semana escolhidos; volta pendente no próximo dia em que se aplica. */
-  | { type: "periodic"; weekdays: Weekday[]; time?: TimeKey }
+  | { type: "periodic"; weekdays: Weekday[]; start?: DayKey; time?: TimeKey }
   /** Aparece a cada `every` dias a partir de `start` (calendário fixo); se comporta como periódica. */
   | { type: "interval"; every: number; start: DayKey; time?: TimeKey }
   /** Aparece a partir de `date` e depois se comporta como normal. */

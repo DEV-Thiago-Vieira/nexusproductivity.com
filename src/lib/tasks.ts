@@ -42,7 +42,7 @@ export function scheduleOf(task: Task): Schedule {
   const time = task.time === undefined ? {} : { time: task.time };
   switch (task.type) {
     case "periodic":
-      return { type: "periodic", weekdays: task.weekdays, ...time };
+      return { type: "periodic", weekdays: task.weekdays, ...(task.start === undefined ? {} : { start: task.start }), ...time };
     case "interval":
       return { type: "interval", every: task.every, start: task.start, ...time };
     case "scheduled":

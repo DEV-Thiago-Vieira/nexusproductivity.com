@@ -133,3 +133,8 @@ test("filterTasks: por tipo (a cada X dias conta como periódica) e por texto, s
   assert.equal(ids(filterTasks(all, "normal", "pão")), "n");
   assert.equal(ids(filterTasks(all, "all", "xyz")), "");
 });
+
+test("scheduleOf mantém a data de início da periódica", () => {
+  const [t] = addTask([], "1", { text: "x", priority: false, goalId: null, type: "periodic", weekdays: [1], start: D, time: "08:00" }, D);
+  assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], start: D, time: "08:00" });
+});
