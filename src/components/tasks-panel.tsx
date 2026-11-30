@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import type { DayKey } from "@/lib/dates.ts";
-import { describeSchedule, KIND_LABELS, kindOf, scheduledState, type Kind } from "@/lib/schedule.ts";
+import { describeSchedule, scheduledState, type Kind } from "@/lib/schedule.ts";
 import { filterTasks } from "@/lib/tasks.ts";
 import type { Task, TaskDraft } from "@/lib/types.ts";
-import { ClockIcon, FlagIcon } from "./icons";
+import { FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
 import { removeTaskDetail, TaskEditor } from "./task-editor";
 import { DragHandle, SortableList, useSortableRow } from "./sortable-list";
@@ -136,20 +136,15 @@ function TaskRow({
       <span className="min-w-0 flex-1 py-2 pr-2">
         <span className="block text-base leading-6 break-words text-stone-800">{task.text}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
-          <span className="font-medium text-stone-600">{KIND_LABELS[kindOf(task.type)]}</span>
-          <span className={overdue ? "font-semibold text-red-600" : "text-stone-500"}>
+          {task.priority && (
+            <span className="flex items-center text-red-600">
+              <FlagIcon className="size-3.5" />
+              <span className="sr-only">Prioritária</span>
+            </span>
+          )}
+          <span className={overdue ? "font-semibold text-red-600" : "text-stone-500 tabular-nums"}>
             {overdue ? `Atrasada · ${describeSchedule(task, today)}` : describeSchedule(task, today)}
           </span>
-          {task.type !== "normal" && task.time && (
-            <span className="flex items-center gap-1 text-stone-500 tabular-nums">
-              <ClockIcon className="size-3.5" /> {task.time}
-            </span>
-          )}
-          {task.priority && (
-            <span className="flex items-center gap-1 font-medium text-red-600">
-              <FlagIcon className="size-3.5" /> Prioritária
-            </span>
-          )}
           <GoalBadge goalId={task.goalId} />
         </span>
       </span>
