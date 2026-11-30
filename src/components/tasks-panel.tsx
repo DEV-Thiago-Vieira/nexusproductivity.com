@@ -7,7 +7,7 @@ import { filterTasks } from "@/lib/tasks.ts";
 import type { Task, TaskDraft } from "@/lib/types.ts";
 import { ClockIcon, FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
-import { REMOVE_TASK_DETAIL, TaskEditor } from "./task-editor";
+import { removeTaskDetail, TaskEditor } from "./task-editor";
 import { CARD, ConfirmRemove, ItemActions, ROW } from "./ui";
 
 type Filter = Kind | "all";
@@ -119,7 +119,7 @@ function TaskRow({
     return (
       <ConfirmRemove
         name={task.text}
-        detail={REMOVE_TASK_DETAIL}
+        detail={removeTaskDetail(task)}
         onCancel={() => setMode("view")}
         onConfirm={onRemove}
       />

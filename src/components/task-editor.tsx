@@ -11,7 +11,10 @@ import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fie
 import { TypeToggle } from "./type-toggle";
 import { FormActions } from "./ui";
 
-export const REMOVE_TASK_DETAIL = "As conclusões já registradas continuam no progresso.";
+export const removeTaskDetail = (task: Task) =>
+  task.priority
+    ? "Ela deixa de contar para a sequência. As conclusões já registradas continuam no progresso."
+    : "As conclusões já registradas continuam no progresso.";
 
 export function TaskEditor({
   task,
