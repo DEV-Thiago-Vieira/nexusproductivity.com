@@ -4,16 +4,16 @@
 
 ### O que mudou
 
-- **Abas Hoje / Tarefas / Progresso.** Os objetivos saíram da aba própria e ficaram dentro de Progresso.
+- **Barra de navegação inferior** com ícone e rótulo: Hoje · Tarefas · Objetivos · Progresso. O cabeçalho fica com o nome, a sequência e a alternância de tema.
 - **Aba Tarefas**: lista de todas as tarefas cadastradas, apareçam hoje ou não (normais, periódicas, a cada X dias e agendadas, inclusive futuras). Cada uma mostra o tipo, a regra de agendamento, o horário, se é prioritária e o objetivo. Há filtro por tipo, busca por texto, edição e remoção com confirmação.
 - **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas, e os dias que contaram para a sequência têm um anel vermelho. Tocar em um dia mostra os detalhes.
 - **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**.
 - **Os 3 dias iniciais contam para o primeiro ciclo.** Ao completar 3/3, o medidor segue em 3/7 (antes voltava a 0/7). Os ciclos fecham a cada 7 dias seguidos (dia 7, 14, 21…), e não mais em 10, 17, 24….
-- O cabeçalho abre a aba Progresso em vez de expandir as estatísticas, que estavam duplicadas.
+- As estatísticas que expandiam no cabeçalho saíram, porque estavam duplicadas com a aba Progresso.
 
 ### Decisões técnicas
 
-**Navegação.** Com quatro abas (Hoje, Tarefas, Objetivos, Progresso) a barra ficava apertada em telas de 360 px ao lado do botão de tema. O progresso dos objetivos é uma forma de progresso, então eles ficaram no fim da aba Progresso, depois dos totais e do mapa de calor. A barra de adicionar tarefa aparece em Hoje e em Tarefas.
+**Navegação.** Quatro abas não cabiam no seletor do topo em telas de 360 px, ao lado do botão de tema. Por isso a navegação virou uma barra inferior fixa, como em apps de celular, ao alcance do polegar. Cada item tem ícone e rótulo, alvo de toque de 56 px e `aria-current` na aba ativa. A barra respeita a área segura do iPhone (`env(safe-area-inset-bottom)`), e o conteúdo ganha espaço inferior para não ficar escondido. Em telas largas ela continua embaixo, centralizada na mesma largura do conteúdo, que é a opção mais simples e consistente. A barra de adicionar tarefa aparece acima dela em Hoje e em Tarefas. Objetivos tem aba própria (lista ativa e Histórico), e Progresso mostra só os totais e o mapa de calor. A aba ativa não é salva: o app sempre abre em Hoje.
 
 **Histórico diário (`history`).** Antes não havia registro de quais dias "foram feitos". Agora, cada dia fechado pela avaliação da sequência (`rollover`, inclusive na avaliação retroativa dos dias sem abrir o app) grava `{ day, count, done }`: a data, o número de conclusões registradas no dia e se ele contou para a sequência. O registro começa vazio e só cresce a partir da v1.3.
 

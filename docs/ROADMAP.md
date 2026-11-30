@@ -64,11 +64,11 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ## v1.3 — Tarefas, progresso e histórico ✅
 
-- Abas **Hoje / Tarefas / Progresso**; os objetivos passaram a ficar dentro de Progresso.
+- Barra de navegação inferior: **Hoje · Tarefas · Objetivos · Progresso**.
 - **Aba Tarefas:** todas as tarefas cadastradas (inclusive agendadas futuras), com tipo, regra de agendamento, horário, prioridade e objetivo; filtro por tipo, busca por texto, editar e remover com confirmação.
 - **Aba Progresso:** totais (dias concluídos, sequência atual, melhor sequência, ciclos completos, objetivos concluídos) e **mapa de calor anual** com destaque nos dias que contaram para a sequência.
 - **Histórico diário** gravado na virada de cada dia (data, tarefas concluídas, dia feito).
-- **Histórico de objetivos:** concluídos e não alcançados saem da lista ativa, com data de encerramento; podem ser reabertos.
+- **Aba Objetivos com histórico:** concluídos e não alcançados saem da lista ativa, com data de encerramento; podem ser reabertos.
 - Os 3 dias iniciais passaram a contar para o primeiro ciclo de 7 (ciclos fecham nos dias 7, 14, 21…).
 - Funções de agregação puras e testadas; migração dos dados da v1.2 sem perda.
 - A frequência das tarefas periódicas (por semana e por mês) ficou para o backlog.

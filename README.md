@@ -22,9 +22,10 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 - **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
 - **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
-- **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos), mapa de calor do último ano e os objetivos, com o histórico dos concluídos e não alcançados (que podem ser reabertos).
+- **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos.
+- **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos) e mapa de calor do último ano.
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
-- **Organização:** abas Hoje / Tarefas / Progresso, listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
+- **Organização:** barra de navegação inferior (Hoje · Tarefas · Objetivos · Progresso), listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
 - **Modo escuro:** segue o tema do sistema até você escolher um.
 - **PWA:** pode ser instalado na tela inicial do celular.
 - **Privado por padrão:** tudo fica no `localStorage` do navegador. Sem conta, sem servidor, sem rastreamento.
