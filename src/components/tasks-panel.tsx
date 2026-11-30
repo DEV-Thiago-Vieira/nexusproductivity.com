@@ -13,6 +13,10 @@ import { ConfirmRemove, ItemActions, ROW } from "./ui";
 
 type Filter = Kind | "all";
 
+export type TasksView = { filter: Filter; query: string };
+
+export const ALL_TASKS: TasksView = { filter: "all", query: "" };
+
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "Todas" },
   { value: "normal", label: "Normais" },
@@ -26,11 +30,14 @@ type Props = {
   onMove: (id: string, overId: string) => void;
   onUpdate: (id: string, draft: TaskDraft) => void;
   onRemove: (id: string) => void;
+  view: TasksView;
+  onViewChange: (view: TasksView) => void;
 };
 
-export function TasksPanel({ tasks, today, onMove, onUpdate, onRemove }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+export function TasksPanel({ tasks, today, onMove, onUpdate, onRemove, view, onViewChange }: Props) {
+  const { filter, query } = view;
+  const setFilter = (next: Filter) => onViewChange({ ...view, filter: next });
+  const setQuery = (next: string) => onViewChange({ ...view, query: next });
   const visible = filterTasks(tasks, filter, query);
 
   return (

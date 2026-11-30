@@ -31,7 +31,7 @@ import { ProgressPanel } from "./progress-panel";
 import { useReminders } from "./reminders";
 import { TaskForm } from "./task-form";
 import { TaskList } from "./task-list";
-import { TasksPanel } from "./tasks-panel";
+import { ALL_TASKS, TasksPanel } from "./tasks-panel";
 import { ThemeToggle } from "./theme-toggle";
 
 const noopSubscribe = () => () => {};
@@ -134,6 +134,7 @@ function App() {
   useReminders(state.tasks, today);
 
   const [tab, setTab] = useState<Tab>("today");
+  const [tasksView, setTasksView] = useState(ALL_TASKS);
   const scrollByTab = useRef<Partial<Record<Tab, number>>>({});
   const changeTab = (next: Tab) => {
     if (next === tab) return;
@@ -181,6 +182,8 @@ function App() {
       <main className={MAIN}>
         {tab === "tasks" ? (
           <TasksPanel
+            view={tasksView}
+            onViewChange={setTasksView}
             tasks={state.tasks}
             today={today}
             onMove={listProps.onMove}
