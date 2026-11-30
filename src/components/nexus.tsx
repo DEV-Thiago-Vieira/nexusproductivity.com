@@ -26,6 +26,7 @@ import { Progress } from "./progress";
 import { useReminders } from "./reminders";
 import { TaskForm } from "./task-form";
 import { TaskList } from "./task-list";
+import { TasksPanel } from "./tasks-panel";
 import { ThemeToggle } from "./theme-toggle";
 
 const noopSubscribe = () => () => {};
@@ -125,7 +126,14 @@ function App() {
           <Tabs value={tab} onChange={setTab} />
           <ThemeToggle />
         </div>
-        {tab === "goals" ? (
+        {tab === "tasks" ? (
+          <TasksPanel
+            tasks={state.tasks}
+            today={today}
+            onUpdate={listProps.onUpdate}
+            onRemove={listProps.onRemove}
+          />
+        ) : tab === "goals" ? (
           <GoalsPanel
             goals={state.goals}
             tasks={state.tasks}
@@ -170,15 +178,16 @@ function App() {
           </>
         )}
       </main>
-      {tab === "today" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
+      {tab !== "goals" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
     </LinksProvider>
   );
 }
 
-type Tab = "today" | "goals";
+type Tab = "today" | "tasks" | "goals";
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "today", label: "Hoje" },
+  { value: "tasks", label: "Tarefas" },
   { value: "goals", label: "Objetivos" },
 ];
 
