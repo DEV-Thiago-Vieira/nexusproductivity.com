@@ -7,7 +7,7 @@ import type { Task, TaskDraft } from "@/lib/types.ts";
 import { ClockIcon, FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
 import { DragHandle, useSortableRow } from "./sortable-list";
-import { TaskEditor } from "./task-editor";
+import { REMOVE_TASK_DETAIL, TaskEditor } from "./task-editor";
 import { ConfirmRemove, ItemActions, ROW, RoundCheckbox } from "./ui";
 
 type Props = {
@@ -47,7 +47,7 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
         ref={setNodeRef}
         style={style}
         name={task.text}
-        detail="Ela deixa de contar para a sequência."
+        detail={REMOVE_TASK_DETAIL}
         onCancel={() => setMode("view")}
         onConfirm={onRemove}
       />
@@ -92,7 +92,7 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
       <ItemActions
         name={task.text}
         onEdit={() => setMode("edit")}
-        onRemove={() => (task.priority ? setMode("confirm") : onRemove())}
+        onRemove={() => setMode("confirm")}
       />
 
       <DragHandle
