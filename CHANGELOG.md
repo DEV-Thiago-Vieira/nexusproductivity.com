@@ -7,10 +7,11 @@
 - **Barra de navegação inferior** com ícone e rótulo: Hoje · Tarefas · Objetivos · Progresso. O cabeçalho fica com o nome, a sequência e a alternância de tema.
 - **Aba Tarefas**: lista de todas as tarefas cadastradas, apareçam hoje ou não (normais, periódicas, a cada X dias e agendadas, inclusive futuras). Cada uma mostra o tipo, a regra de agendamento, o horário, se é prioritária e o objetivo. Há filtro por tipo, busca por texto, edição e remoção com confirmação.
 - **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas, e os dias que contaram para a sequência têm um anel vermelho. Tocar em um dia mostra os detalhes. O mapa também pode ser navegado pelo teclado.
-- **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**.
+- **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**. Ao encerrar, as tarefas vinculadas são desvinculadas; ao reabrir, voltam a ser vinculadas.
+- **Periódicas por dias da semana têm data de início opcional** ("A partir de"), que vem preenchida com o dia da criação. Antes dela a tarefa não aparece nem conta.
 - **Os 3 dias iniciais contam para o primeiro ciclo.** Ao completar 3/3, o medidor segue em 3/7 (antes voltava a 0/7). Os ciclos fecham a cada 7 dias seguidos (dia 7, 14, 21…), e não mais em 10, 17, 24….
 - As estatísticas que expandiam no cabeçalho saíram, porque estavam duplicadas com a aba Progresso.
-- **Remover uma tarefa na aba Hoje sempre pede confirmação**, como na aba Tarefas (antes só as prioritárias pediam).
+- **Remover uma tarefa na aba Hoje sempre pede confirmação**, como na aba Tarefas (antes só as prioritárias pediam). Nas prioritárias, o aviso lembra que ela deixa de contar para a sequência.
 - O texto digitado em uma nova tarefa continua lá ao trocar de aba.
 
 ### Decisões técnicas
@@ -20,7 +21,7 @@
 **Histórico diário (`history`).** Antes não havia registro de quais dias "foram feitos". Agora, cada dia fechado pela avaliação da sequência (`rollover`, inclusive na avaliação retroativa dos dias sem abrir o app) grava `{ day, count, done }`: a data, o número de conclusões registradas no dia e se ele contou para a sequência. O registro começa vazio e só cresce a partir da v1.3.
 
 **Mapa de calor.**
-- Navegação por teclado com *roving tabindex*: só um dia recebe Tab. As setas andam um dia (para cima e para baixo) ou uma semana (para os lados), Home e End vão ao primeiro dia e a hoje, e Enter ou Espaço seleciona o dia. O movimento é uma função pura testada (`heatmapMove`), que não sai do mapa nem vai para dias futuros.
+- Navegação por teclado com *roving tabindex*: só um dia recebe Tab. As setas andam um dia (para cima e para baixo) ou uma semana (para os lados), Home e End vão ao primeiro dia e a hoje, e a seleção acompanha o foco: a linha de descrição abaixo do mapa mostra o dia focado. Essa linha não é `aria-live`, porque o rótulo de cada quadrado já é lido ao receber o foco, e assim nada é anunciado duas vezes. O movimento é uma função pura testada (`heatmapMove`), que não sai do mapa nem vai para dias futuros.
 - Cobre 53 semanas, de domingo a sábado, terminando na semana de hoje. Dias futuros ficam vazios.
 - A contagem vem do histórico; nos dias sem histórico (antes da v1.3), vem do registro de conclusões (`completions`).
 - A intensidade tem 5 níveis, proporcionais ao dia com mais conclusões no período.
@@ -33,13 +34,25 @@
 - Um objetivo reaberto não volta a se concluir sozinho antes da data de fim, mesmo que todas as tarefas vinculadas já estejam feitas. Sem essa regra, um objetivo de tarefas únicas já concluídas voltaria na hora para o histórico, e não daria para vincular tarefas novas a ele. Ele pode ser marcado como concluído a qualquer momento; depois do fim, com tudo feito, conta como concluído.
 - Data de encerramento no histórico: o dia em que foi marcado como concluído; para não alcançados, a data de fim; para os concluídos automaticamente, o dia da última conclusão vinculada (ou o fim, se ele foi reaberto).
 
+**Encerramento de objetivos: resultado congelado e tarefas desvinculadas.**
+- Cada objetivo ganhou `closed: { on, state, progress, taskIds } | null`. "Concluído" (manual ou automático) e "não alcançado" dependem do tempo e do progresso, então não são eventos: `closeFinishedGoals(state, hoje)` detecta os objetivos que passaram a estar encerrados, guarda a data, o estado, o progresso daquele momento e os ids das tarefas vinculadas, e então desvincula essas tarefas (`goalId` e `linkedOn` viram `null`).
+- Ela é idempotente e roda ao carregar, na virada do dia e depois de qualquer mudança no estado (marcar tarefa, concluir objetivo, editar a data de fim…).
+- Objetivo com `closed` usa sempre os valores guardados no progresso, no estado, no Histórico, nos totais e na mensagem de sucesso; nada é recalculado. Por isso desvincular as tarefas não muda o resultado mostrado.
+- O registro de conclusões continua guardando o objetivo de cada conclusão.
+- Objetivos encerrados não aparecem como opção de vínculo no formulário de tarefa.
+- Reabrir limpa `closed` e revincula, com `linkedOn` = hoje, as tarefas de `taskIds` que ainda existem e estão sem objetivo. Uma tarefa que foi ligada a outro objetivo nesse meio tempo não é tirada dele. A partir daí o progresso é recalculado normalmente: conclusões únicas já registradas para o objetivo continuam contando, e as recorrentes contam a partir da reabertura.
+- Concluir automaticamente encerra na hora. Desmarcar depois a última tarefa não reabre o objetivo; para isso existe Reabrir.
+
+**Data de início das periódicas.** O tipo periódica ganhou `start?` opcional. Sem ele (dados antigos) a tarefa vale desde sempre, como antes. `appliesOn` só considera dias a partir de `start`, então a lista do dia, a regra de dia feito (inclusive a avaliação retroativa), os lembretes e as ocorrências previstas dos objetivos seguem a data sem código extra; no progresso do objetivo, o início efetivo é o maior entre o início do objetivo, o vínculo e o início da tarefa. O formulário reaproveita o campo de data do "a cada X dias": a data passa de um modo para o outro, uma tarefa nova vem com hoje, e ela pode ser limpa ("Sem data"). Na aba Tarefas, a regra mostra "a partir de …" quando a data é futura.
+
 **Nova regra de ciclos.** `completesCycle` passa a ser `length % 7 === 0` e `cyclesIn`, `floor(length / 7)`. O total de ciclos já guardado (`streak.totalCycles`) não é recalculado, porque não há histórico confiável para isso; a regra nova vale a partir de agora. Os ciclos da sequência atual e da melhor sequência são derivados do tamanho e mudam automaticamente.
 
 **Formulário de edição compartilhado.** O formulário de editar tarefa saiu de `TaskItem` para `TaskEditor`, usado pela lista do dia e pela aba Tarefas. Como ele é montado com os valores da tarefa, o `reset` do rascunho de agendamento deixou de ser necessário e foi removido. `Kind`, `KIND_LABELS` e `kindOf` foram para `lib/schedule.ts`, para que a lógica de filtro possa usá-los.
 
 **Migração do `localStorage` (v1.2 → v1.3).** A chave continua `nexus:v1`.
 - Dados sem `history` são lidos com histórico vazio.
-- Objetivos sem `reopenedOn` (ou com um valor inválido) ficam com `null`.
+- Objetivos sem `reopenedOn` ou `closed` (ou com valor inválido) ficam com `null`. Objetivos já encerrados e ainda com tarefas vinculadas são congelados e desvinculados na primeira execução.
+- Periódicas sem `start` continuam sem ele; uma data de início inválida é removida, sem apagar a tarefa.
 - Registros do histórico são validados (data válida, contagem inteira não negativa, `done` booleano), ordenados por data e sem dias repetidos. Registros inválidos ou de dias ainda não fechados são descartados um a um; um histórico inválido nunca apaga tarefas, objetivos ou a sequência.
 - Há teste com um payload real da v1.2.
 

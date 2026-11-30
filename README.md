@@ -14,7 +14,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 
 - **Quatro formas de agendar uma tarefa**
   - **Normal:** fica na lista até ser concluída.
-  - **Periódica por dias da semana:** aparece só nos dias escolhidos (ex.: seg, qua, sex) e volta desmarcada no próximo dia em que se aplica.
+  - **Periódica por dias da semana:** aparece só nos dias escolhidos (ex.: seg, qua, sex), a partir de uma data opcional (por padrão, o dia da criação), e volta desmarcada no próximo dia em que se aplica.
   - **Periódica a cada X dias:** aparece a cada 2 a 30 dias a partir de uma data de início.
   - **Agendada:** aparece a partir de uma data e, se passar do dia sem ser concluída, é marcada como **atrasada**.
 - **Horário opcional** em agendadas e periódicas: a tarefa aparece desde o início do dia e o app avisa no horário com uma notificação (enquanto estiver aberto).
@@ -22,7 +22,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 - **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
 - **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
-- **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos.
+- **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos. Ao encerrar, o resultado fica guardado e as tarefas são desvinculadas; ao reabrir, voltam a ser vinculadas.
 - **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos) e mapa de calor do último ano.
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
 - **Organização:** barra de navegação inferior (Hoje · Tarefas · Objetivos · Progresso), listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
