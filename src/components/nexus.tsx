@@ -12,6 +12,7 @@ import {
   updateGoal,
   type SuccessMessage,
 } from "@/lib/goals.ts";
+import { heatmap, progressTotals } from "@/lib/progress.ts";
 import { loadState, saveState } from "@/lib/storage.ts";
 import { isRepeating, tasksForDay } from "@/lib/schedule.ts";
 import { dayStatus, progressView, rollover } from "@/lib/streak.ts";
@@ -23,6 +24,7 @@ import { AllDoneIllustration, EmptyIllustration } from "./illustrations";
 import { InstallPrompt } from "./install-prompt";
 import { LinksProvider } from "./link-field";
 import { Progress } from "./progress";
+import { ProgressPanel } from "./progress-panel";
 import { useReminders } from "./reminders";
 import { TaskForm } from "./task-form";
 import { TaskList } from "./task-list";
@@ -120,7 +122,7 @@ function App() {
 
   return (
     <LinksProvider value={{ goals: state.goals, tasks: state.tasks, completions: state.completions, today }}>
-      <Progress view={view} dateLabel={dateLabel} />
+      <Progress view={view} dateLabel={dateLabel} onOpen={() => setTab("progress")} />
       <main className={MAIN}>
         <div className="-mb-2 flex items-center justify-between gap-3">
           <Tabs value={tab} onChange={setTab} />
@@ -133,19 +135,25 @@ function App() {
             onUpdate={listProps.onUpdate}
             onRemove={listProps.onRemove}
           />
-        ) : tab === "goals" ? (
-          <GoalsPanel
-            goals={state.goals}
-            tasks={state.tasks}
-            completions={state.completions}
-            today={today}
-            onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
-            onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
-            onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
-            onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
-            onRemove={(id) => setState((s) => removeGoal(s, id))}
-            onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
-          />
+        ) : tab === "progress" ? (
+          <>
+            <ProgressPanel
+              totals={progressTotals(state, today)}
+              grid={heatmap({ history: state.history, completions: state.completions, today, todayDone: dayDone })}
+            />
+            <GoalsPanel
+              goals={state.goals}
+              tasks={state.tasks}
+              completions={state.completions}
+              today={today}
+              onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
+              onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
+              onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
+              onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
+              onRemove={(id) => setState((s) => removeGoal(s, id))}
+              onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
+            />
+          </>
         ) : (
           <>
             <InstallPrompt />
@@ -178,17 +186,17 @@ function App() {
           </>
         )}
       </main>
-      {tab !== "goals" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
+      {tab !== "progress" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
     </LinksProvider>
   );
 }
 
-type Tab = "today" | "tasks" | "goals";
+type Tab = "today" | "tasks" | "progress";
 
 const TABS: { value: Tab; label: string }[] = [
   { value: "today", label: "Hoje" },
   { value: "tasks", label: "Tarefas" },
-  { value: "goals", label: "Objetivos" },
+  { value: "progress", label: "Progresso" },
 ];
 
 function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {

@@ -49,12 +49,6 @@ export const FlameIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-export const ChevronIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <path d="m4 6 4 4 4-4" />
-  </svg>
-);
-
 export const RepeatIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p} strokeWidth={1.75}>
     <path d="M2.5 7V6a2 2 0 0 1 2-2h9m-2-2 2 2-2 2M13.5 9v1a2 2 0 0 1-2 2h-9m2 2-2-2 2-2" />
