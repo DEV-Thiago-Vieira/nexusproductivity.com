@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { addDays, fromDayKey, type DayKey } from "@/lib/dates.ts";
-import { goalHistory, goalProgress, isValidGoalDraft, progressLabel, statusLabel, timeLabel } from "@/lib/goals.ts";
+import { endsBeforeToday, goalHistory, goalProgress, isValidGoalDraft, progressLabel, statusLabel, timeLabel } from "@/lib/goals.ts";
 import type { ClosedGoal, Completion, Goal, GoalDraft, GoalProgress, Task } from "@/lib/types.ts";
 import { TargetIcon, TrashIcon } from "./icons";
 import { DragHandle, SortableList, useSortableRow } from "./sortable-list";
@@ -63,6 +63,7 @@ export function GoalsPanel({ goals, tasks, completions, today, onAdd, onUpdate, 
               <li className={FORM_ROW}>
                 <GoalForm
                   initial={{ title: "", start: today, end: addDays(today, 30), featured: false }}
+                  today={today}
                   onCancel={() => setAdding(false)}
                   onSave={(draft) => {
                     onAdd(draft);
@@ -134,6 +135,7 @@ function GoalItem({
       <li ref={setNodeRef} style={style} className={`${ROW} ${FORM_ROW}`}>
         <GoalForm
           initial={goal}
+          today={today}
           onCancel={() => setMode("view")}
           onSave={(draft) => {
             onUpdate(draft);
@@ -306,10 +308,12 @@ function ClosedGoalItem({
 
 function GoalForm({
   initial,
+  today,
   onCancel,
   onSave,
 }: {
   initial: GoalDraft;
+  today: DayKey;
   onCancel: () => void;
   onSave: (draft: GoalDraft) => void;
 }) {
@@ -372,6 +376,11 @@ function GoalForm({
       >
         <TargetIcon className="size-4" /> Destaque
       </button>
+      {valid && endsBeforeToday(draft, today) && (
+        <p role="status" className="text-[13px] leading-snug text-stone-500">
+          O fim é antes de hoje: ao salvar, o objetivo será encerrado e as tarefas vinculadas, desvinculadas.
+        </p>
+      )}
       <FormActions valid={valid} onCancel={onCancel} />
     </form>
   );

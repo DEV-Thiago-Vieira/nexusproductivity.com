@@ -115,6 +115,10 @@ export function isValidGoalDraft(draft: GoalDraft): boolean {
   return draft.title.trim() !== "" && isDayKey(draft.start) && isDayKey(draft.end) && draft.start <= draft.end;
 }
 
+export function endsBeforeToday(draft: GoalDraft, today: DayKey): boolean {
+  return isDayKey(draft.end) && draft.end < today;
+}
+
 const cleanGoal = (draft: GoalDraft): GoalDraft => ({
   title: draft.title.trim(),
   start: draft.start,

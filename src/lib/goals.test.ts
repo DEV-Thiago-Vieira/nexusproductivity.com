@@ -8,6 +8,7 @@ import {
   goalHistory,
   goalProgress,
   goalState,
+  endsBeforeToday,
   isValidGoalDraft,
   linkableGoals,
   moveGoal,
@@ -371,4 +372,10 @@ test("goalProgress: periódica com data de início conta a partir do maior entre
   const g = goal("g", { start: MON, end: "2026-12-13" });
   const daily = task("t", { type: "periodic", weekdays: ALL_WEEKDAYS, start: "2026-12-10", goalId: "g", linkedOn: TODAY } as Partial<Task>);
   assert.deepEqual(goalProgress(g, [daily], [done("t", "2026-12-10")]), { done: 1, total: 4 });
+});
+
+test("endsBeforeToday: avisa quando o fim escolhido já passou", () => {
+  assert.ok(endsBeforeToday(draft({ end: "2026-11-26" }), TODAY));
+  assert.ok(!endsBeforeToday(draft({ end: TODAY }), TODAY));
+  assert.ok(!endsBeforeToday(draft({ end: "x" }), TODAY));
 });
