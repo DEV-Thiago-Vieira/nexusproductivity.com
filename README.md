@@ -22,7 +22,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 - **Prioridade:** qualquer tarefa pode ser prioritária. São as prioritárias que decidem se o dia conta para a sequência (veja a regra abaixo).
 - **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
-- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
+- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com a regra e o horário resumidos, a prioridade e o objetivo. Filtro por tipo, busca, arrastar para reordenar, editar e remover.
 - **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos. Ao encerrar, o resultado fica guardado e as tarefas são desvinculadas; ao reabrir, voltam a ser vinculadas.
 - **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos) e mapa de calor do último ano.
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
