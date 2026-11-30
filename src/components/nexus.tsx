@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fromDayKey, msUntilNextMidnight, toDayKey } from "@/lib/dates.ts";
 import {
   addGoal,
@@ -68,9 +68,24 @@ function useToday() {
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const MAIN = "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6";
-const ROOM_FOR_NAV = "pb-[calc(6rem+env(safe-area-inset-bottom))]";
-const ROOM_FOR_FORM = "pb-[calc(14rem+env(safe-area-inset-bottom))]";
+const MAIN =
+  "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(var(--footer-height,calc(4rem+env(safe-area-inset-bottom)))+2rem)]";
+
+function useFooterHeight() {
+  const footer = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = footer.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty("--footer-height", `${el.offsetHeight}px`));
+    observer.observe(el, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--footer-height");
+    };
+  }, []);
+  return footer;
+}
 
 export function Nexus() {
   const isClient = useIsClient();
@@ -78,7 +93,7 @@ export function Nexus() {
   return (
     <>
       <Progress view={null} />
-      <main className={`${MAIN} ${ROOM_FOR_NAV}`}>
+      <main className={MAIN}>
         <div className="h-44 animate-pulse rounded-[1.25rem] bg-white ring-1 ring-stone-200/60" />
       </main>
     </>
@@ -96,6 +111,7 @@ function App() {
   useReminders(state.tasks, today);
 
   const [tab, setTab] = useState<Tab>("today");
+  const footer = useFooterHeight();
 
   const setTasks = (fn: (tasks: Task[]) => Task[]) => setState((s) => ({ ...s, tasks: fn(s.tasks) }));
   const setGoals = (fn: (goals: Goal[]) => Goal[]) => setState((s) => ({ ...s, goals: fn(s.goals) }));
@@ -126,7 +142,7 @@ function App() {
   return (
     <LinksProvider value={{ goals: state.goals, tasks: state.tasks, completions: state.completions, today }}>
       <Progress view={view} dateLabel={dateLabel} actions={<ThemeToggle />} />
-      <main className={`${MAIN} ${withForm ? ROOM_FOR_FORM : ROOM_FOR_NAV}`}>
+      <main className={MAIN}>
         {tab === "tasks" ? (
           <TasksPanel
             tasks={state.tasks}
@@ -184,7 +200,7 @@ function App() {
           </>
         )}
       </main>
-      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+      <div ref={footer} className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
         {withForm && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
         <BottomNav value={tab} onChange={setTab} />
       </div>
