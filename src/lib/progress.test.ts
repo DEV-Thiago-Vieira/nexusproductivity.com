@@ -81,6 +81,20 @@ test("monthLabels: rótulo na semana em que o mês começa; a primeira só se ho
   assert.deepEqual(monthLabels(crowded), [{ week: 1, label: "nov" }]);
 });
 
+test("monthLabels: a partir da primeira semana visível, nenhum rótulo começa fora da área visível", () => {
+  const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 13 });
+  assert.deepEqual(monthLabels(grid, 2), [
+    { week: 3, label: "out" },
+    { week: 8, label: "nov" },
+  ]);
+  assert.deepEqual(monthLabels(grid, 4), [
+    { week: 4, label: "out" },
+    { week: 8, label: "nov" },
+  ]);
+  assert.deepEqual(monthLabels(grid, 7), [{ week: 8, label: "nov" }]);
+  assert.deepEqual(monthLabels(grid, 0), monthLabels(grid));
+});
+
 test("describeDay: data, conclusões e se contou para a sequência", () => {
   const cell = (count: number, streak: boolean | null): HeatCell => ({ day: "2026-11-23", count, level: 0, streak });
   assert.equal(describeDay(cell(0, null)), "23 de nov. de 2026 · nenhuma tarefa concluída");

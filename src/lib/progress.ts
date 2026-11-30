@@ -59,15 +59,15 @@ const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "
 
 const MIN_LABEL_GAP = 3;
 
-export function monthLabels(grid: (HeatCell | null)[][]): { week: number; label: string }[] {
+export function monthLabels(grid: (HeatCell | null)[][], from = 0): { week: number; label: string }[] {
   const monthOf = (day: DayKey) => MONTHS[Number(day.slice(5, 7)) - 1];
   const labels = grid.flatMap((week, i) => {
-    const first = week.find((c) => c?.day.endsWith("-01"));
+    const first = i >= from && week.find((c) => c?.day.endsWith("-01"));
     return first ? [{ week: i, label: monthOf(first.day) }] : [];
   });
-  const head = grid[0]?.[0];
-  if (head && (labels[0]?.week ?? Infinity) >= MIN_LABEL_GAP) {
-    return [{ week: 0, label: monthOf(head.day) }, ...labels];
+  const head = grid[from]?.[0];
+  if (head && (labels[0]?.week ?? Infinity) - from >= MIN_LABEL_GAP) {
+    return [{ week: from, label: monthOf(head.day) }, ...labels];
   }
   return labels;
 }

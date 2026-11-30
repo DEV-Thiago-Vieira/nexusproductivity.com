@@ -83,10 +83,28 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
   const cellsRef = useRef<HTMLDivElement>(null);
   const columns: CSSProperties = { gridTemplateColumns: `repeat(${grid.length}, 0.75rem)` };
 
+  const [firstVisible, setFirstVisible] = useState(0);
+  const weeks = grid.length;
+
   useLayoutEffect(() => {
     const el = scroller.current;
-    if (el) el.scrollLeft = el.scrollWidth;
-  }, []);
+    const days = cellsRef.current;
+    if (!el || !days) return;
+    const update = () => {
+      const pitch = (days.offsetWidth + 3) / weeks;
+      const hidden = el.getBoundingClientRect().left - days.getBoundingClientRect().left;
+      setFirstVisible(Math.max(0, Math.ceil(hidden / pitch - 0.01)));
+    };
+    el.scrollLeft = el.scrollWidth;
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, [weeks]);
 
   return (
     <section className="flex flex-col gap-2.5">
@@ -97,7 +115,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
         <div ref={scroller} className="-mx-1 overflow-x-auto px-1 pb-1">
           <div className="w-max">
             <div className="grid gap-[3px] text-[11px] text-stone-400" style={columns} aria-hidden>
-              {monthLabels(grid).map((m) => (
+              {monthLabels(grid, firstVisible).map((m) => (
                 <span key={m.week} className="whitespace-nowrap" style={{ gridColumnStart: m.week + 1 }}>
                   {m.label}
                 </span>
