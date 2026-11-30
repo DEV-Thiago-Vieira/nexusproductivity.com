@@ -259,6 +259,8 @@ test("reabrir: limpa a conclusão, exige fim a partir de hoje e guarda o dia da 
   assert.deepEqual(reopenGoal([missed], "m", TODAY, TODAY)[0], { ...missed, end: TODAY, reopenedOn: TODAY });
   const early = goal("e", { start: "2026-12-10", end: "2026-12-20", completedOn: TODAY });
   assert.equal(reopenGoal([early], "e", TODAY, "2026-12-01")[0], early);
+  assert.equal(reopenGoal([missed], "m", TODAY, "fim")[0], missed);
+  assert.equal(reopenGoal([missed], "m", TODAY, "2026-13-01")[0], missed);
 });
 
 test("reaberto com tudo feito continua em andamento até o fim e conclui sozinho depois dele", () => {

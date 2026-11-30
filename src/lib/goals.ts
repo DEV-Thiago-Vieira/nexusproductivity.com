@@ -117,7 +117,7 @@ export function completeGoal(goals: Goal[], id: string, today: DayKey): Goal[] {
 
 export function reopenGoal(goals: Goal[], id: string, today: DayKey, end: DayKey): Goal[] {
   return goals.map((g) =>
-    g.id === id && end >= today && end >= g.start ? { ...g, end, completedOn: null, reopenedOn: today } : g,
+    g.id === id && isDayKey(end) && end >= today && end >= g.start ? { ...g, end, completedOn: null, reopenedOn: today } : g,
   );
 }
 
