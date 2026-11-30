@@ -148,7 +148,7 @@ function TaskRow({
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
           {task.priority && (
-            <span className="flex items-center text-red-600">
+            <span className={`flex items-center ${done ? "text-stone-400" : "text-red-600"}`}>
               <FlagIcon className="size-3.5" />
               <span className="sr-only">Prioritária</span>
             </span>

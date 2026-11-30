@@ -69,7 +69,7 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
           {(task.priority || task.type !== "normal" || task.goalId) && (
             <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
               {task.priority && (
-                <span className="flex items-center gap-1 font-medium text-red-600">
+                <span className={`flex items-center gap-1 font-medium transition-colors duration-300 ${done ? "text-stone-400" : "text-red-600"}`}>
                   <FlagIcon className="size-3.5" /> Prioritária
                 </span>
               )}
