@@ -37,7 +37,7 @@ export function RoundCheckbox({ checked, onChange, label }: { checked: boolean; 
 
 export function ItemActions({ name, onEdit, onRemove }: { name: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <div className="flex shrink-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
+    <div className="flex shrink-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:absolute [@media(hover:hover)]:top-1/2 [@media(hover:hover)]:right-12 [@media(hover:hover)]:-translate-y-1/2 [@media(hover:hover)]:rounded-xl [@media(hover:hover)]:bg-white [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:pointer-events-auto [@media(hover:hover)]:group-hover:pointer-events-auto">
       <button type="button" onClick={onEdit} aria-label={`Editar "${name}"`} className={`${ICON_BUTTON} hover:bg-stone-100 hover:text-stone-700`}>
         <PencilIcon />
       </button>
