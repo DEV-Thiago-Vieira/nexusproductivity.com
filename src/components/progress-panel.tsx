@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { describeDay, monthLabels, type HeatCell, type HeatLevel, type ProgressTotals } from "@/lib/progress.ts";
+import { describeDay, heatmapMove, monthLabels, type HeatCell, type HeatLevel, type ProgressTotals } from "@/lib/progress.ts";
 import { SURFACE } from "./ui";
 
 const days = (n: number) => `${n} ${n === 1 ? "dia" : "dias"}`;
@@ -14,6 +14,8 @@ const LEVELS: Record<HeatLevel, string> = {
   3: "bg-emerald-500/80",
   4: "bg-emerald-500",
 };
+
+const NAV_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
 const STREAK_RING = "ring-2 ring-inset ring-red-500";
 
@@ -77,6 +79,9 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
   const cells = grid.flat().filter((c): c is HeatCell => c !== null);
   const [selected, setSelected] = useState(() => cells[cells.length - 1]?.day);
   const current = cells.find((c) => c.day === selected) ?? cells[cells.length - 1];
+  const cellsRef = useRef<HTMLDivElement>(null);
+  const [focused, setFocused] = useState<string | undefined>(undefined);
+  const focus = cells.find((c) => c.day === focused)?.day ?? current.day;
   const columns: CSSProperties = { gridTemplateColumns: `repeat(${grid.length}, 0.75rem)` };
 
   useLayoutEffect(() => {
@@ -100,24 +105,36 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
               ))}
             </div>
             <div
-              role="img"
-              aria-label="Mapa de calor das tarefas concluídas por dia no último ano"
+              ref={cellsRef}
+              role="group"
+              aria-label="Mapa de calor das tarefas concluídas por dia no último ano. Use as setas para navegar."
               className="mt-1 grid grid-flow-col grid-rows-7 gap-[3px]"
               style={columns}
-              onClick={(e) => {
-                const day = (e.target as HTMLElement).dataset.day;
-                if (day) setSelected(day);
+              onKeyDown={(e) => {
+                if (!NAV_KEYS.has(e.key)) return;
+                e.preventDefault();
+                const next = heatmapMove(grid, focus, e.key);
+                setFocused(next);
+                cellsRef.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
               }}
             >
               {grid.flat().map((c, i) =>
                 c ? (
-                  <span
+                  <button
                     key={c.day}
+                    type="button"
                     data-day={c.day}
+                    tabIndex={c.day === focus ? 0 : -1}
+                    aria-label={describeDay(c)}
+                    aria-pressed={c.day === current.day}
                     title={describeDay(c)}
+                    onClick={() => {
+                      setSelected(c.day);
+                      setFocused(c.day);
+                    }}
                     className={`size-3 cursor-pointer rounded-[3px] ${LEVELS[c.level]} ${c.streak ? STREAK_RING : ""} ${
-                      c.day === current?.day ? "outline-2 outline-offset-1 outline-stone-900" : ""
-                    }`}
+                      c.day === current.day ? "outline-2 outline-offset-1 outline-stone-900" : ""
+                    } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
                   />
                 ) : (
                   <span key={`empty-${i}`} className="size-3" />

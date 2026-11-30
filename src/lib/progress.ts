@@ -43,6 +43,18 @@ export function heatmap({ history, completions, today, todayDone, weeks = HEATMA
   return grid.map((week) => week.map((c) => c && { ...c, level: levelOf(c.count, max) }));
 }
 
+const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
+
+export function heatmapMove(grid: (HeatCell | null)[][], day: DayKey, key: string): DayKey {
+  const days = grid.flat().flatMap((c) => (c ? [c.day] : []));
+  if (key === "Home") return days[0] ?? day;
+  if (key === "End") return days[days.length - 1] ?? day;
+  const step = STEPS[key];
+  if (step === undefined) return day;
+  const target = addDays(day, step);
+  return days.includes(target) ? target : day;
+}
+
 const MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
 const MIN_LABEL_GAP = 3;

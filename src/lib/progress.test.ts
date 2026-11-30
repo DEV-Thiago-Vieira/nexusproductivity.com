@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeDay, heatmap, monthLabels, progressTotals, type HeatCell } from "./progress.ts";
+import { describeDay, heatmap, heatmapMove, monthLabels, progressTotals, type HeatCell } from "./progress.ts";
 import type { AppState, Completion, DayRecord, Goal, Task } from "./types.ts";
 
 const TODAY = "2026-11-30";
@@ -127,4 +127,24 @@ test("progressTotals: sequência com a prévia de hoje, ciclos, dias e objetivos
     completedDays: 41,
     goalsDone: 1,
   });
+});
+
+test("heatmapMove: setas andam um dia (vertical) ou uma semana (horizontal), Home e End vão às pontas", () => {
+  const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
+  const move = (day: string, key: string) => heatmapMove(grid, day, key);
+  assert.equal(move("2026-11-22", "ArrowUp"), "2026-11-21");
+  assert.equal(move("2026-11-22", "ArrowDown"), "2026-11-23");
+  assert.equal(move("2026-11-22", "ArrowLeft"), "2026-11-15");
+  assert.equal(move("2026-11-22", "ArrowRight"), "2026-11-29");
+  assert.equal(move("2026-11-22", "Home"), "2026-11-15");
+  assert.equal(move("2026-11-22", "End"), TODAY);
+  assert.equal(move("2026-11-22", "Tab"), "2026-11-22");
+});
+
+test("heatmapMove: não sai do mapa nem vai para dias futuros", () => {
+  const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
+  assert.equal(heatmapMove(grid, "2026-11-15", "ArrowLeft"), "2026-11-15");
+  assert.equal(heatmapMove(grid, "2026-11-15", "ArrowUp"), "2026-11-15");
+  assert.equal(heatmapMove(grid, "2026-11-25", "ArrowRight"), "2026-11-25");
+  assert.equal(heatmapMove(grid, TODAY, "ArrowDown"), TODAY);
 });
