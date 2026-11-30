@@ -26,7 +26,7 @@
 - A contagem vem do histórico; nos dias sem histórico (antes da v1.3), vem do registro de conclusões (`completions`).
 - A intensidade tem 5 níveis, proporcionais ao dia com mais conclusões no período.
 - O vermelho de "contou para a sequência" só aparece onde há histórico: dias antigos não são reconstruídos e ficam em verde. Hoje fica vermelho só quando o dia já está garantido (mesma prévia do medidor). A cor de cada dia sai de uma função pura (`heatShade`). A legenda mostra a escala verde ("Menos … Mais") e um quadrado vermelho para "Contou para a sequência".
-- No celular, o mapa rola na horizontal dentro do card e abre mostrando a semana atual. A página não rola na horizontal.
+- No celular, o mapa rola na horizontal dentro do card e abre mostrando a semana atual. A página não rola na horizontal. Os rótulos de mês começam na primeira semana inteiramente visível (recalculado ao rolar e ao redimensionar), então o primeiro mês nunca aparece cortado.
 
 **Reabrir objetivo.**
 - Reabrir limpa `completedOn` e grava `reopenedOn` com a data de hoje.
