@@ -103,7 +103,7 @@ const fromStart = (start: DayKey | undefined, today: DayKey, always = false) =>
 function describeRule(schedule: Schedule, today: DayKey): string[] {
   switch (schedule.type) {
     case "normal":
-      return ["Normal"];
+      return ["Até concluir"];
     case "periodic":
       return [describeWeekdays(schedule.weekdays), ...fromStart(schedule.start, today)];
     case "interval":

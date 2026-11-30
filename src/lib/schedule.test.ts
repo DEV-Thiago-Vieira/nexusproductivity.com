@@ -110,7 +110,7 @@ test("kindOf: a cada X dias é um modo da periódica", () => {
 });
 
 test("describeSchedule: regra de cada tipo em texto curto, com o horário", () => {
-  assert.equal(describeSchedule({ type: "normal" }, MON), "Normal");
+  assert.equal(describeSchedule({ type: "normal" }, MON), "Até concluir");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6] }, MON), "Todos os dias");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 2, 3, 4, 5] }, MON), "Dias úteis");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 6] }, MON), "Fins de semana");
