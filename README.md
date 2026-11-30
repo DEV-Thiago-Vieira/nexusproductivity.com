@@ -7,7 +7,8 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 🔗 **Acesse:** [nexusproductivity.com](https://nexusproductivity.com)
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tela do Nexus com as abas do app, tarefas periódicas, agendadas e normais, e o medidor de sequência no topo" width="360" />
+  <img src="docs/screenshot.png" alt="Aba Hoje do Nexus: medidor de sequência no topo, tarefas periódicas, agendadas e normais, campo de nova tarefa e barra de navegação inferior" width="320" />
+  <img src="docs/screenshot-progress.png" alt="Aba Progresso do Nexus: totais de sequência, ciclos, dias e objetivos concluídos, e mapa de calor do último ano com os dias que contaram para a sequência destacados" width="320" />
 </p>
 
 ## Funcionalidades
