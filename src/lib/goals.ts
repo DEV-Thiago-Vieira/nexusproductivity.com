@@ -72,8 +72,10 @@ export function closeFinishedGoals(state: AppState, today: DayKey): AppState {
     if (goal.closed) continue;
     const status = goalState(goal, tasks, completions, today);
     if (status === "active") continue;
+    const on = closedOn(goal, status, completions);
+    if (status === "done" && goal.completedOn === null && on >= today) continue;
     closing.set(goal.id, {
-      on: closedOn(goal, status, completions),
+      on,
       state: status,
       progress: goalProgress(goal, tasks, completions),
       taskIds: tasks.filter((t) => t.goalId === goal.id).map((t) => t.id),

@@ -330,6 +330,19 @@ test("closeFinishedGoals congela o resultado dos objetivos que acabaram de encer
   assert.equal(closeFinishedGoals(open, TODAY), open);
 });
 
+test("closeFinishedGoals: conclusão automática só congela na virada do dia, para desfazer um toque acidental", () => {
+  const tasks = [task("a", { goalId: "g", linkedOn: "2026-11-02", doneOn: TODAY })];
+  const completions = [done("a", TODAY, "g", true)];
+  const s = closeFinishedGoals(state({ tasks, goals: [goal("g")], completions }), TODAY);
+  assert.equal(s.goals[0].closed, null);
+  assert.equal(s.tasks[0].goalId, "g");
+  assert.equal(goalState(s.goals[0], s.tasks, s.completions, TODAY), "done");
+  assert.equal(goalState(s.goals[0], s.tasks, [], TODAY), "active");
+  const next = closeFinishedGoals(s, "2026-11-28");
+  assert.deepEqual(next.goals[0].closed, { on: TODAY, state: "done", progress: { done: 1, total: 1 }, taskIds: ["a"] });
+  assert.equal(next.tasks[0].goalId, null);
+});
+
 test("reabrir revincula as tarefas do encerramento que ainda existem e estão sem objetivo", () => {
   const g = goal("g", { completedOn: "2026-11-20", closed: closure({ taskIds: ["livre", "outro", "sumiu"] }) });
   const tasks = [task("livre"), task("outro", { goalId: "h", linkedOn: "2026-11-25" }), task("solta")];
