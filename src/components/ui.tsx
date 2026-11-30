@@ -13,6 +13,11 @@ export const ROW = `bg-white ${ROUNDED}`;
 export const SMALL_INPUT =
   "h-9 rounded-xl bg-white px-3 text-sm text-stone-900 ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-stone-300";
 
+export const taskText = (done: boolean) =>
+  `block text-base leading-6 break-words transition-colors duration-300 ${
+    done ? "text-stone-400 line-through decoration-stone-300 decoration-2" : "text-stone-800"
+  }`;
+
 const ICON_BUTTON = "flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-400 transition";
 
 export function RoundCheckbox({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {

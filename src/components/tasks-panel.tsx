@@ -9,7 +9,7 @@ import { FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
 import { removeTaskDetail, TaskEditor } from "./task-editor";
 import { DragHandle, SortableList, useSortableRow } from "./sortable-list";
-import { ConfirmRemove, ItemActions, ROW } from "./ui";
+import { ConfirmRemove, ItemActions, ROW, taskText } from "./ui";
 
 type Filter = Kind | "all";
 
@@ -107,7 +107,8 @@ function TaskRow({
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm">("view");
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging, style, dragClass } = useSortableRow(task.id, mode !== "view");
-  const overdue = task.type === "scheduled" && task.doneOn === null && scheduledState(task.date, today) === "overdue";
+  const done = task.doneOn === today;
+  const overdue = task.type === "scheduled" && !done && scheduledState(task.date, today) === "overdue";
 
   if (mode === "edit") {
     return (
@@ -141,7 +142,10 @@ function TaskRow({
   return (
     <li ref={setNodeRef} style={style} className={`${ROW} group relative flex min-h-15 items-center py-1.5 pr-1 pl-4 ${dragClass}`}>
       <span className="min-w-0 flex-1 py-2 pr-2">
-        <span className="block text-base leading-6 break-words text-stone-800">{task.text}</span>
+        <span className={taskText(done)}>
+          {task.text}
+          {done && <span className="sr-only"> (concluída hoje)</span>}
+        </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
           {task.priority && (
             <span className="flex items-center text-red-600">

@@ -8,7 +8,7 @@ import { ClockIcon, FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
 import { DragHandle, useSortableRow } from "./sortable-list";
 import { removeTaskDetail, TaskEditor } from "./task-editor";
-import { ConfirmRemove, ItemActions, ROW, RoundCheckbox } from "./ui";
+import { ConfirmRemove, ItemActions, ROW, RoundCheckbox, taskText } from "./ui";
 
 type Props = {
   task: Task;
@@ -63,11 +63,7 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
       <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 self-stretch">
         <RoundCheckbox checked={done} onChange={onToggle} label={`Concluir "${task.text}"`} />
         <span className="min-w-0 flex-1 py-2">
-          <span
-            className={`block text-base leading-6 break-words transition-colors duration-300 ${
-              done ? "text-stone-400 line-through decoration-stone-300 decoration-2" : "text-stone-800"
-            }`}
-          >
+          <span className={taskText(done)}>
             {task.text}
           </span>
           {(task.priority || task.type !== "normal" || task.goalId) && (
