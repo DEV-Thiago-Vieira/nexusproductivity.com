@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { describeDay, heatmapMove, monthLabels, type HeatCell, type HeatLevel, type ProgressTotals } from "@/lib/progress.ts";
+import { describeDay, heatShade, heatmapMove, monthLabels, type HeatCell, type HeatLevel, type ProgressTotals } from "@/lib/progress.ts";
 import { SURFACE } from "./ui";
 
 const days = (n: number) => `${n} ${n === 1 ? "dia" : "dias"}`;
@@ -17,7 +17,18 @@ const LEVELS: Record<HeatLevel, string> = {
 
 const NAV_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"]);
 
-const STREAK_RING = "ring-2 ring-inset ring-red-500";
+const STREAK_LEVELS: Record<Exclude<HeatLevel, 0>, string> = {
+  1: "bg-red-500/30",
+  2: "bg-red-500/55",
+  3: "bg-red-500/80",
+  4: "bg-red-500",
+};
+
+function cellColor(cell: HeatCell): string {
+  const shade = heatShade(cell);
+  if (!shade) return LEVELS[0];
+  return shade.tone === "streak" ? STREAK_LEVELS[shade.level] : LEVELS[shade.level];
+}
 
 export function ProgressPanel({ totals, grid }: { totals: ProgressTotals; grid: (HeatCell | null)[][] }) {
   return (
@@ -148,7 +159,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
                     aria-current={c.day === today ? "date" : undefined}
                     title={describeDay(c)}
                     onClick={() => setSelected(c.day)}
-                    className={`size-3 cursor-pointer rounded-[3px] ${LEVELS[c.level]} ${c.streak ? STREAK_RING : ""} ${
+                    className={`size-3 cursor-pointer rounded-[3px] ${cellColor(c)} ${
                       c.day === current.day ? "outline-2 outline-offset-1 outline-stone-900" : ""
                     } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
                   />
@@ -173,7 +184,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
             Mais
           </span>
           <span className="flex items-center gap-1.5">
-            <span className={`size-3 rounded-[3px] ${LEVELS[2]} ${STREAK_RING}`} />
+            <span className={`size-3 rounded-[3px] ${STREAK_LEVELS[4]}`} />
             Contou para a sequência
           </span>
         </div>

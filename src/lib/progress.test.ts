@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeDay, heatmap, heatmapMove, monthLabels, progressTotals, type HeatCell } from "./progress.ts";
+import { describeDay, heatShade, heatmap, heatmapMove, monthLabels, progressTotals, type HeatCell } from "./progress.ts";
 import type { AppState, Completion, DayRecord, Goal, Task } from "./types.ts";
 
 const TODAY = "2026-11-30";
@@ -93,6 +93,16 @@ test("monthLabels: a partir da primeira semana visível, nenhum rótulo começa 
   ]);
   assert.deepEqual(monthLabels(grid, 7), [{ week: 8, label: "nov" }]);
   assert.deepEqual(monthLabels(grid, 0), monthLabels(grid));
+});
+
+test("heatShade: dias que contaram para a sequência em vermelho; demais conclusões em verde; vazio sem cor", () => {
+  const cell = (count: number, level: HeatCell["level"], streak: boolean | null): HeatCell => ({ day: TODAY, count, level, streak });
+  assert.equal(heatShade(cell(0, 0, null)), null);
+  assert.equal(heatShade(cell(0, 0, false)), null);
+  assert.deepEqual(heatShade(cell(3, 2, true)), { tone: "streak", level: 2 });
+  assert.deepEqual(heatShade(cell(3, 4, false)), { tone: "done", level: 4 });
+  assert.deepEqual(heatShade(cell(1, 1, null)), { tone: "done", level: 1 });
+  assert.deepEqual(heatShade(cell(0, 0, true)), { tone: "streak", level: 1 });
 });
 
 test("describeDay: data, conclusões e se contou para a sequência", () => {

@@ -43,6 +43,13 @@ export function heatmap({ history, completions, today, todayDone, weeks = HEATMA
   return grid.map((week) => week.map((c) => c && { ...c, level: levelOf(c.count, max) }));
 }
 
+export type HeatShade = { tone: "streak" | "done"; level: Exclude<HeatLevel, 0> };
+
+export function heatShade(cell: HeatCell): HeatShade | null {
+  if (cell.streak) return { tone: "streak", level: Math.max(1, cell.level) as HeatShade["level"] };
+  return cell.level === 0 ? null : { tone: "done", level: cell.level };
+}
+
 const STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 };
 
 export function heatmapMove(grid: (HeatCell | null)[][], day: DayKey, key: string): DayKey {
