@@ -80,8 +80,6 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
   const [selected, setSelected] = useState(() => cells[cells.length - 1]?.day);
   const current = cells.find((c) => c.day === selected) ?? cells[cells.length - 1];
   const cellsRef = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState<string | undefined>(undefined);
-  const focus = cells.find((c) => c.day === focused)?.day ?? current.day;
   const columns: CSSProperties = { gridTemplateColumns: `repeat(${grid.length}, 0.75rem)` };
 
   useLayoutEffect(() => {
@@ -113,8 +111,8 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
               onKeyDown={(e) => {
                 if (!NAV_KEYS.has(e.key)) return;
                 e.preventDefault();
-                const next = heatmapMove(grid, focus, e.key);
-                setFocused(next);
+                const next = heatmapMove(grid, current.day, e.key);
+                setSelected(next);
                 cellsRef.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
               }}
             >
@@ -124,14 +122,11 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
                     key={c.day}
                     type="button"
                     data-day={c.day}
-                    tabIndex={c.day === focus ? 0 : -1}
+                    tabIndex={c.day === current.day ? 0 : -1}
                     aria-label={describeDay(c)}
                     aria-pressed={c.day === current.day}
                     title={describeDay(c)}
-                    onClick={() => {
-                      setSelected(c.day);
-                      setFocused(c.day);
-                    }}
+                    onClick={() => setSelected(c.day)}
                     className={`size-3 cursor-pointer rounded-[3px] ${LEVELS[c.level]} ${c.streak ? STREAK_RING : ""} ${
                       c.day === current.day ? "outline-2 outline-offset-1 outline-stone-900" : ""
                     } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
@@ -144,7 +139,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
           </div>
         </div>
         {current && (
-          <p aria-live="polite" className="mt-3 text-[13px] text-stone-600 first-letter:uppercase">
+          <p className="mt-3 text-[13px] text-stone-600 first-letter:uppercase">
             {describeDay(current)}
           </p>
         )}
