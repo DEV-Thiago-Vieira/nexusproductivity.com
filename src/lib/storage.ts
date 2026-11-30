@@ -1,7 +1,7 @@
 import type { DayKey } from "./dates.ts";
 import { isDayKey, isTimeKey } from "./dates.ts";
 import { ALL_WEEKDAYS, isRepeating, isValidInterval } from "./schedule.ts";
-import type { AppState, Completion, Goal, Task, Weekday } from "./types.ts";
+import type { AppState, Completion, DayRecord, Goal, GoalClosure, Task, Weekday } from "./types.ts";
 
 const KEY = "nexus:v1";
 
@@ -11,6 +11,7 @@ export function initialState(today: DayKey): AppState {
     goals: [],
     completions: [],
     streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: today },
+    history: [],
     showDone: true,
   };
 }
@@ -51,6 +52,7 @@ export function migrateTask(value: unknown): Task | null {
         priority: priority(true),
         type: "periodic",
         weekdays: [...new Set(days)].sort((a, b) => a - b),
+        ...(isDayKey(t.start) ? { start: t.start } : {}),
         ...time,
       };
     }
@@ -66,6 +68,26 @@ export function migrateTask(value: unknown): Task | null {
 }
 
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
+
+const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+function migrateClosure(value: unknown): GoalClosure | null {
+  if (typeof value !== "object" || value === null) return null;
+  const c = value as Record<string, unknown>;
+  const p = (c.progress ?? {}) as Record<string, unknown>;
+  if (
+    !isDayKey(c.on) ||
+    (c.state !== "done" && c.state !== "missed") ||
+    !isCount(p.done) ||
+    !isCount(p.total) ||
+    p.done > p.total ||
+    !Array.isArray(c.taskIds) ||
+    !c.taskIds.every((id) => typeof id === "string")
+  ) {
+    return null;
+  }
+  return { on: c.on, state: c.state, progress: { done: p.done, total: p.total }, taskIds: [...c.taskIds] };
+}
 
 export function migrateGoal(value: unknown): Goal | null {
   if (typeof value !== "object" || value === null) return null;
@@ -88,6 +110,8 @@ export function migrateGoal(value: unknown): Goal | null {
     end: g.end,
     featured: g.featured,
     completedOn: g.completedOn as DayKey | null,
+    reopenedOn: isDayKey(g.reopenedOn) ? g.reopenedOn : null,
+    closed: migrateClosure(g.closed),
   };
 }
 
@@ -105,6 +129,21 @@ export function migrateCompletion(value: unknown): Completion | null {
   return { taskId: c.taskId, goalId: c.goalId, day: c.day, once: c.once };
 }
 
+export function migrateDayRecord(value: unknown): DayRecord | null {
+  if (typeof value !== "object" || value === null) return null;
+  const r = value as Record<string, unknown>;
+  if (!isDayKey(r.day) || !Number.isInteger(r.count) || (r.count as number) < 0 || typeof r.done !== "boolean") {
+    return null;
+  }
+  return { day: r.day, count: r.count as number, done: r.done };
+}
+
+function parseHistory(value: unknown, lastDay: DayKey): DayRecord[] {
+  if (!Array.isArray(value)) return [];
+  const closed = value.map(migrateDayRecord).filter((r): r is DayRecord => r !== null && r.day < lastDay);
+  return [...new Map(closed.map((r) => [r.day, r])).values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+}
+
 function parseList<T>(value: unknown, parse: (v: unknown) => T | null): T[] | null {
   if (value === undefined) return [];
   if (!Array.isArray(value)) return null;
@@ -116,7 +155,7 @@ const completionsFromTasks = (tasks: Task[]): Completion[] =>
   tasks.flatMap((t) => (t.doneOn ? [{ taskId: t.id, goalId: t.goalId, day: t.doneOn, once: !isRepeating(t) }] : []));
 
 function sanitize(tasks: Task[], goals: Goal[]) {
-  const firstFeatured = goals.find((g) => g.featured)?.id;
+  const firstFeatured = goals.find((g) => g.featured && g.closed === null)?.id;
   const goalIds = new Set(goals.map((g) => g.id));
   return {
     goals: goals.map((g) => (g.featured && g.id !== firstFeatured ? { ...g, featured: false } : g)),
@@ -155,6 +194,7 @@ export function parseState(raw: string | null, today: DayKey): AppState {
         completedDays: num(s.completedDays, s.length),
         lastDay: s.lastDay,
       },
+      history: parseHistory(data.history, s.lastDay),
       showDone: typeof data.showDone === "boolean" ? data.showDone : true,
     };
   } catch {

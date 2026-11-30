@@ -1,7 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appliesOn, isRepeating, isValidSchedule, scheduledState, tasksForDay, toggleWeekday } from "./schedule.ts";
-import type { Task } from "./types.ts";
+import {
+  appliesOn,
+  describeSchedule,
+  isRepeating,
+  isValidSchedule,
+  kindOf,
+  scheduledState,
+  tasksForDay,
+  toggleWeekday,
+} from "./schedule.ts";
+import type { Schedule, Task } from "./types.ts";
 
 // 2026-01-05 é segunda-feira.
 const MON = "2026-01-05";
@@ -91,4 +100,39 @@ test("isValidSchedule: horário opcional precisa ser HH:MM", () => {
   assert.ok(isValidSchedule({ type: "interval", every: 2, start: MON, time: "21:15" }));
   assert.ok(!isValidSchedule({ type: "scheduled", date: MON, time: "25:00" }));
   assert.ok(!isValidSchedule({ type: "periodic", weekdays: [1], time: "" }));
+});
+
+test("kindOf: a cada X dias é um modo da periódica", () => {
+  assert.equal(kindOf("interval"), "periodic");
+  assert.equal(kindOf("periodic"), "periodic");
+  assert.equal(kindOf("scheduled"), "scheduled");
+  assert.equal(kindOf("normal"), "normal");
+});
+
+test("describeSchedule: regra de cada tipo em texto curto", () => {
+  assert.equal(describeSchedule({ type: "normal" }, MON), "Até concluir");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6] }, MON), "Todos os dias");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 2, 3, 4, 5] }, MON), "Dias úteis");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 6] }, MON), "Fins de semana");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5] }, MON), "seg, qua, sex");
+  assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-02" }, MON), "A cada 3 dias, desde 2 de jan.");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2026-02-10" }, MON), "Em 10 de fev.");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2027-02-10" }, MON), "Em 10 de fev. de 2027");
+});
+
+test("periódica com data de início: só vale a partir dela; sem data vale desde sempre", () => {
+  const s: Schedule = { type: "periodic", weekdays: [1, 3], start: WED };
+  assert.ok(!appliesOn(s, MON));
+  assert.ok(appliesOn(s, WED));
+  assert.ok(appliesOn(s, "2026-01-12"));
+  assert.ok(appliesOn({ type: "periodic", weekdays: [1] }, "2020-01-06"));
+  assert.ok(isValidSchedule(s));
+  assert.ok(!isValidSchedule({ type: "periodic", weekdays: [1], start: "x" }));
+});
+
+test("describeSchedule: periódica futura mostra a partir de quando vale", () => {
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5], start: "2026-01-20" }, MON), "seg, qua, sex, a partir de 20 de jan.");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6], start: "2027-02-01" }, MON), "Todos os dias, a partir de 1 de fev. de 2027");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: MON }, MON), "seg");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: "2025-12-01" }, MON), "seg");
 });

@@ -1,30 +1,37 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
-import { fromDayKey, msUntilNextMidnight, toDayKey } from "@/lib/dates.ts";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { fromDayKey, msUntilNextMidnight, toDayKey, type DayKey } from "@/lib/dates.ts";
 import {
   addGoal,
+  closeFinishedGoals,
+  completeGoal,
   moveGoal,
   removeGoal,
+  reopenGoal,
   successMessage,
-  toggleGoalDone,
   updateGoal,
   type SuccessMessage,
 } from "@/lib/goals.ts";
+import { heatmap, progressTotals } from "@/lib/progress.ts";
 import { loadState, saveState } from "@/lib/storage.ts";
+import { isKeyboardOpen, trackViewport, type ViewportSize } from "@/lib/viewport.ts";
 import { isRepeating, tasksForDay } from "@/lib/schedule.ts";
 import { dayStatus, progressView, rollover } from "@/lib/streak.ts";
 import { addTask, moveTask, removeTask, toggleTaskDone, updateTask } from "@/lib/tasks.ts";
 import type { AppState, Goal, Task, TaskDraft } from "@/lib/types.ts";
 import { CheckIcon, EyeIcon, EyeOffIcon, FlagIcon, TargetIcon } from "./icons";
+import { BottomNav, type Tab } from "./bottom-nav";
 import { GoalsPanel } from "./goals-panel";
 import { AllDoneIllustration, EmptyIllustration } from "./illustrations";
 import { InstallPrompt } from "./install-prompt";
 import { LinksProvider } from "./link-field";
 import { Progress } from "./progress";
+import { ProgressPanel } from "./progress-panel";
 import { useReminders } from "./reminders";
 import { TaskForm } from "./task-form";
 import { TaskList } from "./task-list";
+import { TasksPanel } from "./tasks-panel";
 import { ThemeToggle } from "./theme-toggle";
 
 const noopSubscribe = () => () => {};
@@ -64,7 +71,38 @@ function useToday() {
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
 const MAIN =
-  "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(10rem+env(safe-area-inset-bottom))]";
+  "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(var(--footer-height,calc(4rem+env(safe-area-inset-bottom)))+2rem)]";
+
+function useHeightVar<T extends HTMLElement>(name: string) {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => root.style.setProperty(name, `${el.offsetHeight}px`));
+    observer.observe(el, { box: "border-box" });
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty(name);
+    };
+  }, [name]);
+  return ref;
+}
+
+function useKeyboardOpen() {
+  const [size, setSize] = useState<ViewportSize | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setSize((prev) => trackViewport(prev, vv.width, vv.height));
+    update();
+    vv.addEventListener("resize", update);
+    return () => vv.removeEventListener("resize", update);
+  }, []);
+  return isKeyboardOpen(size);
+}
+
+const settle = (state: AppState, today: DayKey) => closeFinishedGoals(rollover(state, today), today);
 
 export function Nexus() {
   const isClient = useIsClient();
@@ -81,15 +119,20 @@ export function Nexus() {
 
 function App() {
   const today = useToday();
-  const [state, setState] = useState<AppState>(() => rollover(loadState(today), today));
+  const [state, setRawState] = useState<AppState>(() => settle(loadState(today), today));
+  const setState = (fn: (s: AppState) => AppState) => setRawState((s) => closeFinishedGoals(fn(s), today));
 
   // Virada de dia com o app aberto: fecha o dia anterior.
-  if (state.streak.lastDay < today) setState(rollover(state, today));
+  if (state.streak.lastDay < today) setRawState(settle(state, today));
 
   useEffect(() => saveState(state), [state]);
   useReminders(state.tasks, today);
 
   const [tab, setTab] = useState<Tab>("today");
+  const footer = useHeightVar<HTMLDivElement>("--footer-height");
+  const header = useHeightVar<HTMLElement>("--header-height");
+  const [typing, setTyping] = useState(false);
+  const keyboardOpen = useKeyboardOpen();
 
   const setTasks = (fn: (tasks: Task[]) => Task[]) => setState((s) => ({ ...s, tasks: fn(s.tasks) }));
   const setGoals = (fn: (goals: Goal[]) => Goal[]) => setState((s) => ({ ...s, goals: fn(s.goals) }));
@@ -115,16 +158,20 @@ function App() {
   const priority = todays.filter((t) => t.priority);
   const priorityDone = priority.filter((t) => t.doneOn === today).length;
   const dayDone = dayStatus(state.tasks, today) === "done";
+  const withForm = tab === "today" || tab === "tasks";
 
   return (
     <LinksProvider value={{ goals: state.goals, tasks: state.tasks, completions: state.completions, today }}>
-      <Progress view={view} dateLabel={dateLabel} />
+      <Progress ref={header} view={view} dateLabel={dateLabel} actions={<ThemeToggle />} />
       <main className={MAIN}>
-        <div className="-mb-2 flex items-center justify-between gap-3">
-          <Tabs value={tab} onChange={setTab} />
-          <ThemeToggle />
-        </div>
-        {tab === "goals" ? (
+        {tab === "tasks" ? (
+          <TasksPanel
+            tasks={state.tasks}
+            today={today}
+            onUpdate={listProps.onUpdate}
+            onRemove={listProps.onRemove}
+          />
+        ) : tab === "goals" ? (
           <GoalsPanel
             goals={state.goals}
             tasks={state.tasks}
@@ -132,9 +179,15 @@ function App() {
             today={today}
             onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
             onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
-            onToggle={(id) => setGoals((gs) => toggleGoalDone(gs, id, today))}
+            onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
+            onReopen={(id, end) => setState((s) => reopenGoal(s, id, today, end))}
             onRemove={(id) => setState((s) => removeGoal(s, id))}
             onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
+          />
+        ) : tab === "progress" ? (
+          <ProgressPanel
+            totals={progressTotals(state, today)}
+            grid={heatmap({ history: state.history, completions: state.completions, today, todayDone: dayDone })}
           />
         ) : (
           <>
@@ -168,36 +221,19 @@ function App() {
           </>
         )}
       </main>
-      {tab === "today" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
-    </LinksProvider>
-  );
-}
-
-type Tab = "today" | "goals";
-
-const TABS: { value: Tab; label: string }[] = [
-  { value: "today", label: "Hoje" },
-  { value: "goals", label: "Objetivos" },
-];
-
-function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
-  return (
-    <div role="tablist" aria-label="Seções" className="flex rounded-xl bg-stone-200/50 p-1 text-sm">
-      {TABS.map((t) => (
-        <button
-          key={t.value}
-          type="button"
-          role="tab"
-          aria-selected={value === t.value}
-          onClick={() => onChange(t.value)}
-          className={`h-8 rounded-lg px-3.5 font-medium transition ${
-            value === t.value ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
-          }`}
+      <div ref={footer} className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+        <div
+          hidden={!withForm}
+          onFocus={() => setTyping(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setTyping(false);
+          }}
         >
-          {t.label}
-        </button>
-      ))}
-    </div>
+          <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />
+        </div>
+        <BottomNav value={tab} onChange={setTab} hideOnTouch={typing && keyboardOpen && withForm} />
+      </div>
+    </LinksProvider>
   );
 }
 

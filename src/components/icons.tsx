@@ -49,12 +49,6 @@ export const FlameIcon = (p: SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-export const ChevronIcon = (p: SVGProps<SVGSVGElement>) => (
-  <svg {...base} {...p}>
-    <path d="m4 6 4 4 4-4" />
-  </svg>
-);
-
 export const RepeatIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p} strokeWidth={1.75}>
     <path d="M2.5 7V6a2 2 0 0 1 2-2h9m-2-2 2 2-2 2M13.5 9v1a2 2 0 0 1-2 2h-9m2 2-2-2 2-2" />
@@ -98,5 +92,27 @@ export const ClockIcon = (p: SVGProps<SVGSVGElement>) => (
   <svg {...base} {...p}>
     <circle cx="8" cy="8" r="6" />
     <path d="M8 4.75V8l2 1.5" />
+  </svg>
+);
+
+export const CalendarIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <rect x="2.5" y="3.5" width="11" height="10" rx="2" />
+    <path d="M2.5 6.5h11M5.5 2v3M10.5 2v3M6 10l1.5 1.5L10 9" />
+  </svg>
+);
+
+export const ListIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M6 4h7.5M6 8h7.5M6 12h7.5" />
+    <circle cx="3" cy="4" r="0.75" fill="currentColor" />
+    <circle cx="3" cy="8" r="0.75" fill="currentColor" />
+    <circle cx="3" cy="12" r="0.75" fill="currentColor" />
+  </svg>
+);
+
+export const ChartIcon = (p: SVGProps<SVGSVGElement>) => (
+  <svg {...base} {...p}>
+    <path d="M2.5 13.5h11M4.5 11V8M8 11V4M11.5 11V6.5" />
   </svg>
 );

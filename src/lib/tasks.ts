@@ -1,6 +1,6 @@
 import type { DayKey } from "./dates.ts";
 import { moveById } from "./order.ts";
-import { isRepeating } from "./schedule.ts";
+import { isRepeating, kindOf, type Kind } from "./schedule.ts";
 import type { AppState, Schedule, Task, TaskDraft } from "./types.ts";
 
 export function addTask(tasks: Task[], id: string, draft: TaskDraft, today: DayKey): Task[] {
@@ -42,7 +42,7 @@ export function scheduleOf(task: Task): Schedule {
   const time = task.time === undefined ? {} : { time: task.time };
   switch (task.type) {
     case "periodic":
-      return { type: "periodic", weekdays: task.weekdays, ...time };
+      return { type: "periodic", weekdays: task.weekdays, ...(task.start === undefined ? {} : { start: task.start }), ...time };
     case "interval":
       return { type: "interval", every: task.every, start: task.start, ...time };
     case "scheduled":
@@ -61,4 +61,16 @@ export function toggleTaskDone(state: AppState, id: string, today: DayKey): AppS
       ? state.completions.filter((c) => !(c.taskId === id && c.day === today))
       : [...state.completions, { taskId: id, goalId: task.goalId, day: today, once: !isRepeating(task) }],
   };
+}
+
+const searchable = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+
+export function filterTasks(tasks: Task[], kind: Kind | "all", query: string): Task[] {
+  const q = searchable(query);
+  return tasks.filter((t) => (kind === "all" || kindOf(t.type) === kind) && searchable(t.text).includes(q));
 }

@@ -1,8 +1,10 @@
 import type { CSSProperties, Ref } from "react";
 import { CheckIcon, PencilIcon, TrashIcon } from "./icons";
 
-export const CARD =
-  "divide-y divide-stone-100 rounded-[1.25rem] bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04),0_6px_20px_-6px_rgb(28_25_23/0.08)] ring-1 ring-stone-200/60";
+export const SURFACE =
+  "rounded-[1.25rem] bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04),0_6px_20px_-6px_rgb(28_25_23/0.08)] ring-1 ring-stone-200/60";
+
+export const CARD = `divide-y divide-stone-100 ${SURFACE}`;
 
 const ROUNDED = "first:rounded-t-[1.25rem] last:rounded-b-[1.25rem]";
 
@@ -41,7 +43,15 @@ export function ItemActions({ name, onEdit, onRemove }: { name: string; onEdit: 
   );
 }
 
-export function FormActions({ valid, onCancel }: { valid: boolean; onCancel: () => void }) {
+export function FormActions({
+  valid,
+  onCancel,
+  submitLabel = "Salvar",
+}: {
+  valid: boolean;
+  onCancel: () => void;
+  submitLabel?: string;
+}) {
   return (
     <div className="ml-auto flex gap-2">
       <button
@@ -56,7 +66,7 @@ export function FormActions({ valid, onCancel }: { valid: boolean; onCancel: () 
         disabled={!valid}
         className="h-11 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-white hover:bg-stone-700 disabled:bg-stone-200 disabled:text-stone-400"
       >
-        Salvar
+        {submitLabel}
       </button>
     </div>
   );

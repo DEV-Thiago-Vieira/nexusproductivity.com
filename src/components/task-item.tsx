@@ -1,17 +1,14 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import { fromDayKey, type DayKey } from "@/lib/dates.ts";
-import { isValidSchedule, scheduledState } from "@/lib/schedule.ts";
-import { scheduleOf } from "@/lib/tasks.ts";
+import { scheduledState } from "@/lib/schedule.ts";
 import type { Task, TaskDraft } from "@/lib/types.ts";
 import { ClockIcon, FlagIcon } from "./icons";
-import { GoalBadge, GoalSelect, useCanLink } from "./link-field";
-import { askReminderPermission } from "./reminders";
-import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fields";
+import { GoalBadge } from "./link-field";
 import { DragHandle, useSortableRow } from "./sortable-list";
-import { TypeToggle } from "./type-toggle";
-import { ConfirmRemove, FormActions, ItemActions, ROW, RoundCheckbox } from "./ui";
+import { removeTaskDetail, TaskEditor } from "./task-editor";
+import { ConfirmRemove, ItemActions, ROW, RoundCheckbox } from "./ui";
 
 type Props = {
   task: Task;
@@ -24,54 +21,22 @@ type Props = {
 
 type Mode = "view" | "edit" | "confirm";
 
-
 export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Props) {
   const [mode, setMode] = useState<Mode>("view");
-  const [text, setText] = useState(task.text);
-  const [priority, setPriority] = useState(task.priority);
-  const [goalId, setGoalId] = useState(task.goalId);
-  const canLink = useCanLink();
-  const draft = useScheduleDraft(today, scheduleOf(task));
-  const canSave = text.trim() !== "" && isValidSchedule(draft.schedule);
-
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging, style, dragClass } = useSortableRow(task.id, mode !== "view");
-  const cancelOnEscape = (e: KeyboardEvent) => {
-    if (e.key === "Escape") setMode("view");
-  };
 
   if (mode === "edit") {
     return (
       <li ref={setNodeRef} style={style} className={`${ROW} px-3.5 py-3.5`}>
-        <form
-          className="flex flex-col gap-2.5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = text.trim();
-            if (!value || !isValidSchedule(draft.schedule)) return;
-            if (draft.time) askReminderPermission();
-            onUpdate({ text: value, priority, goalId, ...draft.schedule });
+        <TaskEditor
+          task={task}
+          today={today}
+          onCancel={() => setMode("view")}
+          onSave={(draft) => {
+            onUpdate(draft);
             setMode("view");
           }}
-          onKeyDown={cancelOnEscape}
-        >
-          <input
-            autoFocus
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            enterKeyHint="done"
-            aria-label="Texto da tarefa"
-            className="h-12 rounded-xl bg-stone-50 px-3.5 text-base text-stone-900 ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-stone-300"
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="min-w-64 flex-1 sm:max-w-80">
-              <TypeToggle value={draft.kind} onChange={draft.setKind} />
-            </div>
-            <PriorityToggle value={priority} onChange={setPriority} withLabel className="h-11 px-3" />
-          </div>
-          <ScheduleFields draft={draft} />
-          {(canLink || goalId) && <GoalSelect value={goalId} onChange={setGoalId} className="self-start" />}
-          <FormActions valid={canSave} onCancel={() => setMode("view")} />
-        </form>
+        />
       </li>
     );
   }
@@ -82,7 +47,7 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
         ref={setNodeRef}
         style={style}
         name={task.text}
-        detail="Ela deixa de contar para a sequência."
+        detail={removeTaskDetail(task)}
         onCancel={() => setMode("view")}
         onConfirm={onRemove}
       />
@@ -126,14 +91,8 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
 
       <ItemActions
         name={task.text}
-        onEdit={() => {
-          setText(task.text);
-          setPriority(task.priority);
-          setGoalId(task.goalId);
-          draft.reset(scheduleOf(task));
-          setMode("edit");
-        }}
-        onRemove={() => (task.priority ? setMode("confirm") : onRemove())}
+        onEdit={() => setMode("edit")}
+        onRemove={() => setMode("confirm")}
       />
 
       <DragHandle

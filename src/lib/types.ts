@@ -7,7 +7,7 @@ export type Schedule =
   /** Fica até ser concluída; removida na virada do dia em que foi concluída. */
   | { type: "normal" }
   /** Aparece só nos dias da semana escolhidos; volta pendente no próximo dia em que se aplica. */
-  | { type: "periodic"; weekdays: Weekday[]; time?: TimeKey }
+  | { type: "periodic"; weekdays: Weekday[]; start?: DayKey; time?: TimeKey }
   /** Aparece a cada `every` dias a partir de `start` (calendário fixo); se comporta como periódica. */
   | { type: "interval"; every: number; start: DayKey; time?: TimeKey }
   /** Aparece a partir de `date` e depois se comporta como normal. */
@@ -37,9 +37,23 @@ export type GoalDraft = {
   featured: boolean;
 };
 
-export type Goal = { id: string; completedOn: DayKey | null } & GoalDraft;
+export type GoalClosure = {
+  on: DayKey;
+  state: "done" | "missed";
+  progress: GoalProgress;
+  taskIds: string[];
+};
+
+export type Goal = {
+  id: string;
+  completedOn: DayKey | null;
+  reopenedOn: DayKey | null;
+  closed: GoalClosure | null;
+} & GoalDraft;
 
 export type GoalState = "active" | "done" | "missed";
+
+export type ClosedGoal = { goal: Goal; state: GoalClosure["state"]; closedOn: DayKey };
 
 export type GoalProgress = { done: number; total: number };
 
@@ -58,11 +72,14 @@ export type Streak = {
   lastDay: DayKey;
 };
 
+export type DayRecord = { day: DayKey; count: number; done: boolean };
+
 export type AppState = {
   tasks: Task[];
   goals: Goal[];
   completions: Completion[];
   streak: Streak;
+  history: DayRecord[];
   /** Olhinho: mostra as concluídas riscadas (true) ou as esconde (false). */
   showDone: boolean;
 };

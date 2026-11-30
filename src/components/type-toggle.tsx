@@ -1,4 +1,4 @@
-import { KIND_LABELS, type Kind } from "./schedule-fields";
+import { KIND_LABELS, type Kind } from "@/lib/schedule.ts";
 
 const OPTIONS: Kind[] = ["normal", "periodic", "scheduled"];
 

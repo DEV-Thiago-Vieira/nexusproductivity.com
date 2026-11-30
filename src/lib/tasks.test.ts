@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALL_WEEKDAYS } from "./schedule.ts";
-import { addTask, moveTask, removeTask, scheduleOf, toggleTask, toggleTaskDone, updateTask } from "./tasks.ts";
+import { addTask, filterTasks, moveTask, removeTask, scheduleOf, toggleTask, toggleTaskDone, updateTask } from "./tasks.ts";
 import type { AppState, Schedule, Task } from "./types.ts";
 
 const PERIODIC: Schedule = { type: "periodic", weekdays: ALL_WEEKDAYS };
@@ -91,6 +91,7 @@ const withTasks = (tasks: Task[]): AppState => ({
   goals: [],
   completions: [],
   streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: D },
+  history: [],
   showDone: true,
 });
 
@@ -116,4 +117,24 @@ test("scheduleOf mantém o horário", () => {
   assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], time: "08:00" });
   const [u] = addTask([], "2", { text: "x", priority: false, goalId: null, type: "scheduled", date: D }, D);
   assert.deepEqual(scheduleOf(u), { type: "scheduled", date: D });
+});
+
+test("filterTasks: por tipo (a cada X dias conta como periódica) e por texto, sem diferenciar acentos e maiúsculas", () => {
+  const all: Task[] = [
+    { id: "n", text: "Comprar pão", priority: false, type: "normal", doneOn: null, goalId: null, linkedOn: null },
+    { id: "p", text: "Ler", priority: true, type: "periodic", weekdays: [1], doneOn: null, goalId: null, linkedOn: null },
+    { id: "i", text: "Regar plantas", priority: false, type: "interval", every: 3, start: D, doneOn: null, goalId: null, linkedOn: null },
+    { id: "s", text: "Pão de queijo", priority: false, type: "scheduled", date: "2027-01-01", doneOn: null, goalId: null, linkedOn: null },
+  ];
+  assert.equal(ids(filterTasks(all, "all", "")), "npis");
+  assert.equal(ids(filterTasks(all, "periodic", "")), "pi");
+  assert.equal(ids(filterTasks(all, "scheduled", "")), "s");
+  assert.equal(ids(filterTasks(all, "all", "  PAO ")), "ns");
+  assert.equal(ids(filterTasks(all, "normal", "pão")), "n");
+  assert.equal(ids(filterTasks(all, "all", "xyz")), "");
+});
+
+test("scheduleOf mantém a data de início da periódica", () => {
+  const [t] = addTask([], "1", { text: "x", priority: false, goalId: null, type: "periodic", weekdays: [1], start: D, time: "08:00" }, D);
+  assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], start: D, time: "08:00" });
 });

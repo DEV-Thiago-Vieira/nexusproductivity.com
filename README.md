@@ -2,27 +2,31 @@
 
 **Tarefas do dia e uma sequência que te mantém constante.**
 
-O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia central: separar o que é *importante fazer hoje* do resto, e transformar a constância em uma sequência de dias. Você marca o que é prioritário, conclui, e o medidor no topo avança — 3 dias de aquecimento e depois ciclos de 7. As tarefas podem ser ligadas a objetivos com início e fim, que mostram o quanto você avançou.
+O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia central: separar o que é *importante fazer hoje* do resto, e transformar a constância em uma sequência de dias. Você marca o que é prioritário, conclui, e o medidor no topo avança — primeiro uma meta de 3 dias, que já conta para o primeiro ciclo de 7, e depois ciclos de 7 dias. As tarefas podem ser ligadas a objetivos com início e fim, que mostram o quanto você avançou.
 
 🔗 **Acesse:** [nexusproductivity.com](https://nexusproductivity.com)
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tela do Nexus com as abas Hoje e Objetivos, tarefas periódicas, agendadas e normais, e o medidor de sequência no topo" width="360" />
+  <img src="docs/screenshot.png" alt="Aba Hoje do Nexus: medidor de sequência no topo, tarefas periódicas, agendadas e normais, campo de nova tarefa e barra de navegação inferior" width="320" />
+  <img src="docs/screenshot-progress.png" alt="Aba Progresso do Nexus: totais de sequência, ciclos, dias e objetivos concluídos, e mapa de calor do último ano com os dias que contaram para a sequência destacados" width="320" />
 </p>
 
 ## Funcionalidades
 
 - **Quatro formas de agendar uma tarefa**
   - **Normal:** fica na lista até ser concluída.
-  - **Periódica por dias da semana:** aparece só nos dias escolhidos (ex.: seg, qua, sex) e volta desmarcada no próximo dia em que se aplica.
+  - **Periódica por dias da semana:** aparece só nos dias escolhidos (ex.: seg, qua, sex), a partir de uma data opcional (por padrão, o dia da criação), e volta desmarcada no próximo dia em que se aplica.
   - **Periódica a cada X dias:** aparece a cada 2 a 30 dias a partir de uma data de início.
   - **Agendada:** aparece a partir de uma data e, se passar do dia sem ser concluída, é marcada como **atrasada**.
 - **Horário opcional** em agendadas e periódicas: a tarefa aparece desde o início do dia e o app avisa no horário com uma notificação (enquanto estiver aberto).
 - **Prioridade:** qualquer tarefa pode ser prioritária. São as prioritárias que decidem se o dia conta para a sequência (veja a regra abaixo).
-- **Sequência diária:** medidor de 3 dias de aquecimento seguido de ciclos de 7 dias, com estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
+- **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
+- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
+- **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos. Ao encerrar, o resultado fica guardado e as tarefas são desvinculadas; ao reabrir, voltam a ser vinculadas.
+- **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos) e mapa de calor do último ano.
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
-- **Organização:** abas Hoje / Objetivos, listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
+- **Organização:** barra de navegação inferior (Hoje · Tarefas · Objetivos · Progresso), listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
 - **Modo escuro:** segue o tema do sistema até você escolher um.
 - **PWA:** pode ser instalado na tela inicial do celular.
 - **Privado por padrão:** tudo fica no `localStorage` do navegador. Sem conta, sem servidor, sem rastreamento.
@@ -87,13 +91,14 @@ public/
 └── sw.js           # service worker mínimo para as notificações
 src/
 ├── app/            # rotas, layout, manifest e ícones do PWA
-├── components/     # interface (lista, formulário, objetivos, medidor de progresso…)
+├── components/     # interface (abas, listas, formulários, objetivos, mapa de calor…)
 └── lib/            # regras puras e testadas
     ├── dates.ts      # datas e horários no fuso local
     ├── schedule.ts   # em que dias cada tarefa aparece
     ├── streak.ts     # regra do dia feito e sequência
     ├── tasks.ts      # criar, editar, concluir, reordenar
-    ├── goals.ts      # objetivos, progresso e mensagem de sucesso
+    ├── goals.ts      # objetivos, progresso, histórico e mensagem de sucesso
+    ├── progress.ts   # totais e mapa de calor da aba de progresso
     ├── reminders.ts  # quais tarefas avisar e quando
     ├── theme.ts      # tema claro/escuro
     └── storage.ts    # leitura, validação e migração do localStorage

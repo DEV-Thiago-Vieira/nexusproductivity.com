@@ -11,8 +11,8 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 | v1.0 | Tarefas e sequência | ✅ Entregue |
 | v1.1 | Agendamento e regra de dia feito | ✅ Entregue |
 | v1.2 | Objetivos, horários e modo escuro | ✅ Entregue |
-| v1.3 | Aba de progresso | ⏳ Próxima |
-| v2.0 | Conta e sincronização | Planejada (mínimo) |
+| v1.3 | Tarefas, progresso e histórico | ✅ Entregue |
+| v2.0 | Conta e sincronização | ⏳ Próxima (mínimo) |
 | v2.1 | Pomodoro | Planejada |
 | v2.2 | Escrita e galeria | Planejada |
 | v2.3 | Agenda e notificações | Planejada |
@@ -24,7 +24,7 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 - Criar, editar e remover tarefas.
 - Tipos: **normal** (permanece até ser concluída) e **recorrente** (volta desmarcada no dia seguinte).
-- Medidor de sequência: meta inicial de 3 dias, seguida de ciclos de 7 dias repetidos indefinidamente.
+- Medidor de sequência: meta inicial de 3 dias, seguida de ciclos de 7 dias repetidos indefinidamente. Desde a v1.3 os 3 dias iniciais contam para o primeiro ciclo (ciclos fecham nos dias 7, 14, 21…).
 - Falhar um dia zera a sequência.
 - Dados salvos no `localStorage`.
 - Deploy na Vercel com domínio próprio.
@@ -62,20 +62,16 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ---
 
-## v1.3 — Aba de progresso
+## v1.3 — Tarefas, progresso e histórico ✅
 
-**Objetivo:** tornar o histórico visível.
-
-**Funcionalidades**
-- Totais: dias concluídos, melhor sequência, ciclos completos.
-- Frequência das tarefas periódicas (por semana e por mês).
-- Objetivos concluídos.
-- **Mapa de calor anual** (um quadrado por dia, intensidade proporcional ao que foi concluído), no estilo do gráfico de contribuições do GitHub.
-
-**Critérios de pronto**
-- Métricas calculadas a partir do registro de conclusões, mantido desde a v1.2.
-- Funções de agregação puras e testadas.
-- Visualização legível no celular.
+- Barra de navegação inferior: **Hoje · Tarefas · Objetivos · Progresso**.
+- **Aba Tarefas:** todas as tarefas cadastradas (inclusive agendadas futuras), com tipo, regra de agendamento, horário, prioridade e objetivo; filtro por tipo, busca por texto, editar e remover com confirmação.
+- **Aba Progresso:** totais (dias concluídos, sequência atual, melhor sequência, ciclos completos, objetivos concluídos) e **mapa de calor anual** com destaque nos dias que contaram para a sequência.
+- **Histórico diário** gravado na virada de cada dia (data, tarefas concluídas, dia feito).
+- **Aba Objetivos com histórico:** concluídos e não alcançados saem da lista ativa, com data de encerramento; podem ser reabertos.
+- Os 3 dias iniciais passaram a contar para o primeiro ciclo de 7 (ciclos fecham nos dias 7, 14, 21…).
+- Funções de agregação puras e testadas; migração dos dados da v1.2 sem perda.
+- A frequência das tarefas periódicas (por semana e por mês) ficou para o backlog.
 
 ---
 
@@ -144,6 +140,7 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 Ideias registradas, sem versão definida:
 
 - Mensagens de sucesso personalizáveis.
+- Frequência das tarefas periódicas (por semana e por mês) na aba de progresso.
 - App nativo (avaliar apenas se o PWA não atender).
 
 **Descartadas:** monitoramento de sono por smartwatch.

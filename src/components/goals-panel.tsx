@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { addDays, fromDayKey, type DayKey } from "@/lib/dates.ts";
-import { goalProgress, goalState, isValidGoalDraft, progressLabel, statusLabel } from "@/lib/goals.ts";
-import type { Completion, Goal, GoalDraft, Task } from "@/lib/types.ts";
-import { TargetIcon } from "./icons";
+import { endsBeforeToday, goalHistory, goalProgress, isValidGoalDraft, progressLabel, statusLabel, timeLabel } from "@/lib/goals.ts";
+import type { ClosedGoal, Completion, Goal, GoalDraft, GoalProgress, Task } from "@/lib/types.ts";
+import { TargetIcon, TrashIcon } from "./icons";
 import { DragHandle, SortableList, useSortableRow } from "./sortable-list";
-import { ConfirmRemove, FormActions, ItemActions, ROW, RoundCheckbox, SMALL_INPUT } from "./ui";
+import { CARD, ConfirmRemove, FormActions, ItemActions, ROW, RoundCheckbox, SMALL_INPUT } from "./ui";
 
 type Props = {
   goals: Goal[];
@@ -15,7 +15,8 @@ type Props = {
   today: DayKey;
   onAdd: (draft: GoalDraft) => void;
   onUpdate: (id: string, draft: GoalDraft) => void;
-  onToggle: (id: string) => void;
+  onComplete: (id: string) => void;
+  onReopen: (id: string, end: DayKey) => void;
   onRemove: (id: string) => void;
   onMove: (id: string, overId: string) => void;
 };
@@ -30,57 +31,81 @@ const shortDate = (day: DayKey, withYear: boolean) =>
 const period = (start: DayKey, end: DayKey) =>
   `${shortDate(start, start.slice(0, 4) !== end.slice(0, 4))} → ${shortDate(end, true)}`;
 
-export function GoalsPanel({ goals, tasks, completions, today, onAdd, onUpdate, onToggle, onRemove, onMove }: Props) {
+export function GoalsPanel({ goals, tasks, completions, today, onAdd, onUpdate, onComplete, onReopen, onRemove, onMove }: Props) {
   const [adding, setAdding] = useState(false);
+  const history = goalHistory(goals, tasks, completions, today);
+  const closed = new Set(history.map((h) => h.goal.id));
+  const active = goals.filter((g) => !closed.has(g.id));
 
   return (
-    <section className="flex flex-col gap-2.5">
-      <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
-        <h2 className="text-[15px] font-bold tracking-tight text-stone-800">Objetivos</h2>
-        {!adding && (
-          <button
-            type="button"
-            onClick={() => setAdding(true)}
-            className="h-9 rounded-xl px-3 text-[13px] font-semibold text-stone-600 transition hover:bg-stone-200/50 hover:text-stone-900"
-          >
-            + Novo
-          </button>
-        )}
-      </div>
-      {goals.length === 0 && !adding ? (
-        <p className="px-1.5 text-sm leading-relaxed text-stone-400">
-          Um objetivo tem início e fim. Vincule tarefas a ele: o progresso avança quando elas são feitas nos dias
-          previstos.
-        </p>
-      ) : (
-        <SortableList items={goals} noun="Objetivo" onMove={onMove}>
-          {adding && (
-            <li className={FORM_ROW}>
-              <GoalForm
-                initial={{ title: "", start: today, end: addDays(today, 30), featured: false }}
-                onCancel={() => setAdding(false)}
-                onSave={(draft) => {
-                  onAdd(draft);
-                  setAdding(false);
-                }}
-              />
-            </li>
+    <>
+      <section className="flex flex-col gap-2.5">
+        <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
+          <h2 className="text-[15px] font-bold tracking-tight text-stone-800">Objetivos</h2>
+          {!adding && (
+            <button
+              type="button"
+              onClick={() => setAdding(true)}
+              className="h-9 rounded-xl px-3 text-[13px] font-semibold text-stone-600 transition hover:bg-stone-200/50 hover:text-stone-900"
+            >
+              + Novo
+            </button>
           )}
-          {goals.map((goal) => (
-            <GoalItem
-              key={goal.id}
-              goal={goal}
-              tasks={tasks}
-              completions={completions}
-              today={today}
-              onToggle={() => onToggle(goal.id)}
-              onUpdate={(draft) => onUpdate(goal.id, draft)}
-              onRemove={() => onRemove(goal.id)}
-            />
-          ))}
-        </SortableList>
+        </div>
+        {active.length === 0 && !adding ? (
+          <p className="px-1.5 text-sm leading-relaxed text-stone-400">
+            Um objetivo tem início e fim. Vincule tarefas a ele: o progresso avança quando elas são feitas nos dias
+            previstos.
+          </p>
+        ) : (
+          <SortableList items={active} noun="Objetivo" onMove={onMove}>
+            {adding && (
+              <li className={FORM_ROW}>
+                <GoalForm
+                  initial={{ title: "", start: today, end: addDays(today, 30), featured: false }}
+                  today={today}
+                  onCancel={() => setAdding(false)}
+                  onSave={(draft) => {
+                    onAdd(draft);
+                    setAdding(false);
+                  }}
+                />
+              </li>
+            )}
+            {active.map((goal) => (
+              <GoalItem
+                key={goal.id}
+                goal={goal}
+                tasks={tasks}
+                completions={completions}
+                today={today}
+                onComplete={() => onComplete(goal.id)}
+                onUpdate={(draft) => onUpdate(goal.id, draft)}
+                onRemove={() => onRemove(goal.id)}
+              />
+            ))}
+          </SortableList>
+        )}
+      </section>
+      {history.length > 0 && (
+        <section className="flex flex-col gap-2.5">
+          <h2 className="flex min-h-9 items-center px-1.5 text-[15px] font-bold tracking-tight text-stone-800">Histórico</h2>
+          <ul className={CARD}>
+            {history.map((item) => (
+              <ClosedGoalItem
+                key={item.goal.id}
+                item={item}
+                tasks={tasks}
+                completions={completions}
+                today={today}
+                onReopen={(end) => onReopen(item.goal.id, end)}
+                onRemove={() => onRemove(item.goal.id)}
+              />
+            ))}
+          </ul>
+        </section>
       )}
-    </section>
+    </>
   );
 }
 
@@ -89,7 +114,7 @@ function GoalItem({
   tasks,
   completions,
   today,
-  onToggle,
+  onComplete,
   onUpdate,
   onRemove,
 }: {
@@ -97,22 +122,20 @@ function GoalItem({
   tasks: Task[];
   completions: Completion[];
   today: DayKey;
-  onToggle: () => void;
+  onComplete: () => void;
   onUpdate: (draft: GoalDraft) => void;
   onRemove: () => void;
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm">("view");
   const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging, style, dragClass } = useSortableRow(goal.id, mode !== "view");
   const progress = goalProgress(goal, tasks, completions);
-  const state = goalState(goal, tasks, completions, today);
-  const done = state === "done";
-  const percent = progress.total > 0 ? (progress.done / progress.total) * 100 : 0;
 
   if (mode === "edit") {
     return (
       <li ref={setNodeRef} style={style} className={`${ROW} ${FORM_ROW}`}>
         <GoalForm
           initial={goal}
+          today={today}
           onCancel={() => setMode("view")}
           onSave={(draft) => {
             onUpdate(draft);
@@ -143,37 +166,19 @@ function GoalItem({
       className={`${ROW} group relative flex items-start py-1.5 pr-1 pl-1.5 ${dragClass}`}
     >
       <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-1.5">
-        <RoundCheckbox checked={done} onChange={onToggle} label={`Marcar "${goal.title}" como concluído`} />
+        <RoundCheckbox checked={false} onChange={onComplete} label={`Marcar "${goal.title}" como concluído`} />
         <span className="min-w-0 flex-1 py-2.5 pr-2">
-          <span
-            className={`block text-base leading-6 break-words ${
-              done ? "text-stone-400 line-through decoration-stone-300 decoration-2" : "text-stone-800"
-            }`}
-          >
-            {goal.title}
-          </span>
+          <span className="block text-base leading-6 break-words text-stone-800">{goal.title}</span>
           <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
             {goal.featured && (
               <span className="flex items-center gap-1 font-medium text-red-600">
                 <TargetIcon className="size-3.5" /> Destaque
               </span>
             )}
-            <span className={state === "missed" ? "font-semibold text-red-600" : done ? "text-emerald-600" : "text-stone-500"}>
-              {statusLabel(state, goal, today)}
-            </span>
-            <span className="text-stone-400">
-              {period(goal.start, goal.end)}
-            </span>
+            <span className="text-stone-500">{timeLabel(goal, today)}</span>
+            <span className="text-stone-400">{period(goal.start, goal.end)}</span>
           </span>
-          <span className="mt-2 flex items-center gap-2.5">
-            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-200" aria-hidden>
-              <span
-                className={`block h-full rounded-full transition-[width] duration-500 ${done ? "bg-emerald-500" : "bg-red-500"}`}
-                style={{ width: `${percent}%` }}
-              />
-            </span>
-            <span className="shrink-0 text-[13px] text-stone-500 tabular-nums">{progressLabel(progress)}</span>
-          </span>
+          <ProgressBar progress={progress} />
         </span>
       </label>
       <ItemActions name={goal.title} onEdit={() => setMode("edit")} onRemove={() => setMode("confirm")} />
@@ -188,12 +193,127 @@ function GoalItem({
   );
 }
 
+function ProgressBar({ progress, done = false }: { progress: GoalProgress; done?: boolean }) {
+  const percent = progress.total > 0 ? (progress.done / progress.total) * 100 : 0;
+  return (
+    <span className="mt-2 flex items-center gap-2.5">
+      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-stone-200" aria-hidden>
+        <span
+          className={`block h-full rounded-full transition-[width] duration-500 ${done ? "bg-emerald-500" : "bg-red-500"}`}
+          style={{ width: `${percent}%` }}
+        />
+      </span>
+      <span className="shrink-0 text-[13px] text-stone-500 tabular-nums">{progressLabel(progress)}</span>
+    </span>
+  );
+}
+
+function ClosedGoalItem({
+  item,
+  tasks,
+  completions,
+  today,
+  onReopen,
+  onRemove,
+}: {
+  item: ClosedGoal;
+  tasks: Task[];
+  completions: Completion[];
+  today: DayKey;
+  onReopen: (end: DayKey) => void;
+  onRemove: () => void;
+}) {
+  const { goal, state, closedOn } = item;
+  const [mode, setMode] = useState<"view" | "reopen" | "confirm">("view");
+  const [end, setEnd] = useState(() => addDays(today, 30));
+  const done = state === "done";
+
+  if (mode === "confirm") {
+    return (
+      <ConfirmRemove
+        name={goal.title}
+        detail="As tarefas vinculadas continuam, sem vínculo."
+        onCancel={() => setMode("view")}
+        onConfirm={onRemove}
+      />
+    );
+  }
+
+  if (mode === "reopen") {
+    const minEnd = goal.start > today ? goal.start : today;
+    return (
+      <li className={`${ROW} ${FORM_ROW}`}>
+        <form
+          className="flex flex-col gap-2.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (end >= minEnd) onReopen(end);
+          }}
+          onKeyDown={(e) => e.key === "Escape" && setMode("view")}
+        >
+          <p className="text-[15px] leading-snug text-stone-700">
+            Reabrir <span className="font-semibold break-words text-stone-900">“{goal.title}”</span>
+            <span className="block text-[13px] text-stone-500">O prazo já passou. Escolha uma nova data de fim.</span>
+          </p>
+          <label className="flex items-center gap-2 text-[13px] text-stone-500">
+            Novo fim
+            <input
+              type="date"
+              required
+              autoFocus
+              min={minEnd}
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              className={SMALL_INPUT}
+            />
+          </label>
+          <FormActions valid={end >= minEnd} onCancel={() => setMode("view")} submitLabel="Reabrir" />
+        </form>
+      </li>
+    );
+  }
+
+  return (
+    <li className={`${ROW} group relative flex items-start py-1.5 pr-1 pl-4`}>
+      <span className="min-w-0 flex-1 py-2.5 pr-2">
+        <span className="block text-base leading-6 break-words text-stone-500">{goal.title}</span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
+          <span className={done ? "font-medium text-emerald-600" : "font-semibold text-red-600"}>
+            {statusLabel(state, goal, today)} · {shortDate(closedOn, true)}
+          </span>
+          <span className="text-stone-400">{period(goal.start, goal.end)}</span>
+        </span>
+        <ProgressBar progress={goalProgress(goal, tasks, completions)} done={done} />
+      </span>
+      <div className="flex shrink-0 items-center">
+        <button
+          type="button"
+          onClick={() => (goal.end >= today ? onReopen(goal.end) : setMode("reopen"))}
+          className="h-11 rounded-xl px-3 text-[13px] font-semibold text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+        >
+          Reabrir
+        </button>
+        <button
+          type="button"
+          onClick={() => setMode("confirm")}
+          aria-label={`Remover "${goal.title}"`}
+          className="flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-400 transition hover:bg-red-50 hover:text-red-600"
+        >
+          <TrashIcon />
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function GoalForm({
   initial,
+  today,
   onCancel,
   onSave,
 }: {
   initial: GoalDraft;
+  today: DayKey;
   onCancel: () => void;
   onSave: (draft: GoalDraft) => void;
 }) {
@@ -256,6 +376,11 @@ function GoalForm({
       >
         <TargetIcon className="size-4" /> Destaque
       </button>
+      {valid && endsBeforeToday(draft, today) && (
+        <p role="status" className="text-[13px] leading-snug text-stone-500">
+          O fim é antes de hoje: ao salvar, o objetivo será encerrado e as tarefas vinculadas, desvinculadas.
+        </p>
+      )}
       <FormActions valid={valid} onCancel={onCancel} />
     </form>
   );
