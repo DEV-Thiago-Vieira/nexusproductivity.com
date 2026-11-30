@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { initialState, migrateCompletion, migrateDayRecord, migrateGoal, migrateTask, parseState } from "./storage.ts";
+import { closeFinishedGoals } from "./goals.ts";
 import { rollover } from "./streak.ts";
 
 const TODAY = "2026-01-10";
@@ -145,7 +146,7 @@ test("migração da v1.2: tudo é mantido e o histórico diário começa vazio",
   assert.deepEqual(s.history, []);
   assert.deepEqual(
     s.goals,
-    before.goals.map((g: object) => ({ ...g, reopenedOn: null })),
+    before.goals.map((g: object) => ({ ...g, reopenedOn: null, closed: null })),
   );
 });
 
@@ -207,7 +208,7 @@ test("histórico diário: ignora dias ainda não fechados", () => {
 });
 
 test("objetivo com data de reabertura inválida é mantido, sem a data", () => {
-  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null };
+  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null, closed: null };
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: "x" }), g);
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: 5 }), g);
 });
@@ -220,8 +221,8 @@ test("formato novo é lido como está", () => {
       { id: "s", text: "s", priority: true, type: "scheduled", date: "2026-02-01", time: "14:30", doneOn: null, goalId: "g", linkedOn: "2026-01-03" },
     ],
     goals: [
-      { id: "g", title: "Renda", start: "2026-01-01", end: "2026-12-31", featured: true, completedOn: null, reopenedOn: "2026-01-05" },
-      { id: "g2", title: "Curso", start: "2026-01-01", end: "2026-06-30", featured: false, completedOn: "2026-05-01", reopenedOn: null },
+      { id: "g", title: "Renda", start: "2026-01-01", end: "2026-12-31", featured: true, completedOn: null, reopenedOn: "2026-01-05", closed: null },
+      { id: "g2", title: "Curso", start: "2026-01-01", end: "2026-06-30", featured: false, completedOn: "2026-05-01", reopenedOn: null, closed: { on: "2026-05-01", state: "done", progress: { done: 2, total: 3 }, taskIds: ["sumiu"] } },
     ],
     completions: [
       { taskId: "i", goalId: "g", day: "2026-01-05", once: false },
@@ -252,7 +253,7 @@ test("dados inválidos voltam ao estado inicial", () => {
   assert.equal(migrateTask({ id: "x", text: "x", type: "scheduled", date: TODAY, time: "8h", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "periodic", weekdays: [1], time: "24:00", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "interval", every: 2, start: TODAY, time: 800, doneOn: null }), null);
-  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null };
+  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null, closed: null };
   assert.deepEqual(migrateGoal(g), g);
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: undefined }), g);
   assert.equal(migrateGoal({ ...g, title: " " }), null);
@@ -267,4 +268,30 @@ test("dados inválidos voltam ao estado inicial", () => {
   assert.deepEqual(parseState(JSON.stringify({ ...base, goals: [{ id: "g" }] }), TODAY), empty);
   assert.deepEqual(parseState(JSON.stringify({ ...base, goals: "x" }), TODAY), empty);
   assert.deepEqual(parseState(JSON.stringify({ ...base, completions: [{}] }), TODAY), empty);
+});
+
+test("resultado congelado do objetivo: validado ao carregar; inválido vira null sem derrubar o app", () => {
+  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: TODAY, reopenedOn: null, closed: null };
+  const closed = { on: TODAY, state: "missed", progress: { done: 1, total: 2 }, taskIds: ["a"] };
+  assert.deepEqual(migrateGoal({ ...g, closed }), { ...g, closed });
+  assert.deepEqual(migrateGoal({ ...g, closed: undefined }), g);
+  for (const bad of [
+    "x",
+    { ...closed, on: "x" },
+    { ...closed, state: "active" },
+    { ...closed, progress: { done: 3, total: 2 } },
+    { ...closed, progress: { done: -1, total: 2 } },
+    { ...closed, progress: { done: 1.5, total: 2 } },
+    { ...closed, taskIds: [1] },
+    { ...closed, taskIds: "a" },
+  ]) {
+    assert.deepEqual(migrateGoal({ ...g, closed: bad }), g);
+  }
+});
+
+test("migração: objetivo já encerrado é congelado na primeira execução", () => {
+  const s = closeFinishedGoals(rollover(parseState(V12, TODAY), TODAY), TODAY);
+  const [active, finished] = s.goals;
+  assert.equal(active.closed, null);
+  assert.deepEqual(finished.closed, { on: "2025-12-20", state: "done", progress: { done: 0, total: 0 }, taskIds: [] });
 });

@@ -2,11 +2,12 @@ import type { DayKey } from "./dates.ts";
 import { addDays, daysBetween, isDayKey } from "./dates.ts";
 import { moveById } from "./order.ts";
 import { appliesOn, isRepeating } from "./schedule.ts";
-import type { AppState, ClosedGoal, Completion, Goal, GoalDraft, GoalProgress, GoalState, Task } from "./types.ts";
+import type { AppState, ClosedGoal, Completion, Goal, GoalClosure, GoalDraft, GoalProgress, GoalState, Task } from "./types.ts";
 
 const later = (a: DayKey, b: DayKey) => (a > b ? a : b);
 
 export function goalProgress(goal: Goal, tasks: Task[], completions: Completion[]): GoalProgress {
+  if (goal.closed) return goal.closed.progress;
   const inPeriod = (day: DayKey) => day >= goal.start && day <= goal.end;
   let done = 0;
   let total = 0;
@@ -40,6 +41,7 @@ export function goalProgress(goal: Goal, tasks: Task[], completions: Completion[
 const isComplete = ({ done, total }: GoalProgress) => total > 0 && done === total;
 
 export function goalState(goal: Goal, tasks: Task[], completions: Completion[], today: DayKey): GoalState {
+  if (goal.closed) return goal.closed.state;
   if (goal.completedOn !== null) return "done";
   const ended = today > goal.end;
   if (isComplete(goalProgress(goal, tasks, completions)) && (goal.reopenedOn === null || ended)) return "done";
@@ -47,6 +49,7 @@ export function goalState(goal: Goal, tasks: Task[], completions: Completion[], 
 }
 
 function closedOn(goal: Goal, state: ClosedGoal["state"], completions: Completion[]): DayKey {
+  if (goal.closed) return goal.closed.on;
   if (goal.completedOn !== null) return goal.completedOn;
   if (state === "missed" || goal.reopenedOn !== null) return goal.end;
   const days = completions.filter((c) => c.goalId === goal.id && c.day >= goal.start && c.day <= goal.end).map((c) => c.day);
@@ -60,6 +63,25 @@ export function goalHistory(goals: Goal[], tasks: Task[], completions: Completio
       return state === "active" ? [] : [{ goal, state, closedOn: closedOn(goal, state, completions) }];
     })
     .sort((a, b) => (a.closedOn < b.closedOn ? 1 : a.closedOn > b.closedOn ? -1 : 0));
+}
+
+export function closeFinishedGoals(state: AppState, today: DayKey): AppState {
+  const { tasks, completions } = state;
+  let changed = false;
+  const goals = state.goals.map((goal) => {
+    if (goal.closed) return goal;
+    const status = goalState(goal, tasks, completions, today);
+    if (status === "active") return goal;
+    changed = true;
+    const closed: GoalClosure = {
+      on: closedOn(goal, status, completions),
+      state: status,
+      progress: goalProgress(goal, tasks, completions),
+      taskIds: tasks.filter((t) => t.goalId === goal.id).map((t) => t.id),
+    };
+    return { ...goal, closed };
+  });
+  return changed ? { ...state, goals } : state;
 }
 
 export function progressLabel({ done, total }: GoalProgress): string {
@@ -101,7 +123,7 @@ const keepSingleFeatured = (goals: Goal[], id: string): Goal[] =>
     : goals;
 
 export function addGoal(goals: Goal[], id: string, draft: GoalDraft): Goal[] {
-  return keepSingleFeatured([...goals, { id, completedOn: null, reopenedOn: null, ...cleanGoal(draft) }], id);
+  return keepSingleFeatured([...goals, { id, completedOn: null, reopenedOn: null, closed: null, ...cleanGoal(draft) }], id);
 }
 
 export function updateGoal(goals: Goal[], id: string, draft: GoalDraft): Goal[] {
@@ -117,7 +139,7 @@ export function completeGoal(goals: Goal[], id: string, today: DayKey): Goal[] {
 
 export function reopenGoal(goals: Goal[], id: string, today: DayKey, end: DayKey): Goal[] {
   return goals.map((g) =>
-    g.id === id && isDayKey(end) && end >= today && end >= g.start ? { ...g, end, completedOn: null, reopenedOn: today } : g,
+    g.id === id && isDayKey(end) && end >= today && end >= g.start ? { ...g, end, completedOn: null, reopenedOn: today, closed: null } : g,
   );
 }
 

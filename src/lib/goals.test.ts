@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { ALL_WEEKDAYS } from "./schedule.ts";
 import {
   addGoal,
+  closeFinishedGoals,
   completeGoal,
   goalHistory,
   goalProgress,
@@ -19,7 +20,7 @@ import {
   timeLabel,
   updateGoal,
 } from "./goals.ts";
-import type { AppState, Completion, Goal, GoalDraft, Task } from "./types.ts";
+import type { AppState, Completion, Goal, GoalClosure, GoalDraft, Task } from "./types.ts";
 
 const TODAY = "2026-11-27";
 const MON = "2026-11-30";
@@ -32,7 +33,7 @@ const draft = (over: Partial<GoalDraft> = {}): GoalDraft => ({
   ...over,
 });
 
-const goal = (id: string, over: Partial<Goal> = {}): Goal => ({ id, ...draft(), completedOn: null, reopenedOn: null, ...over });
+const goal = (id: string, over: Partial<Goal> = {}): Goal => ({ id, ...draft(), completedOn: null, reopenedOn: null, closed: null, ...over });
 
 const task = (id: string, over: Partial<Task> = {}): Task =>
   ({ id, text: id, priority: false, type: "normal", doneOn: null, goalId: null, linkedOn: null, ...over }) as Task;
@@ -149,6 +150,7 @@ test("addGoal limpa espaços; updateGoal estende o fim e mantém a conclusão", 
     featured: false,
     completedOn: null,
     reopenedOn: null,
+    closed: null,
   });
   goals = completeGoal(goals, "a", TODAY);
   goals = updateGoal(goals, "a", draft({ end: "2027-03-31" }));
@@ -261,6 +263,8 @@ test("reabrir: limpa a conclusão, exige fim a partir de hoje e guarda o dia da 
   assert.equal(reopenGoal([early], "e", TODAY, "2026-12-01")[0], early);
   assert.equal(reopenGoal([missed], "m", TODAY, "fim")[0], missed);
   assert.equal(reopenGoal([missed], "m", TODAY, "2026-13-01")[0], missed);
+  const frozen = goal("f", { completedOn: "2026-11-20", closed: closure() });
+  assert.deepEqual(reopenGoal([frozen], "f", TODAY, frozen.end)[0], { ...frozen, completedOn: null, reopenedOn: TODAY, closed: null });
 });
 
 test("reaberto com tudo feito continua em andamento até o fim e conclui sozinho depois dele", () => {
@@ -275,4 +279,42 @@ test("reaberto com tudo feito continua em andamento até o fim e conclui sozinho
     [["done", "2026-12-31"]],
   );
   assert.deepEqual(goalHistory([reopened], [n], completions, TODAY), []);
+});
+
+const closure = (over: Partial<GoalClosure> = {}): GoalClosure => ({
+  on: "2026-11-20",
+  state: "done",
+  progress: { done: 3, total: 4 },
+  taskIds: [],
+  ...over,
+});
+
+test("objetivo encerrado usa o resultado congelado no progresso, no estado, no histórico e no vínculo", () => {
+  const g = goal("g", { closed: closure({ state: "missed" }) });
+  const t = task("t", { goalId: "g", linkedOn: TODAY });
+  assert.deepEqual(goalProgress(g, [t], []), { done: 3, total: 4 });
+  assert.equal(goalState(g, [t], [], TODAY), "missed");
+  assert.deepEqual(
+    goalHistory([g], [t], [], TODAY).map((h) => [h.state, h.closedOn]),
+    [["missed", "2026-11-20"]],
+  );
+  assert.deepEqual(linkableGoals([g], [], [], TODAY, null), []);
+});
+
+test("closeFinishedGoals congela o resultado dos objetivos que acabaram de encerrar", () => {
+  const tasks = [
+    task("a", { goalId: "ativo", linkedOn: TODAY }),
+    task("b", { goalId: "marcado", linkedOn: "2026-11-02" }),
+    task("c", { type: "periodic", weekdays: [1], goalId: "vencido", linkedOn: "2026-11-02" } as Partial<Task>),
+  ];
+  const goals = [goal("ativo"), goal("marcado", { completedOn: "2026-11-20" }), goal("vencido", { end: "2026-11-10" })];
+  const completions = [done("c", "2026-11-02", "vencido")];
+  const s = closeFinishedGoals(state({ tasks, goals, completions }), TODAY);
+  assert.equal(s.goals[0].closed, null);
+  assert.deepEqual(s.goals[1].closed, { on: "2026-11-20", state: "done", progress: { done: 0, total: 1 }, taskIds: ["b"] });
+  assert.deepEqual(s.goals[2].closed, { on: "2026-11-10", state: "missed", progress: { done: 1, total: 2 }, taskIds: ["c"] });
+  assert.deepEqual(s.completions, completions);
+  assert.equal(closeFinishedGoals(s, TODAY), s);
+  const open = state({ goals: [goal("ativo")] });
+  assert.equal(closeFinishedGoals(open, TODAY), open);
 });

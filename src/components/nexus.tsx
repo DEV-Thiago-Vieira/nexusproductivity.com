@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { fromDayKey, msUntilNextMidnight, toDayKey } from "@/lib/dates.ts";
+import { fromDayKey, msUntilNextMidnight, toDayKey, type DayKey } from "@/lib/dates.ts";
 import {
   addGoal,
+  closeFinishedGoals,
   completeGoal,
   moveGoal,
   removeGoal,
@@ -101,6 +102,8 @@ function useKeyboardOpen() {
   return isKeyboardOpen(size);
 }
 
+const settle = (state: AppState, today: DayKey) => closeFinishedGoals(rollover(state, today), today);
+
 export function Nexus() {
   const isClient = useIsClient();
   if (isClient) return <App />;
@@ -116,10 +119,11 @@ export function Nexus() {
 
 function App() {
   const today = useToday();
-  const [state, setState] = useState<AppState>(() => rollover(loadState(today), today));
+  const [state, setRawState] = useState<AppState>(() => settle(loadState(today), today));
+  const setState = (fn: (s: AppState) => AppState) => setRawState((s) => closeFinishedGoals(fn(s), today));
 
   // Virada de dia com o app aberto: fecha o dia anterior.
-  if (state.streak.lastDay < today) setState(rollover(state, today));
+  if (state.streak.lastDay < today) setRawState(settle(state, today));
 
   useEffect(() => saveState(state), [state]);
   useReminders(state.tasks, today);

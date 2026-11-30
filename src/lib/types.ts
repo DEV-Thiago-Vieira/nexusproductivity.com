@@ -37,11 +37,23 @@ export type GoalDraft = {
   featured: boolean;
 };
 
-export type Goal = { id: string; completedOn: DayKey | null; reopenedOn: DayKey | null } & GoalDraft;
+export type GoalClosure = {
+  on: DayKey;
+  state: "done" | "missed";
+  progress: GoalProgress;
+  taskIds: string[];
+};
+
+export type Goal = {
+  id: string;
+  completedOn: DayKey | null;
+  reopenedOn: DayKey | null;
+  closed: GoalClosure | null;
+} & GoalDraft;
 
 export type GoalState = "active" | "done" | "missed";
 
-export type ClosedGoal = { goal: Goal; state: Exclude<GoalState, "active">; closedOn: DayKey };
+export type ClosedGoal = { goal: Goal; state: GoalClosure["state"]; closedOn: DayKey };
 
 export type GoalProgress = { done: number; total: number };
 

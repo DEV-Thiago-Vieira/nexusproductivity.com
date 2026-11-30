@@ -96,6 +96,7 @@ const goal = (id: string, over: Partial<Goal> = {}): Goal => ({
   featured: false,
   completedOn: null,
   reopenedOn: null,
+  closed: null,
   ...over,
 });
 

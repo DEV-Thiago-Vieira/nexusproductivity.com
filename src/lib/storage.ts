@@ -1,7 +1,7 @@
 import type { DayKey } from "./dates.ts";
 import { isDayKey, isTimeKey } from "./dates.ts";
 import { ALL_WEEKDAYS, isRepeating, isValidInterval } from "./schedule.ts";
-import type { AppState, Completion, DayRecord, Goal, Task, Weekday } from "./types.ts";
+import type { AppState, Completion, DayRecord, Goal, GoalClosure, Task, Weekday } from "./types.ts";
 
 const KEY = "nexus:v1";
 
@@ -68,6 +68,26 @@ export function migrateTask(value: unknown): Task | null {
 
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 
+const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+function migrateClosure(value: unknown): GoalClosure | null {
+  if (typeof value !== "object" || value === null) return null;
+  const c = value as Record<string, unknown>;
+  const p = (c.progress ?? {}) as Record<string, unknown>;
+  if (
+    !isDayKey(c.on) ||
+    (c.state !== "done" && c.state !== "missed") ||
+    !isCount(p.done) ||
+    !isCount(p.total) ||
+    p.done > p.total ||
+    !Array.isArray(c.taskIds) ||
+    !c.taskIds.every((id) => typeof id === "string")
+  ) {
+    return null;
+  }
+  return { on: c.on, state: c.state, progress: { done: p.done, total: p.total }, taskIds: [...c.taskIds] };
+}
+
 export function migrateGoal(value: unknown): Goal | null {
   if (typeof value !== "object" || value === null) return null;
   const g = value as Record<string, unknown>;
@@ -90,6 +110,7 @@ export function migrateGoal(value: unknown): Goal | null {
     featured: g.featured,
     completedOn: g.completedOn as DayKey | null,
     reopenedOn: isDayKey(g.reopenedOn) ? g.reopenedOn : null,
+    closed: migrateClosure(g.closed),
   };
 }
 
