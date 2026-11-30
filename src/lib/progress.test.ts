@@ -1,0 +1,129 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { describeDay, heatmap, monthLabels, progressTotals, type HeatCell } from "./progress.ts";
+import type { AppState, Completion, DayRecord, Goal, Task } from "./types.ts";
+
+const TODAY = "2026-11-30";
+
+const done = (day: string, n = 1): Completion[] =>
+  Array.from({ length: n }, (_, i) => ({ taskId: `t${i}`, goalId: null, day, once: true }));
+
+const record = (day: string, count: number, isDone: boolean): DayRecord => ({ day, count, done: isDone });
+
+const days = (grid: (HeatCell | null)[][]) => grid.map((week) => week.map((c) => c?.day.slice(5) ?? null));
+
+test("heatmap: semanas de domingo a sábado terminando na semana de hoje; dias futuros vazios", () => {
+  const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
+  assert.deepEqual(days(grid), [
+    ["11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-21"],
+    ["11-22", "11-23", "11-24", "11-25", "11-26", "11-27", "11-28"],
+    ["11-29", "11-30", null, null, null, null, null],
+  ]);
+  assert.equal(heatmap({ history: [], completions: [], today: TODAY, todayDone: false }).length, 53);
+});
+
+test("heatmap: intensidade proporcional ao maior número de conclusões do período", () => {
+  const completions = [...done("2026-11-16", 8), ...done("2026-11-17", 1), ...done("2026-11-18", 4), ...done("2026-11-19", 6)];
+  const grid = heatmap({ history: [], completions, today: TODAY, todayDone: false, weeks: 3 });
+  assert.deepEqual(
+    grid[0].map((c) => [c?.count, c?.level]),
+    [
+      [0, 0],
+      [8, 4],
+      [1, 1],
+      [4, 2],
+      [6, 3],
+      [0, 0],
+      [0, 0],
+    ],
+  );
+  assert.equal(heatmap({ history: [], completions: done("2026-01-01", 9), today: TODAY, todayDone: false, weeks: 1 })[0][1]?.level, 0);
+});
+
+test("heatmap: o histórico decide a contagem e o destaque; sem histórico não há destaque", () => {
+  const history = [record("2026-11-23", 3, true), record("2026-11-24", 0, false)];
+  const completions = [...done("2026-11-22", 2), ...done("2026-11-23", 1)];
+  const [week] = heatmap({ history, completions, today: TODAY, todayDone: false, weeks: 2 });
+  assert.deepEqual(
+    week.slice(0, 3).map((c) => [c?.count, c?.streak]),
+    [
+      [2, null],
+      [3, true],
+      [0, false],
+    ],
+  );
+});
+
+test("heatmap: hoje usa as conclusões de agora e só é destacado quando o dia já está garantido", () => {
+  const completions = done(TODAY, 2);
+  const pending = heatmap({ history: [], completions, today: TODAY, todayDone: false, weeks: 1 })[0][1];
+  const ready = heatmap({ history: [], completions, today: TODAY, todayDone: true, weeks: 1 })[0][1];
+  assert.deepEqual([pending?.count, pending?.streak], [2, null]);
+  assert.deepEqual([ready?.count, ready?.streak], [2, true]);
+});
+
+test("monthLabels: rótulo na semana em que o mês começa; a primeira só se houver espaço", () => {
+  const at = (weeks: number) => monthLabels(heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks }));
+  assert.deepEqual(at(10), [
+    { week: 0, label: "out" },
+    { week: 5, label: "nov" },
+  ]);
+  assert.deepEqual(at(12), [
+    { week: 2, label: "out" },
+    { week: 7, label: "nov" },
+  ]);
+  assert.deepEqual(at(13), [
+    { week: 0, label: "set" },
+    { week: 3, label: "out" },
+    { week: 8, label: "nov" },
+  ]);
+  const crowded = heatmap({ history: [], completions: [], today: "2026-11-10", todayDone: false, weeks: 3 });
+  assert.deepEqual(monthLabels(crowded), [{ week: 1, label: "nov" }]);
+});
+
+test("describeDay: data, conclusões e se contou para a sequência", () => {
+  const cell = (count: number, streak: boolean | null): HeatCell => ({ day: "2026-11-23", count, level: 0, streak });
+  assert.equal(describeDay(cell(0, null)), "23 de nov. de 2026 · nenhuma tarefa concluída");
+  assert.equal(describeDay(cell(1, true)), "23 de nov. de 2026 · 1 tarefa concluída · contou para a sequência");
+  assert.equal(describeDay(cell(3, false)), "23 de nov. de 2026 · 3 tarefas concluídas · não contou para a sequência");
+});
+
+const goal = (id: string, over: Partial<Goal> = {}): Goal => ({
+  id,
+  title: id,
+  start: "2026-11-01",
+  end: "2026-12-31",
+  featured: false,
+  completedOn: null,
+  ...over,
+});
+
+test("progressTotals: sequência com a prévia de hoje, ciclos, dias e objetivos concluídos", () => {
+  const daily: Task = {
+    id: "a",
+    text: "a",
+    priority: true,
+    type: "periodic",
+    weekdays: [0, 1, 2, 3, 4, 5, 6],
+    doneOn: TODAY,
+    goalId: null,
+    linkedOn: null,
+  };
+  const state: AppState = {
+    tasks: [daily],
+    goals: [goal("g1", { completedOn: "2026-11-20" }), goal("g2"), goal("g3", { end: "2026-11-10" })],
+    completions: done(TODAY),
+    streak: { length: 9, best: 15, totalCycles: 2, completedDays: 40, lastDay: TODAY },
+    history: [],
+    showDone: true,
+  };
+  assert.deepEqual(progressTotals(state, TODAY), {
+    streakDays: 10,
+    streakCycles: 1,
+    bestDays: 15,
+    bestCycles: 1,
+    totalCycles: 3,
+    completedDays: 41,
+    goalsDone: 1,
+  });
+});
