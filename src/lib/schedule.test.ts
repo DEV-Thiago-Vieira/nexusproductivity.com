@@ -1,6 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { appliesOn, isRepeating, isValidSchedule, scheduledState, tasksForDay, toggleWeekday } from "./schedule.ts";
+import {
+  appliesOn,
+  describeSchedule,
+  isRepeating,
+  isValidSchedule,
+  kindOf,
+  scheduledState,
+  tasksForDay,
+  toggleWeekday,
+} from "./schedule.ts";
 import type { Task } from "./types.ts";
 
 // 2026-01-05 é segunda-feira.
@@ -91,4 +100,22 @@ test("isValidSchedule: horário opcional precisa ser HH:MM", () => {
   assert.ok(isValidSchedule({ type: "interval", every: 2, start: MON, time: "21:15" }));
   assert.ok(!isValidSchedule({ type: "scheduled", date: MON, time: "25:00" }));
   assert.ok(!isValidSchedule({ type: "periodic", weekdays: [1], time: "" }));
+});
+
+test("kindOf: a cada X dias é um modo da periódica", () => {
+  assert.equal(kindOf("interval"), "periodic");
+  assert.equal(kindOf("periodic"), "periodic");
+  assert.equal(kindOf("scheduled"), "scheduled");
+  assert.equal(kindOf("normal"), "normal");
+});
+
+test("describeSchedule: regra de cada tipo em texto curto", () => {
+  assert.equal(describeSchedule({ type: "normal" }, MON), "Até concluir");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6] }, MON), "Todos os dias");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 2, 3, 4, 5] }, MON), "Dias úteis");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 6] }, MON), "Fins de semana");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5] }, MON), "seg, qua, sex");
+  assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-02" }, MON), "A cada 3 dias, desde 2 de jan.");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2026-02-10" }, MON), "Em 10 de fev.");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2027-02-10" }, MON), "Em 10 de fev. de 2027");
 });

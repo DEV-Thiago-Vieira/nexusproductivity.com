@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { type DayKey, addDays } from "@/lib/dates.ts";
-import { ALL_WEEKDAYS, MAX_INTERVAL, MIN_INTERVAL, toggleWeekday } from "@/lib/schedule.ts";
-import type { Schedule, TaskType, Weekday } from "@/lib/types.ts";
+import { ALL_WEEKDAYS, kindOf, MAX_INTERVAL, MIN_INTERVAL, toggleWeekday, type Kind } from "@/lib/schedule.ts";
+import type { Schedule, Weekday } from "@/lib/types.ts";
 import { FlagIcon } from "./icons";
 import { SMALL_INPUT } from "./ui";
 
@@ -17,17 +17,7 @@ const WEEKDAYS: { short: string; name: string }[] = [
   { short: "S", name: "sábado" },
 ];
 
-/** Tipos como o usuário os vê: "a cada X dias" é um modo da periódica. */
-export type Kind = "normal" | "periodic" | "scheduled";
 export type PeriodicMode = "weekdays" | "interval";
-
-export const KIND_LABELS: Record<Kind, string> = {
-  normal: "Normal",
-  periodic: "Periódica",
-  scheduled: "Agendada",
-};
-
-export const kindOf = (type: TaskType): Kind => (type === "interval" ? "periodic" : type);
 
 /** Rascunho do agendamento em um formulário; guarda dias, intervalo e data mesmo ao trocar de tipo. */
 export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "normal" }) {

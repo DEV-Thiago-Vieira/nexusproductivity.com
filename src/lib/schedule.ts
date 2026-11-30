@@ -1,6 +1,6 @@
 import type { DayKey } from "./dates.ts";
-import { daysBetween, isDayKey, isTimeKey, weekdayOf } from "./dates.ts";
-import type { Schedule, Task, Weekday } from "./types.ts";
+import { daysBetween, fromDayKey, isDayKey, isTimeKey, weekdayOf } from "./dates.ts";
+import type { Schedule, Task, TaskType, Weekday } from "./types.ts";
 
 export const ALL_WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
 
@@ -64,5 +64,46 @@ export function isValidSchedule(schedule: Schedule): boolean {
       return isValidInterval(schedule.every) && isDayKey(schedule.start);
     case "scheduled":
       return isDayKey(schedule.date);
+  }
+}
+
+export type Kind = "normal" | "periodic" | "scheduled";
+
+export const KIND_LABELS: Record<Kind, string> = {
+  normal: "Normal",
+  periodic: "Periódica",
+  scheduled: "Agendada",
+};
+
+export const kindOf = (type: TaskType): Kind => (type === "interval" ? "periodic" : type);
+
+const WEEKDAY_NAMES = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+
+const sameDays = (a: Weekday[], b: Weekday[]) => a.length === b.length && a.every((d, i) => d === b[i]);
+
+function describeWeekdays(weekdays: Weekday[]): string {
+  if (weekdays.length === 7) return "Todos os dias";
+  if (sameDays(weekdays, [1, 2, 3, 4, 5])) return "Dias úteis";
+  if (sameDays(weekdays, [0, 6])) return "Fins de semana";
+  return weekdays.map((d) => WEEKDAY_NAMES[d]).join(", ");
+}
+
+const dateLabel = (day: DayKey, today: DayKey) =>
+  fromDayKey(day).toLocaleDateString("pt-BR", {
+    day: "numeric",
+    month: "short",
+    ...(day.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
+  });
+
+export function describeSchedule(schedule: Schedule, today: DayKey): string {
+  switch (schedule.type) {
+    case "normal":
+      return "Até concluir";
+    case "periodic":
+      return describeWeekdays(schedule.weekdays);
+    case "interval":
+      return `A cada ${schedule.every} dias, desde ${dateLabel(schedule.start, today)}`;
+    case "scheduled":
+      return `Em ${dateLabel(schedule.date, today)}`;
   }
 }

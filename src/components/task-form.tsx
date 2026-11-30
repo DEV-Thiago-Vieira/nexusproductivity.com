@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import type { DayKey } from "@/lib/dates.ts";
-import { isValidSchedule } from "@/lib/schedule.ts";
+import { isValidSchedule, KIND_LABELS, type Kind } from "@/lib/schedule.ts";
 import type { TaskDraft } from "@/lib/types.ts";
 import { RepeatIcon, TargetIcon } from "./icons";
 import { GoalSelect, useCanLink } from "./link-field";
 import { askReminderPermission } from "./reminders";
-import { KIND_LABELS, PriorityToggle, ScheduleFields, useScheduleDraft, type Kind } from "./schedule-fields";
+import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fields";
 
 const NEXT_KIND: Record<Kind, Kind> = { normal: "periodic", periodic: "scheduled", scheduled: "normal" };
 
