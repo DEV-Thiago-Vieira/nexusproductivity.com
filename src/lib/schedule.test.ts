@@ -109,15 +109,17 @@ test("kindOf: a cada X dias é um modo da periódica", () => {
   assert.equal(kindOf("normal"), "normal");
 });
 
-test("describeSchedule: regra de cada tipo em texto curto", () => {
+test("describeSchedule: regra de cada tipo em texto curto, com o horário", () => {
   assert.equal(describeSchedule({ type: "normal" }, MON), "Até concluir");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6] }, MON), "Todos os dias");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 2, 3, 4, 5] }, MON), "Dias úteis");
   assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 6] }, MON), "Fins de semana");
-  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5] }, MON), "seg, qua, sex");
-  assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-02" }, MON), "A cada 3 dias, desde 2 de jan.");
-  assert.equal(describeSchedule({ type: "scheduled", date: "2026-02-10" }, MON), "Em 10 de fev.");
-  assert.equal(describeSchedule({ type: "scheduled", date: "2027-02-10" }, MON), "Em 10 de fev. de 2027");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5], time: "19:00" }, MON), "Seg, Qua, Sex · 19:00");
+  assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-02" }, MON), "A cada 3 dias · desde 2 de jan.");
+  assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-20", time: "07:00" }, MON), "A cada 3 dias · a partir de 20 de jan. · 07:00");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2026-02-10" }, MON), "10 de fev.");
+  assert.equal(describeSchedule({ type: "scheduled", date: "2027-02-10", time: "14:30" }, MON), "10 de fev. de 2027 · 14:30");
+  assert.equal(describeSchedule({ type: "scheduled", date: MON }, MON), "Hoje");
 });
 
 test("periódica com data de início: só vale a partir dela; sem data vale desde sempre", () => {
@@ -131,8 +133,8 @@ test("periódica com data de início: só vale a partir dela; sem data vale desd
 });
 
 test("describeSchedule: periódica futura mostra a partir de quando vale", () => {
-  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5], start: "2026-01-20" }, MON), "seg, qua, sex, a partir de 20 de jan.");
-  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6], start: "2027-02-01" }, MON), "Todos os dias, a partir de 1 de fev. de 2027");
-  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: MON }, MON), "seg");
-  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: "2025-12-01" }, MON), "seg");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1, 3, 5], start: "2026-01-20" }, MON), "Seg, Qua, Sex · a partir de 20 de jan.");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6], start: "2027-02-01" }, MON), "Todos os dias · a partir de 1 de fev. de 2027");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: MON }, MON), "Seg");
+  assert.equal(describeSchedule({ type: "periodic", weekdays: [1], start: "2025-12-01" }, MON), "Seg");
 });

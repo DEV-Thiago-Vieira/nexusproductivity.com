@@ -13,6 +13,11 @@ export const ROW = `bg-white ${ROUNDED}`;
 export const SMALL_INPUT =
   "h-9 rounded-xl bg-white px-3 text-sm text-stone-900 ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-stone-300";
 
+export const taskText = (done: boolean) =>
+  `block text-base leading-6 break-words transition-colors duration-300 ${
+    done ? "text-stone-400 line-through decoration-stone-300 decoration-2" : "text-stone-800"
+  }`;
+
 const ICON_BUTTON = "flex size-11 shrink-0 items-center justify-center rounded-xl text-stone-400 transition";
 
 export function RoundCheckbox({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
@@ -32,7 +37,7 @@ export function RoundCheckbox({ checked, onChange, label }: { checked: boolean; 
 
 export function ItemActions({ name, onEdit, onRemove }: { name: string; onEdit: () => void; onRemove: () => void }) {
   return (
-    <div className="flex shrink-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
+    <div className="flex shrink-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:pointer-events-none [@media(hover:hover)]:absolute [@media(hover:hover)]:top-1/2 [@media(hover:hover)]:right-12 [@media(hover:hover)]:-translate-y-1/2 [@media(hover:hover)]:rounded-xl [@media(hover:hover)]:bg-white [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:pointer-events-auto [@media(hover:hover)]:group-hover:pointer-events-auto">
       <button type="button" onClick={onEdit} aria-label={`Editar "${name}"`} className={`${ICON_BUTTON} hover:bg-stone-100 hover:text-stone-700`}>
         <PencilIcon />
       </button>

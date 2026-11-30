@@ -7,8 +7,12 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 🔗 **Acesse:** [nexusproductivity.com](https://nexusproductivity.com)
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Aba Hoje do Nexus: medidor de sequência no topo, tarefas periódicas, agendadas e normais, campo de nova tarefa e barra de navegação inferior" width="320" />
-  <img src="docs/screenshot-progress.png" alt="Aba Progresso do Nexus: totais de sequência, ciclos, dias e objetivos concluídos, e mapa de calor do último ano com os dias que contaram para a sequência destacados" width="320" />
+  <img src="docs/screenshot.png" alt="Aba Hoje: medidor de sequência no topo, tarefas periódicas, agendadas e normais do dia, uma concluída riscada, campo de nova tarefa e barra de navegação inferior" width="240" />
+  <img src="docs/screenshot-tasks.png" alt="Aba Tarefas: busca, filtros por tipo e lista de todas as tarefas com a regra resumida, como dias da semana com horário, a cada 3 dias, data futura e até concluir" width="240" />
+</p>
+<p align="center">
+  <img src="docs/screenshot-goals.png" alt="Aba Objetivos: objetivo em destaque com barra de progresso e prazo, outro objetivo ativo e o histórico com um objetivo concluído e um não alcançado" width="240" />
+  <img src="docs/screenshot-progress.png" alt="Aba Progresso: totais de sequência, ciclos, dias e objetivos concluídos, e mapa de calor do último ano com os dias que contaram para a sequência em vermelho" width="240" />
 </p>
 
 ## Funcionalidades
@@ -22,7 +26,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 - **Prioridade:** qualquer tarefa pode ser prioritária. São as prioritárias que decidem se o dia conta para a sequência (veja a regra abaixo).
 - **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
-- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
+- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com a regra e o horário resumidos, a prioridade e o objetivo. Filtro por tipo, busca, arrastar para reordenar, editar e remover.
 - **Aba Objetivos:** objetivos ativos e o histórico dos concluídos e não alcançados, que podem ser reabertos. Ao encerrar, o resultado fica guardado e as tarefas são desvinculadas; ao reabrir, voltam a ser vinculadas.
 - **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos) e mapa de calor do último ano.
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.

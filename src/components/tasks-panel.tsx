@@ -2,15 +2,20 @@
 
 import { useState } from "react";
 import type { DayKey } from "@/lib/dates.ts";
-import { describeSchedule, KIND_LABELS, kindOf, scheduledState, type Kind } from "@/lib/schedule.ts";
+import { describeSchedule, scheduledState, type Kind } from "@/lib/schedule.ts";
 import { filterTasks } from "@/lib/tasks.ts";
 import type { Task, TaskDraft } from "@/lib/types.ts";
-import { ClockIcon, FlagIcon } from "./icons";
+import { FlagIcon } from "./icons";
 import { GoalBadge } from "./link-field";
 import { removeTaskDetail, TaskEditor } from "./task-editor";
-import { CARD, ConfirmRemove, ItemActions, ROW } from "./ui";
+import { DragHandle, SortableList, useSortableRow } from "./sortable-list";
+import { ConfirmRemove, ItemActions, ROW, taskText } from "./ui";
 
 type Filter = Kind | "all";
+
+export type TasksView = { filter: Filter; query: string };
+
+export const ALL_TASKS: TasksView = { filter: "all", query: "" };
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: "all", label: "Todas" },
@@ -22,13 +27,17 @@ const FILTERS: { value: Filter; label: string }[] = [
 type Props = {
   tasks: Task[];
   today: DayKey;
+  onMove: (id: string, overId: string) => void;
   onUpdate: (id: string, draft: TaskDraft) => void;
   onRemove: (id: string) => void;
+  view: TasksView;
+  onViewChange: (view: TasksView) => void;
 };
 
-export function TasksPanel({ tasks, today, onUpdate, onRemove }: Props) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+export function TasksPanel({ tasks, today, onMove, onUpdate, onRemove, view, onViewChange }: Props) {
+  const { filter, query } = view;
+  const setFilter = (next: Filter) => onViewChange({ ...view, filter: next });
+  const setQuery = (next: string) => onViewChange({ ...view, query: next });
   const visible = filterTasks(tasks, filter, query);
 
   return (
@@ -69,7 +78,7 @@ export function TasksPanel({ tasks, today, onUpdate, onRemove }: Props) {
           {tasks.length === 0 ? "Nenhuma tarefa cadastrada. Adicione uma aqui embaixo." : "Nenhuma tarefa encontrada."}
         </p>
       ) : (
-        <ul className={CARD}>
+        <SortableList items={visible} noun="Tarefa" onMove={onMove}>
           {visible.map((task) => (
             <TaskRow
               key={task.id}
@@ -79,7 +88,7 @@ export function TasksPanel({ tasks, today, onUpdate, onRemove }: Props) {
               onRemove={() => onRemove(task.id)}
             />
           ))}
-        </ul>
+        </SortableList>
       )}
     </section>
   );
@@ -97,11 +106,13 @@ function TaskRow({
   onRemove: () => void;
 }) {
   const [mode, setMode] = useState<"view" | "edit" | "confirm">("view");
-  const overdue = task.type === "scheduled" && task.doneOn === null && scheduledState(task.date, today) === "overdue";
+  const { setNodeRef, setActivatorNodeRef, attributes, listeners, isDragging, style, dragClass } = useSortableRow(task.id, mode !== "view");
+  const done = task.doneOn === today;
+  const overdue = task.type === "scheduled" && !done && scheduledState(task.date, today) === "overdue";
 
   if (mode === "edit") {
     return (
-      <li className={`${ROW} px-3.5 py-3.5`}>
+      <li ref={setNodeRef} style={style} className={`${ROW} px-3.5 py-3.5`}>
         <TaskEditor
           task={task}
           today={today}
@@ -118,6 +129,8 @@ function TaskRow({
   if (mode === "confirm") {
     return (
       <ConfirmRemove
+        ref={setNodeRef}
+        style={style}
         name={task.text}
         detail={removeTaskDetail(task)}
         onCancel={() => setMode("view")}
@@ -127,28 +140,33 @@ function TaskRow({
   }
 
   return (
-    <li className={`${ROW} group flex min-h-15 items-center py-1.5 pr-1 pl-4`}>
+    <li ref={setNodeRef} style={style} className={`${ROW} group relative flex min-h-15 items-center py-1.5 pr-1 pl-4 ${dragClass}`}>
       <span className="min-w-0 flex-1 py-2 pr-2">
-        <span className="block text-base leading-6 break-words text-stone-800">{task.text}</span>
+        <span className={taskText(done)}>
+          {task.text}
+          {done && <span className="sr-only"> (concluída hoje)</span>}
+        </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[13px]">
-          <span className="font-medium text-stone-600">{KIND_LABELS[kindOf(task.type)]}</span>
-          <span className={overdue ? "font-semibold text-red-600" : "text-stone-500"}>
+          {task.priority && (
+            <span className={`flex items-center ${done ? "text-stone-400" : "text-red-600"}`}>
+              <FlagIcon className="size-3.5" />
+              <span className="sr-only">Prioritária</span>
+            </span>
+          )}
+          <span className={overdue ? "font-semibold text-red-600" : "text-stone-500 tabular-nums"}>
             {overdue ? `Atrasada · ${describeSchedule(task, today)}` : describeSchedule(task, today)}
           </span>
-          {task.type !== "normal" && task.time && (
-            <span className="flex items-center gap-1 text-stone-500 tabular-nums">
-              <ClockIcon className="size-3.5" /> {task.time}
-            </span>
-          )}
-          {task.priority && (
-            <span className="flex items-center gap-1 font-medium text-red-600">
-              <FlagIcon className="size-3.5" /> Prioritária
-            </span>
-          )}
           <GoalBadge goalId={task.goalId} />
         </span>
       </span>
       <ItemActions name={task.text} onEdit={() => setMode("edit")} onRemove={() => setMode("confirm")} />
+      <DragHandle
+        name={task.text}
+        setActivatorNodeRef={setActivatorNodeRef}
+        attributes={attributes}
+        listeners={listeners}
+        isDragging={isDragging}
+      />
     </li>
   );
 }

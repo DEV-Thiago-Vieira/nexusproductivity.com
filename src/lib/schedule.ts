@@ -77,7 +77,7 @@ export const KIND_LABELS: Record<Kind, string> = {
 
 export const kindOf = (type: TaskType): Kind => (type === "interval" ? "periodic" : type);
 
-const WEEKDAY_NAMES = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const WEEKDAY_NAMES = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 const sameDays = (a: Weekday[], b: Weekday[]) => a.length === b.length && a.every((d, i) => d === b[i]);
 
@@ -95,17 +95,25 @@ const dateLabel = (day: DayKey, today: DayKey) =>
     ...(day.slice(0, 4) !== today.slice(0, 4) && { year: "numeric" }),
   });
 
-export function describeSchedule(schedule: Schedule, today: DayKey): string {
+const fromStart = (start: DayKey | undefined, today: DayKey, always = false) =>
+  start === undefined || (!always && start <= today)
+    ? []
+    : [`${start > today ? "a partir de" : "desde"} ${dateLabel(start, today)}`];
+
+function describeRule(schedule: Schedule, today: DayKey): string[] {
   switch (schedule.type) {
     case "normal":
-      return "Até concluir";
+      return ["Até concluir"];
     case "periodic":
-      return schedule.start !== undefined && schedule.start > today
-        ? `${describeWeekdays(schedule.weekdays)}, a partir de ${dateLabel(schedule.start, today)}`
-        : describeWeekdays(schedule.weekdays);
+      return [describeWeekdays(schedule.weekdays), ...fromStart(schedule.start, today)];
     case "interval":
-      return `A cada ${schedule.every} dias, desde ${dateLabel(schedule.start, today)}`;
+      return [`A cada ${schedule.every} dias`, ...fromStart(schedule.start, today, true)];
     case "scheduled":
-      return `Em ${dateLabel(schedule.date, today)}`;
+      return [schedule.date === today ? "Hoje" : dateLabel(schedule.date, today)];
   }
+}
+
+export function describeSchedule(schedule: Schedule, today: DayKey): string {
+  const time = schedule.type !== "normal" && schedule.time ? [schedule.time] : [];
+  return [...describeRule(schedule, today), ...time].join(" · ");
 }
