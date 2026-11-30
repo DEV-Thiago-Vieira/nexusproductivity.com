@@ -41,23 +41,7 @@ export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "nor
           : { type: "periodic", weekdays, ...withTime }
         : { type: "normal" };
 
-  /** Volta ao agendamento salvo (ao abrir a edição de novo). */
-  const reset = (s: Schedule) => {
-    setKind(kindOf(s.type));
-    setTime(s.type === "normal" ? "" : (s.time ?? ""));
-    if (s.type === "periodic") {
-      setMode("weekdays");
-      setWeekdays(s.weekdays);
-    }
-    if (s.type === "interval") {
-      setMode("interval");
-      setEvery(s.every);
-      setStart(s.start);
-    }
-    if (s.type === "scheduled") setDate(s.date);
-  };
-
-  return { schedule, kind, mode, time, setKind, setMode, setWeekdays, setEvery, setStart, setDate, setTime, reset };
+  return { schedule, kind, mode, time, setKind, setMode, setWeekdays, setEvery, setStart, setDate, setTime };
 }
 
 export type ScheduleDraft = ReturnType<typeof useScheduleDraft>;

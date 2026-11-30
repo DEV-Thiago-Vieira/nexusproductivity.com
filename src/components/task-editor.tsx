@@ -1,0 +1,62 @@
+"use client";
+
+import { useState } from "react";
+import type { DayKey } from "@/lib/dates.ts";
+import { isValidSchedule } from "@/lib/schedule.ts";
+import { scheduleOf } from "@/lib/tasks.ts";
+import type { Task, TaskDraft } from "@/lib/types.ts";
+import { GoalSelect, useCanLink } from "./link-field";
+import { askReminderPermission } from "./reminders";
+import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fields";
+import { TypeToggle } from "./type-toggle";
+import { FormActions } from "./ui";
+
+export function TaskEditor({
+  task,
+  today,
+  onSave,
+  onCancel,
+}: {
+  task: Task;
+  today: DayKey;
+  onSave: (draft: TaskDraft) => void;
+  onCancel: () => void;
+}) {
+  const [text, setText] = useState(task.text);
+  const [priority, setPriority] = useState(task.priority);
+  const [goalId, setGoalId] = useState(task.goalId);
+  const canLink = useCanLink();
+  const draft = useScheduleDraft(today, scheduleOf(task));
+  const canSave = text.trim() !== "" && isValidSchedule(draft.schedule);
+
+  return (
+    <form
+      className="flex flex-col gap-2.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (!canSave) return;
+        if (draft.time) askReminderPermission();
+        onSave({ text: text.trim(), priority, goalId, ...draft.schedule });
+      }}
+      onKeyDown={(e) => e.key === "Escape" && onCancel()}
+    >
+      <input
+        autoFocus
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        enterKeyHint="done"
+        aria-label="Texto da tarefa"
+        className="h-12 rounded-xl bg-stone-50 px-3.5 text-base text-stone-900 ring-1 ring-stone-200 outline-none focus:ring-2 focus:ring-stone-300"
+      />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="min-w-64 flex-1 sm:max-w-80">
+          <TypeToggle value={draft.kind} onChange={draft.setKind} />
+        </div>
+        <PriorityToggle value={priority} onChange={setPriority} withLabel className="h-11 px-3" />
+      </div>
+      <ScheduleFields draft={draft} />
+      {(canLink || goalId) && <GoalSelect value={goalId} onChange={setGoalId} className="self-start" />}
+      <FormActions valid={canSave} onCancel={onCancel} />
+    </form>
+  );
+}
