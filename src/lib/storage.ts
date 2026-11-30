@@ -155,7 +155,7 @@ const completionsFromTasks = (tasks: Task[]): Completion[] =>
   tasks.flatMap((t) => (t.doneOn ? [{ taskId: t.id, goalId: t.goalId, day: t.doneOn, once: !isRepeating(t) }] : []));
 
 function sanitize(tasks: Task[], goals: Goal[]) {
-  const firstFeatured = goals.find((g) => g.featured)?.id;
+  const firstFeatured = goals.find((g) => g.featured && g.closed === null)?.id;
   const goalIds = new Set(goals.map((g) => g.id));
   return {
     goals: goals.map((g) => (g.featured && g.id !== firstFeatured ? { ...g, featured: false } : g)),

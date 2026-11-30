@@ -379,3 +379,12 @@ test("endsBeforeToday: avisa quando o fim escolhido já passou", () => {
   assert.ok(!endsBeforeToday(draft({ end: TODAY }), TODAY));
   assert.ok(!endsBeforeToday(draft({ end: "x" }), TODAY));
 });
+
+test("encerrar tira o destaque e reabrir não o devolve", () => {
+  const s = closeFinishedGoals(state({ goals: [goal("g", { featured: true, completedOn: "2026-11-20" })] }), TODAY);
+  assert.equal(s.goals[0].featured, false);
+  assert.equal(featuredGoal(s.goals), null);
+  assert.equal(successMessage(s.goals, s.tasks, s.completions, TODAY).type, "quote");
+  const reopened = reopenGoal(s, "g", TODAY, "2026-12-31");
+  assert.equal(reopened.goals[0].featured, false);
+});

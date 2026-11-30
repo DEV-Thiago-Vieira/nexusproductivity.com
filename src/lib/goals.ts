@@ -84,7 +84,7 @@ export function closeFinishedGoals(state: AppState, today: DayKey): AppState {
   if (closing.size === 0) return state;
   return {
     ...state,
-    goals: state.goals.map((g) => (closing.has(g.id) ? { ...g, closed: closing.get(g.id) ?? null } : g)),
+    goals: state.goals.map((g) => (closing.has(g.id) ? { ...g, featured: false, closed: closing.get(g.id) ?? null } : g)),
     tasks: tasks.map((t) => (t.goalId !== null && closing.has(t.goalId) ? { ...t, goalId: null, linkedOn: null } : t)),
   };
 }

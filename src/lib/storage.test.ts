@@ -318,3 +318,19 @@ test("migração: periódica sem data de início continua valendo desde sempre; 
   assert.deepEqual(migrateTask({ ...base, start: "amanhã" }), base);
   assert.deepEqual(parseState(V12, TODAY).tasks[0], JSON.parse(V12).tasks[0]);
 });
+
+test("migração: objetivo já encerrado em destaque perde o destaque ao carregar", () => {
+  const data = JSON.parse(V12);
+  const closed = { on: "2025-12-20", state: "done", progress: { done: 0, total: 0 }, taskIds: [] };
+  data.goals = [
+    { ...data.goals[1], featured: true, closed },
+    { ...data.goals[0], featured: false },
+  ];
+  assert.deepEqual(
+    parseState(JSON.stringify(data), TODAY).goals.map((g) => [g.id, g.featured]),
+    [
+      ["h", false],
+      ["g", false],
+    ],
+  );
+});
