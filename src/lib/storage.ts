@@ -71,7 +71,6 @@ const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() 
 export function migrateGoal(value: unknown): Goal | null {
   if (typeof value !== "object" || value === null) return null;
   const g = value as Record<string, unknown>;
-  const reopenedOn = g.reopenedOn ?? null;
   if (
     typeof g.id !== "string" ||
     !nonEmpty(g.title) ||
@@ -79,8 +78,7 @@ export function migrateGoal(value: unknown): Goal | null {
     !isDayKey(g.end) ||
     g.start > g.end ||
     typeof g.featured !== "boolean" ||
-    (g.completedOn !== null && !isDayKey(g.completedOn)) ||
-    (reopenedOn !== null && !isDayKey(reopenedOn))
+    (g.completedOn !== null && !isDayKey(g.completedOn))
   ) {
     return null;
   }
@@ -91,7 +89,7 @@ export function migrateGoal(value: unknown): Goal | null {
     end: g.end,
     featured: g.featured,
     completedOn: g.completedOn as DayKey | null,
-    reopenedOn,
+    reopenedOn: isDayKey(g.reopenedOn) ? g.reopenedOn : null,
   };
 }
 
@@ -118,8 +116,11 @@ export function migrateDayRecord(value: unknown): DayRecord | null {
   return { day: r.day, count: r.count as number, done: r.done };
 }
 
-const byDay = (history: DayRecord[]): DayRecord[] =>
-  [...new Map(history.map((r) => [r.day, r])).values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+function parseHistory(value: unknown, lastDay: DayKey): DayRecord[] {
+  if (!Array.isArray(value)) return [];
+  const closed = value.map(migrateDayRecord).filter((r): r is DayRecord => r !== null && r.day < lastDay);
+  return [...new Map(closed.map((r) => [r.day, r])).values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+}
 
 function parseList<T>(value: unknown, parse: (v: unknown) => T | null): T[] | null {
   if (value === undefined) return [];
@@ -147,14 +148,12 @@ export function parseState(raw: string | null, today: DayKey): AppState {
     const s = data.streak;
     const tasks = Array.isArray(data.tasks) ? parseList(data.tasks, migrateTask) : null;
     const goals = parseList(data.goals, migrateGoal);
-    const history = parseList(data.history, migrateDayRecord);
     const completions =
       data.completions === undefined ? tasks && completionsFromTasks(tasks) : parseList(data.completions, migrateCompletion);
     if (
       !tasks ||
       !goals ||
       !completions ||
-      !history ||
       typeof s?.length !== "number" ||
       typeof s.totalCycles !== "number" ||
       !isDayKey(s.lastDay)
@@ -173,7 +172,7 @@ export function parseState(raw: string | null, today: DayKey): AppState {
         completedDays: num(s.completedDays, s.length),
         lastDay: s.lastDay,
       },
-      history: byDay(history),
+      history: parseHistory(data.history, s.lastDay),
       showDone: typeof data.showDone === "boolean" ? data.showDone : true,
     };
   } catch {

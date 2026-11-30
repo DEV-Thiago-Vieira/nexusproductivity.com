@@ -171,8 +171,45 @@ test("histórico diário: valida cada dia, ordena e remove dias repetidos", () =
     { day: "2026-01-02", count: 0, done: false },
     { day: "2026-01-03", count: 2, done: true },
   ]);
-  assert.deepEqual(parseState(JSON.stringify({ ...base, history: "x" }), TODAY), initialState(TODAY));
-  assert.deepEqual(parseState(JSON.stringify({ ...base, history: [{ day: TODAY }] }), TODAY), initialState(TODAY));
+});
+
+test("histórico diário inválido é descartado sem perder tarefas, objetivos e sequência", () => {
+  const before = JSON.parse(V12);
+  const keep = (history: unknown) => {
+    const s = parseState(JSON.stringify({ ...before, history }), TODAY);
+    assert.deepEqual(s.tasks, before.tasks);
+    assert.deepEqual(s.completions, before.completions);
+    assert.deepEqual(s.streak, before.streak);
+    assert.equal(s.goals.length, before.goals.length);
+    return s.history;
+  };
+  assert.deepEqual(keep("x"), []);
+  assert.deepEqual(keep(null), []);
+  assert.deepEqual(
+    keep([{ day: TODAY }, { day: "2026-01-04", count: 2, done: true }, null, { day: "2026-01-05", count: Number.NaN, done: true }]),
+    [{ day: "2026-01-04", count: 2, done: true }],
+  );
+});
+
+test("histórico diário: ignora dias ainda não fechados", () => {
+  const before = JSON.parse(V12);
+  const history = [
+    { day: "2026-01-08", count: 1, done: true },
+    { day: "2026-01-09", count: 5, done: true },
+    { day: "2026-03-01", count: 5, done: true },
+  ];
+  const s = parseState(JSON.stringify({ ...before, history }), TODAY);
+  assert.deepEqual(s.history, [{ day: "2026-01-08", count: 1, done: true }]);
+  assert.deepEqual(rollover(s, TODAY).history, [
+    { day: "2026-01-08", count: 1, done: true },
+    { day: "2026-01-09", count: 1, done: true },
+  ]);
+});
+
+test("objetivo com data de reabertura inválida é mantido, sem a data", () => {
+  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null };
+  assert.deepEqual(migrateGoal({ ...g, reopenedOn: "x" }), g);
+  assert.deepEqual(migrateGoal({ ...g, reopenedOn: 5 }), g);
 });
 
 test("formato novo é lido como está", () => {
@@ -218,7 +255,6 @@ test("dados inválidos voltam ao estado inicial", () => {
   const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null };
   assert.deepEqual(migrateGoal(g), g);
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: undefined }), g);
-  assert.equal(migrateGoal({ ...g, reopenedOn: "x" }), null);
   assert.equal(migrateGoal({ ...g, title: " " }), null);
   assert.equal(migrateGoal({ ...g, start: "x" }), null);
   assert.equal(migrateGoal({ ...g, end: "2026-01-09" }), null);
