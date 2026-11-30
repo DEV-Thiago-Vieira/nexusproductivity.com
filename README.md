@@ -7,7 +7,7 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 🔗 **Acesse:** [nexusproductivity.com](https://nexusproductivity.com)
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="Tela do Nexus com as abas Hoje e Objetivos, tarefas periódicas, agendadas e normais, e o medidor de sequência no topo" width="360" />
+  <img src="docs/screenshot.png" alt="Tela do Nexus com as abas do app, tarefas periódicas, agendadas e normais, e o medidor de sequência no topo" width="360" />
 </p>
 
 ## Funcionalidades
@@ -21,8 +21,10 @@ O Nexus é um app de tarefas minimalista, pensado para o celular, com uma ideia 
 - **Prioridade:** qualquer tarefa pode ser prioritária. São as prioritárias que decidem se o dia conta para a sequência (veja a regra abaixo).
 - **Sequência diária:** meta inicial de 3 dias que já conta para o primeiro ciclo de 7 (ao chegar a 3/3, o medidor segue em 3/7); os ciclos fecham a cada 7 dias seguidos (7, 14, 21…). Há estatísticas de sequência atual, recorde, ciclos completos e dias concluídos.
 - **Objetivos:** com data de início e de fim, um deles em destaque. Tarefas vinculadas fazem o progresso avançar quando são concluídas nos dias previstos; o objetivo em destaque aparece na mensagem de "Tudo concluído por hoje!".
+- **Aba Tarefas:** todas as tarefas cadastradas, inclusive as agendadas para o futuro, com tipo, regra, horário, prioridade e objetivo. Filtro por tipo, busca, editar e remover.
+- **Aba Progresso:** totais (dias concluídos, sequência atual e melhor, ciclos, objetivos concluídos), mapa de calor do último ano e os objetivos, com o histórico dos concluídos e não alcançados (que podem ser reabertos).
 - **Funciona sem abrir todo dia:** ao abrir o app, todos os dias desde a última visita são avaliados.
-- **Organização:** abas Hoje / Objetivos, listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
+- **Organização:** abas Hoje / Tarefas / Progresso, listas separadas (Periódicas, Agendadas, Normais), arrastar para reordenar, editar, ocultar concluídas.
 - **Modo escuro:** segue o tema do sistema até você escolher um.
 - **PWA:** pode ser instalado na tela inicial do celular.
 - **Privado por padrão:** tudo fica no `localStorage` do navegador. Sem conta, sem servidor, sem rastreamento.
@@ -87,13 +89,14 @@ public/
 └── sw.js           # service worker mínimo para as notificações
 src/
 ├── app/            # rotas, layout, manifest e ícones do PWA
-├── components/     # interface (lista, formulário, objetivos, medidor de progresso…)
+├── components/     # interface (abas, listas, formulários, objetivos, mapa de calor…)
 └── lib/            # regras puras e testadas
     ├── dates.ts      # datas e horários no fuso local
     ├── schedule.ts   # em que dias cada tarefa aparece
     ├── streak.ts     # regra do dia feito e sequência
     ├── tasks.ts      # criar, editar, concluir, reordenar
-    ├── goals.ts      # objetivos, progresso e mensagem de sucesso
+    ├── goals.ts      # objetivos, progresso, histórico e mensagem de sucesso
+    ├── progress.ts   # totais e mapa de calor da aba de progresso
     ├── reminders.ts  # quais tarefas avisar e quando
     ├── theme.ts      # tema claro/escuro
     └── storage.ts    # leitura, validação e migração do localStorage

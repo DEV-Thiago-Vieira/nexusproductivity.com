@@ -1,5 +1,53 @@
 # Changelog
 
+## v1.3.0 — Tarefas, progresso e histórico
+
+### O que mudou
+
+- **Abas Hoje / Tarefas / Progresso.** Os objetivos saíram da aba própria e ficaram dentro de Progresso.
+- **Aba Tarefas**: lista de todas as tarefas cadastradas, apareçam hoje ou não (normais, periódicas, a cada X dias e agendadas, inclusive futuras). Cada uma mostra o tipo, a regra de agendamento, o horário, se é prioritária e o objetivo. Há filtro por tipo, busca por texto, edição e remoção com confirmação.
+- **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas, e os dias que contaram para a sequência têm um anel vermelho. Tocar em um dia mostra os detalhes.
+- **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**.
+- **Os 3 dias iniciais contam para o primeiro ciclo.** Ao completar 3/3, o medidor segue em 3/7 (antes voltava a 0/7). Os ciclos fecham a cada 7 dias seguidos (dia 7, 14, 21…), e não mais em 10, 17, 24….
+- O cabeçalho abre a aba Progresso em vez de expandir as estatísticas, que estavam duplicadas.
+
+### Decisões técnicas
+
+**Navegação.** Com quatro abas (Hoje, Tarefas, Objetivos, Progresso) a barra ficava apertada em telas de 360 px ao lado do botão de tema. O progresso dos objetivos é uma forma de progresso, então eles ficaram no fim da aba Progresso, depois dos totais e do mapa de calor. A barra de adicionar tarefa aparece em Hoje e em Tarefas.
+
+**Histórico diário (`history`).** Antes não havia registro de quais dias "foram feitos". Agora, cada dia fechado pela avaliação da sequência (`rollover`, inclusive na avaliação retroativa dos dias sem abrir o app) grava `{ day, count, done }`: a data, o número de conclusões registradas no dia e se ele contou para a sequência. O registro começa vazio e só cresce a partir da v1.3.
+
+**Mapa de calor.**
+- Cobre 53 semanas, de domingo a sábado, terminando na semana de hoje. Dias futuros ficam vazios.
+- A contagem vem do histórico; nos dias sem histórico (antes da v1.3), vem do registro de conclusões (`completions`).
+- A intensidade tem 5 níveis, proporcionais ao dia com mais conclusões no período.
+- O anel de "contou para a sequência" só aparece onde há histórico: dias antigos não são reconstruídos. Hoje aparece com anel só quando o dia já está garantido (mesma prévia do medidor).
+- No celular, o mapa rola na horizontal dentro do card e abre mostrando a semana atual. A página não rola na horizontal.
+
+**Reabrir objetivo.**
+- Reabrir limpa `completedOn` e grava `reopenedOn` com a data de hoje.
+- Se a data de fim já passou, é preciso escolher uma nova data de fim, a partir de hoje. Se ainda não passou, o objetivo é reaberto com o mesmo fim.
+- Um objetivo reaberto não volta a se concluir sozinho antes da data de fim, mesmo que todas as tarefas vinculadas já estejam feitas. Sem essa regra, um objetivo de tarefas únicas já concluídas voltaria na hora para o histórico, e não daria para vincular tarefas novas a ele. Ele pode ser marcado como concluído a qualquer momento; depois do fim, com tudo feito, conta como concluído.
+- Data de encerramento no histórico: o dia em que foi marcado como concluído; para não alcançados, a data de fim; para os concluídos automaticamente, o dia da última conclusão vinculada (ou o fim, se ele foi reaberto).
+
+**Nova regra de ciclos.** `completesCycle` passa a ser `length % 7 === 0` e `cyclesIn`, `floor(length / 7)`. O total de ciclos já guardado (`streak.totalCycles`) não é recalculado, porque não há histórico confiável para isso; a regra nova vale a partir de agora. Os ciclos da sequência atual e da melhor sequência são derivados do tamanho e mudam automaticamente.
+
+**Formulário de edição compartilhado.** O formulário de editar tarefa saiu de `TaskItem` para `TaskEditor`, usado pela lista do dia e pela aba Tarefas. Como ele é montado com os valores da tarefa, o `reset` do rascunho de agendamento deixou de ser necessário e foi removido. `Kind`, `KIND_LABELS` e `kindOf` foram para `lib/schedule.ts`, para que a lógica de filtro possa usá-los.
+
+**Migração do `localStorage` (v1.2 → v1.3).** A chave continua `nexus:v1`.
+- Dados sem `history` são lidos com histórico vazio.
+- Objetivos sem `reopenedOn` ficam com `null`.
+- Registros do histórico são validados (data válida, contagem inteira não negativa, `done` booleano), ordenados por data e sem dias repetidos. Dado inválido volta ao estado inicial, como nas versões anteriores.
+- Há teste com um payload real da v1.2.
+
+### Testes
+
+- `progress.test.ts`: mapa de calor, rótulos de mês, descrição do dia e totais.
+- `goals.test.ts`: histórico de objetivos, reabertura e estado do objetivo reaberto.
+- `tasks.test.ts` e `schedule.test.ts`: filtro por tipo e texto, descrição da regra.
+- `streak.test.ts`: gravação do histórico diário e nova regra de ciclos.
+- `storage.test.ts`: migração da v1.2 e validação do histórico.
+
 ## v1.2.0 — Objetivos e modo escuro
 
 ### O que mudou
