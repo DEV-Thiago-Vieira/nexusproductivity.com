@@ -78,6 +78,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const cells = grid.flat().filter((c): c is HeatCell => c !== null);
   const [selected, setSelected] = useState(() => cells[cells.length - 1]?.day);
+  const today = cells[cells.length - 1].day;
   const current = cells.find((c) => c.day === selected) ?? cells[cells.length - 1];
   const cellsRef = useRef<HTMLDivElement>(null);
   const columns: CSSProperties = { gridTemplateColumns: `repeat(${grid.length}, 0.75rem)` };
@@ -104,8 +105,9 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
             </div>
             <div
               ref={cellsRef}
-              role="group"
+              role="listbox"
               aria-label="Mapa de calor das tarefas concluídas por dia no último ano. Use as setas para navegar."
+              aria-orientation="vertical"
               className="mt-1 grid grid-flow-col grid-rows-7 gap-[3px]"
               style={columns}
               onKeyDown={(e) => {
@@ -118,13 +120,14 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
             >
               {grid.flat().map((c, i) =>
                 c ? (
-                  <button
+                  <span
                     key={c.day}
-                    type="button"
+                    role="option"
                     data-day={c.day}
                     tabIndex={c.day === current.day ? 0 : -1}
                     aria-label={describeDay(c)}
-                    aria-pressed={c.day === current.day}
+                    aria-selected={c.day === current.day}
+                    aria-current={c.day === today ? "date" : undefined}
                     title={describeDay(c)}
                     onClick={() => setSelected(c.day)}
                     className={`size-3 cursor-pointer rounded-[3px] ${LEVELS[c.level]} ${c.streak ? STREAK_RING : ""} ${
@@ -132,7 +135,7 @@ function Heatmap({ grid }: { grid: (HeatCell | null)[][] }) {
                     } focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500`}
                   />
                 ) : (
-                  <span key={`empty-${i}`} className="size-3" />
+                  <span key={`empty-${i}`} aria-hidden className="size-3" />
                 ),
               )}
             </div>
