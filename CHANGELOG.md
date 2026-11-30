@@ -8,6 +8,9 @@
 - **Arrastar para reordenar na aba Tarefas**, como na aba Hoje. A ordem é a mesma nas duas abas.
 - **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Até concluir"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque, menos quando já foram concluídas.
 - **Concluídas hoje ficam riscadas na aba Tarefas**, com o mesmo estilo da aba Hoje. Normais e agendadas ficam riscadas até a virada do dia, quando saem da lista como antes; periódicas e "a cada X dias" ficam riscadas só no dia em que foram feitas. A aba Tarefas não marca nem desmarca e sempre mostra todas, sem o botão de ocultar concluídas da aba Hoje. Para leitor de tela, a tarefa é anunciada como concluída hoje. O título, a busca, os filtros e a lista única ficaram como estavam.
+- **Bandeira de prioridade esmaecida em tarefas concluídas**, nas abas Hoje e Tarefas, acompanhando o texto riscado.
+- **Texto com a largura toda no computador.** Em telas com mouse, os botões de editar e remover aparecem por cima da linha ao passar o mouse ou focar, em vez de reservar espaço vazio à direita. No celular continuam sempre visíveis.
+- **Screenshots de todas as abas** no README.
 
 ### Decisões técnicas
 
