@@ -4,15 +4,17 @@
 
 ### O que mudou
 
-- **Cada aba abre no topo.** Antes, ao rolar uma aba e trocar para outra, a página continuava na mesma posição. Agora a aba recém-aberta começa no topo, sem animação, e voltar para uma aba restaura a posição em que ela foi deixada.
+- **Cada aba abre no topo.** Antes, ao rolar uma aba e trocar para outra, a página continuava na mesma posição. Agora a aba recém-aberta começa no topo, sem animação, e voltar para uma aba restaura a posição em que ela foi deixada. Na aba Tarefas, o filtro e a busca também continuam como estavam.
 - **Arrastar para reordenar na aba Tarefas**, como na aba Hoje. A ordem é a mesma nas duas abas.
-- **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Normal"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque. O título, a busca, os filtros e a lista única ficaram como estavam.
+- **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Até concluir"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque. O título, a busca, os filtros e a lista única ficaram como estavam.
 
 ### Decisões técnicas
 
 **Posição de rolagem por aba.** A posição de cada aba é guardada em memória ao sair dela (não é salva no `localStorage`). Ao entrar, a aba volta para essa posição ou para o topo se ainda não foi visitada, com `window.scrollTo` sem animação, num `useLayoutEffect` para não aparecer um quadro na posição errada. Antes de rolar, a altura do rodapé é medida na hora (`--footer-height`): ao voltar de Objetivos ou Progresso para Hoje ou Tarefas, o formulário de nova tarefa reaparece, e sem isso o espaço inferior ainda seria o antigo e a posição salva perto do fim seria cortada.
 
 **Reordenar com filtro ou busca ativos.** A lista visível usa `SortableList` e `moveTask`, como na aba Hoje, que já reordena listas parciais (só as tarefas do dia, separadas por tipo). A tarefa arrastada vai para a posição da tarefa sobre a qual foi solta na ordem completa, e as demais mantêm a ordem relativa, inclusive as que estão escondidas pelo filtro. Assim o resultado é o mesmo com ou sem filtro, e não foi preciso bloquear o arraste durante a busca.
+
+**Filtro e busca da aba Tarefas.** Ficam no estado do app, em memória (sem `localStorage`), como a posição de rolagem e o texto da nova tarefa. Antes eles eram apagados ao trocar de aba, e a rolagem restaurada podia cair num ponto sem relação com a lista. Subir o estado foi mais simples do que manter o painel montado e escondido: o painel continua sendo desmontado e não fica renderizando a lista inteira fora de vista.
 
 **Resumo da regra.** `describeSchedule` passou a gerar o texto curto da linha, já com o horário, e os nomes dos dias ficaram com inicial maiúscula. O tipo deixou de ter um rótulo próprio na linha e fica implícito no resumo.
 
