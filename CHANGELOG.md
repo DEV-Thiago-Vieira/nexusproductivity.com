@@ -6,7 +6,7 @@
 
 - **Barra de navegação inferior** com ícone e rótulo: Hoje · Tarefas · Objetivos · Progresso. O cabeçalho fica com o nome, a sequência e a alternância de tema.
 - **Aba Tarefas**: lista de todas as tarefas cadastradas, apareçam hoje ou não (normais, periódicas, a cada X dias e agendadas, inclusive futuras). Cada uma mostra o tipo, a regra de agendamento, o horário, se é prioritária e o objetivo. Há filtro por tipo, busca por texto, edição e remoção com confirmação.
-- **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas, e os dias que contaram para a sequência têm um anel vermelho. Tocar em um dia mostra os detalhes. O mapa também pode ser navegado pelo teclado.
+- **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas: os dias que contaram para a sequência são vermelhos e os demais dias com conclusões, verdes (mesmos 4 níveis de intensidade nas duas cores). Tocar em um dia mostra os detalhes. O mapa também pode ser navegado pelo teclado.
 - **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**. Ao encerrar, as tarefas vinculadas são desvinculadas e o objetivo perde o destaque; ao reabrir, as tarefas voltam a ser vinculadas (o destaque não volta sozinho). O formulário avisa quando a data de fim escolhida já passou, porque salvar vai encerrar o objetivo.
 - **Periódicas por dias da semana têm data de início opcional** ("A partir de"), que vem preenchida com o dia da criação. Antes dela a tarefa não aparece nem conta.
 - **Os 3 dias iniciais contam para o primeiro ciclo.** Ao completar 3/3, o medidor segue em 3/7 (antes voltava a 0/7). Os ciclos fecham a cada 7 dias seguidos (dia 7, 14, 21…), e não mais em 10, 17, 24….
@@ -25,7 +25,7 @@
 - Cobre 53 semanas, de domingo a sábado, terminando na semana de hoje. Dias futuros ficam vazios.
 - A contagem vem do histórico; nos dias sem histórico (antes da v1.3), vem do registro de conclusões (`completions`).
 - A intensidade tem 5 níveis, proporcionais ao dia com mais conclusões no período.
-- O anel de "contou para a sequência" só aparece onde há histórico: dias antigos não são reconstruídos. Hoje aparece com anel só quando o dia já está garantido (mesma prévia do medidor).
+- O vermelho de "contou para a sequência" só aparece onde há histórico: dias antigos não são reconstruídos e ficam em verde. Hoje fica vermelho só quando o dia já está garantido (mesma prévia do medidor). A cor de cada dia sai de uma função pura (`heatShade`). A legenda mostra a escala verde ("Menos … Mais") e um quadrado vermelho para "Contou para a sequência".
 - No celular, o mapa rola na horizontal dentro do card e abre mostrando a semana atual. A página não rola na horizontal.
 
 **Reabrir objetivo.**
