@@ -73,13 +73,18 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const MAIN =
   "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(var(--footer-height,calc(4rem+env(safe-area-inset-bottom)))+2rem)]";
 
+const FOOTER_VAR = "--footer-height";
+
+const setHeightVar = (name: string, el: HTMLElement) =>
+  document.documentElement.style.setProperty(name, `${el.offsetHeight}px`);
+
 function useHeightVar<T extends HTMLElement>(name: string) {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     const root = document.documentElement;
-    const observer = new ResizeObserver(() => root.style.setProperty(name, `${el.offsetHeight}px`));
+    const observer = new ResizeObserver(() => setHeightVar(name, el));
     observer.observe(el, { box: "border-box" });
     return () => {
       observer.disconnect();
@@ -135,10 +140,11 @@ function App() {
     scrollByTab.current[tab] = window.scrollY;
     setTab(next);
   };
+  const footer = useHeightVar<HTMLDivElement>(FOOTER_VAR);
   useLayoutEffect(() => {
+    if (footer.current) setHeightVar(FOOTER_VAR, footer.current);
     window.scrollTo({ top: scrollByTab.current[tab] ?? 0, behavior: "instant" });
-  }, [tab]);
-  const footer = useHeightVar<HTMLDivElement>("--footer-height");
+  }, [tab, footer]);
   const header = useHeightVar<HTMLElement>("--header-height");
   const [typing, setTyping] = useState(false);
   const keyboardOpen = useKeyboardOpen();
