@@ -6,7 +6,8 @@
 
 - **Cada aba abre no topo.** Antes, ao rolar uma aba e trocar para outra, a página continuava na mesma posição. Agora a aba recém-aberta começa no topo, sem animação, e voltar para uma aba restaura a posição em que ela foi deixada. Na aba Tarefas, o filtro e a busca também continuam como estavam.
 - **Arrastar para reordenar na aba Tarefas**, como na aba Hoje. A ordem é a mesma nas duas abas.
-- **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Até concluir"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque. O título, a busca, os filtros e a lista única ficaram como estavam.
+- **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Até concluir"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque, menos quando já foram concluídas.
+- **Concluídas hoje ficam riscadas na aba Tarefas**, com o mesmo estilo da aba Hoje. Normais e agendadas ficam riscadas até a virada do dia, quando saem da lista como antes; periódicas e "a cada X dias" ficam riscadas só no dia em que foram feitas. A aba Tarefas não marca nem desmarca e sempre mostra todas, sem o botão de ocultar concluídas da aba Hoje. Para leitor de tela, a tarefa é anunciada como concluída hoje. O título, a busca, os filtros e a lista única ficaram como estavam.
 
 ### Decisões técnicas
 
