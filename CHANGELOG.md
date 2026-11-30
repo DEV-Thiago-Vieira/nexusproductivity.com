@@ -10,7 +10,7 @@
 
 ### Decisões técnicas
 
-**Posição de rolagem por aba.** A posição de cada aba é guardada em memória ao sair dela (não é salva no `localStorage`). Ao entrar, a aba volta para essa posição ou para o topo se ainda não foi visitada, com `window.scrollTo` sem animação, num `useLayoutEffect` para não aparecer um quadro na posição errada.
+**Posição de rolagem por aba.** A posição de cada aba é guardada em memória ao sair dela (não é salva no `localStorage`). Ao entrar, a aba volta para essa posição ou para o topo se ainda não foi visitada, com `window.scrollTo` sem animação, num `useLayoutEffect` para não aparecer um quadro na posição errada. Antes de rolar, a altura do rodapé é medida na hora (`--footer-height`): ao voltar de Objetivos ou Progresso para Hoje ou Tarefas, o formulário de nova tarefa reaparece, e sem isso o espaço inferior ainda seria o antigo e a posição salva perto do fim seria cortada.
 
 **Reordenar com filtro ou busca ativos.** A lista visível usa `SortableList` e `moveTask`, como na aba Hoje, que já reordena listas parciais (só as tarefas do dia, separadas por tipo). A tarefa arrastada vai para a posição da tarefa sobre a qual foi solta na ordem completa, e as demais mantêm a ordem relativa, inclusive as que estão escondidas pelo filtro. Assim o resultado é o mesmo com ou sem filtro, e não foi preciso bloquear o arraste durante a busca.
 
