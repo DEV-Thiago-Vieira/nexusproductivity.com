@@ -41,7 +41,7 @@
 - O registro de conclusões continua guardando o objetivo de cada conclusão.
 - Objetivos encerrados não aparecem como opção de vínculo no formulário de tarefa.
 - Reabrir limpa `closed` e revincula, com `linkedOn` = hoje, as tarefas de `taskIds` que ainda existem e estão sem objetivo. Uma tarefa que foi ligada a outro objetivo nesse meio tempo não é tirada dele. A partir daí o progresso é recalculado normalmente: conclusões únicas já registradas para o objetivo continuam contando, e as recorrentes contam a partir da reabertura.
-- Concluir automaticamente encerra na hora. Desmarcar depois a última tarefa não reabre o objetivo; para isso existe Reabrir.
+- A conclusão automática (todas as tarefas feitas antes do fim) só é congelada na virada do dia. No mesmo dia o objetivo já aparece no Histórico, mas as tarefas continuam vinculadas, e desmarcar a última tarefa (por exemplo, num toque acidental) o devolve à lista ativa. Marcar como concluído e chegar ao fim encerram na hora.
 
 **Data de início das periódicas.** O tipo periódica ganhou `start?` opcional. Sem ele (dados antigos) a tarefa vale desde sempre, como antes. `appliesOn` só considera dias a partir de `start`, então a lista do dia, a regra de dia feito (inclusive a avaliação retroativa), os lembretes e as ocorrências previstas dos objetivos seguem a data sem código extra; no progresso do objetivo, o início efetivo é o maior entre o início do objetivo, o vínculo e o início da tarefa. O formulário reaproveita o campo de data do "a cada X dias": a data passa de um modo para o outro, uma tarefa nova vem com hoje, e ela pode ser limpa ("Sem data"). Na aba Tarefas, a regra mostra "a partir de …" quando a data é futura.
 
