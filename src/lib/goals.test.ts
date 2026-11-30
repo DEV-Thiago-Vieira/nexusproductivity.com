@@ -47,6 +47,7 @@ const state = (over: Partial<AppState> = {}): AppState => ({
   goals: [],
   completions: [],
   streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: TODAY },
+  history: [],
   showDone: true,
   ...over,
 });

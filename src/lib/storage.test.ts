@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { initialState, migrateCompletion, migrateGoal, migrateTask, parseState } from "./storage.ts";
+import { initialState, migrateCompletion, migrateDayRecord, migrateGoal, migrateTask, parseState } from "./storage.ts";
 import { rollover } from "./streak.ts";
 
 const TODAY = "2026-01-10";
@@ -115,6 +115,62 @@ test("mais de um objetivo em destaque salvo: mantém só o primeiro", () => {
   );
 });
 
+const V12 = JSON.stringify({
+  tasks: [
+    { id: "p", text: "Ler", priority: true, type: "periodic", weekdays: [1, 3, 5], time: "07:30", doneOn: "2026-01-09", goalId: "g", linkedOn: "2026-01-02" },
+    { id: "i", text: "Regar", priority: false, type: "interval", every: 3, start: "2026-01-01", doneOn: null, goalId: null, linkedOn: null },
+    { id: "s", text: "Dentista", priority: false, type: "scheduled", date: "2026-02-01", time: "14:00", doneOn: null, goalId: null, linkedOn: null },
+    { id: "n", text: "Mercado", priority: false, type: "normal", doneOn: null, goalId: "g", linkedOn: "2026-01-05" },
+  ],
+  goals: [
+    { id: "g", title: "Hábito de leitura", start: "2026-01-01", end: "2026-03-31", featured: true, completedOn: null },
+    { id: "h", title: "Curso", start: "2025-10-01", end: "2025-12-31", featured: false, completedOn: "2025-12-20" },
+  ],
+  completions: [
+    { taskId: "p", goalId: "g", day: "2026-01-05", once: false },
+    { taskId: "x", goalId: null, day: "2026-01-07", once: true },
+    { taskId: "p", goalId: "g", day: "2026-01-09", once: false },
+  ],
+  streak: { length: 3, best: 8, totalCycles: 1, completedDays: 20, lastDay: "2026-01-09" },
+  showDone: false,
+});
+
+test("migração da v1.2: tudo é mantido e o histórico diário começa vazio", () => {
+  const before = JSON.parse(V12);
+  const s = parseState(V12, TODAY);
+  assert.deepEqual(s.tasks, before.tasks);
+  assert.deepEqual(s.completions, before.completions);
+  assert.deepEqual(s.streak, before.streak);
+  assert.equal(s.showDone, false);
+  assert.deepEqual(s.history, []);
+});
+
+test("migração da v1.2: a primeira virada já grava o histórico do dia fechado", () => {
+  const s = rollover(parseState(V12, TODAY), TODAY);
+  assert.deepEqual(s.history, [{ day: "2026-01-09", count: 1, done: true }]);
+  assert.equal(s.streak.length, 4);
+});
+
+test("histórico diário: valida cada dia, ordena e remove dias repetidos", () => {
+  assert.deepEqual(migrateDayRecord({ day: TODAY, count: 2, done: true }), { day: TODAY, count: 2, done: true });
+  assert.equal(migrateDayRecord({ day: "x", count: 2, done: true }), null);
+  assert.equal(migrateDayRecord({ day: TODAY, count: -1, done: true }), null);
+  assert.equal(migrateDayRecord({ day: TODAY, count: 1.5, done: true }), null);
+  assert.equal(migrateDayRecord({ day: TODAY, count: 1, done: "sim" }), null);
+  const base = JSON.parse(V12);
+  const history = [
+    { day: "2026-01-03", count: 1, done: true },
+    { day: "2026-01-02", count: 0, done: false },
+    { day: "2026-01-03", count: 2, done: true },
+  ];
+  assert.deepEqual(parseState(JSON.stringify({ ...base, history }), TODAY).history, [
+    { day: "2026-01-02", count: 0, done: false },
+    { day: "2026-01-03", count: 2, done: true },
+  ]);
+  assert.deepEqual(parseState(JSON.stringify({ ...base, history: "x" }), TODAY), initialState(TODAY));
+  assert.deepEqual(parseState(JSON.stringify({ ...base, history: [{ day: TODAY }] }), TODAY), initialState(TODAY));
+});
+
 test("formato novo é lido como está", () => {
   const state = {
     tasks: [
@@ -131,6 +187,7 @@ test("formato novo é lido como está", () => {
       { taskId: "sumiu", goalId: "g", day: "2026-01-04", once: true },
     ],
     streak: { length: 1, best: 1, totalCycles: 0, completedDays: 1, lastDay: TODAY },
+    history: [{ day: "2026-01-09", count: 3, done: true }],
     showDone: true,
   };
   assert.deepEqual(parseState(JSON.stringify(state), TODAY), state);

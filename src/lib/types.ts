@@ -58,11 +58,14 @@ export type Streak = {
   lastDay: DayKey;
 };
 
+export type DayRecord = { day: DayKey; count: number; done: boolean };
+
 export type AppState = {
   tasks: Task[];
   goals: Goal[];
   completions: Completion[];
   streak: Streak;
+  history: DayRecord[];
   /** Olhinho: mostra as concluídas riscadas (true) ou as esconde (false). */
   showDone: boolean;
 };

@@ -48,6 +48,7 @@ const start = (tasks: Task[] = [per("a")]): AppState => ({
   goals: [],
   completions: [],
   streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: D0 },
+  history: [],
   showDone: true,
 });
 
@@ -276,4 +277,25 @@ test("rollover no mesmo dia (ou anterior) não muda nada", () => {
   const s = completeToday(start());
   assert.equal(rollover(s, D0), s);
   assert.equal(rollover(s, "2025-12-31"), s);
+});
+
+test("rollover grava no histórico cada dia fechado, com o total de conclusões e se contou", () => {
+  let s = start([per("a"), normal("n")]);
+  s = {
+    ...completeToday(s),
+    completions: [
+      { taskId: "a", goalId: null, day: D0, once: false },
+      { taskId: "n", goalId: null, day: D0, once: true },
+      { taskId: "x", goalId: null, day: addDays(D0, -1), once: true },
+    ],
+  };
+  s = rollover(s, addDays(D0, 3));
+  assert.deepEqual(s.history, [
+    { day: D0, count: 2, done: true },
+    { day: addDays(D0, 1), count: 0, done: false },
+    { day: addDays(D0, 2), count: 0, done: false },
+  ]);
+  s = rollover(s, addDays(D0, 4));
+  assert.deepEqual(s.history.map((h) => h.day), [D0, addDays(D0, 1), addDays(D0, 2), addDays(D0, 3)]);
+  assert.equal(rollover(s, addDays(D0, 4)).history, s.history);
 });

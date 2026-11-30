@@ -1,7 +1,7 @@
 import type { DayKey } from "./dates.ts";
 import { addDays } from "./dates.ts";
 import { appliesOn, isRepeating } from "./schedule.ts";
-import type { AppState, Streak, Task } from "./types.ts";
+import type { AppState, DayRecord, Streak, Task } from "./types.ts";
 
 export const WARMUP_DAYS = 3;
 export const CYCLE_DAYS = 7;
@@ -38,9 +38,15 @@ export function rollover(state: AppState, today: DayKey): AppState {
   const { tasks, streak } = state;
   if (streak.lastDay >= today) return state;
 
+  const counts = new Map<DayKey, number>();
+  for (const c of state.completions) counts.set(c.day, (counts.get(c.day) ?? 0) + 1);
+  const closed: DayRecord[] = [];
+
   let { length, best, totalCycles, completedDays } = streak;
   for (let day = streak.lastDay; day < today; day = addDays(day, 1)) {
-    if (dayStatus(tasks, day) === "done") {
+    const done = dayStatus(tasks, day) === "done";
+    closed.push({ day, count: counts.get(day) ?? 0, done });
+    if (done) {
       length += 1;
       completedDays += 1;
       best = Math.max(best, length);
@@ -54,6 +60,7 @@ export function rollover(state: AppState, today: DayKey): AppState {
     ...state,
     tasks: tasks.filter((t) => isRepeating(t) || t.doneOn === null || t.doneOn >= today),
     streak: { length, best, totalCycles, completedDays, lastDay: today },
+    history: [...state.history, ...closed],
   };
 }
 

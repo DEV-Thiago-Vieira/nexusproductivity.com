@@ -1,7 +1,7 @@
 import type { DayKey } from "./dates.ts";
 import { isDayKey, isTimeKey } from "./dates.ts";
 import { ALL_WEEKDAYS, isRepeating, isValidInterval } from "./schedule.ts";
-import type { AppState, Completion, Goal, Task, Weekday } from "./types.ts";
+import type { AppState, Completion, DayRecord, Goal, Task, Weekday } from "./types.ts";
 
 const KEY = "nexus:v1";
 
@@ -11,6 +11,7 @@ export function initialState(today: DayKey): AppState {
     goals: [],
     completions: [],
     streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: today },
+    history: [],
     showDone: true,
   };
 }
@@ -105,6 +106,18 @@ export function migrateCompletion(value: unknown): Completion | null {
   return { taskId: c.taskId, goalId: c.goalId, day: c.day, once: c.once };
 }
 
+export function migrateDayRecord(value: unknown): DayRecord | null {
+  if (typeof value !== "object" || value === null) return null;
+  const r = value as Record<string, unknown>;
+  if (!isDayKey(r.day) || !Number.isInteger(r.count) || (r.count as number) < 0 || typeof r.done !== "boolean") {
+    return null;
+  }
+  return { day: r.day, count: r.count as number, done: r.done };
+}
+
+const byDay = (history: DayRecord[]): DayRecord[] =>
+  [...new Map(history.map((r) => [r.day, r])).values()].sort((a, b) => (a.day < b.day ? -1 : 1));
+
 function parseList<T>(value: unknown, parse: (v: unknown) => T | null): T[] | null {
   if (value === undefined) return [];
   if (!Array.isArray(value)) return null;
@@ -131,12 +144,14 @@ export function parseState(raw: string | null, today: DayKey): AppState {
     const s = data.streak;
     const tasks = Array.isArray(data.tasks) ? parseList(data.tasks, migrateTask) : null;
     const goals = parseList(data.goals, migrateGoal);
+    const history = parseList(data.history, migrateDayRecord);
     const completions =
       data.completions === undefined ? tasks && completionsFromTasks(tasks) : parseList(data.completions, migrateCompletion);
     if (
       !tasks ||
       !goals ||
       !completions ||
+      !history ||
       typeof s?.length !== "number" ||
       typeof s.totalCycles !== "number" ||
       !isDayKey(s.lastDay)
@@ -155,6 +170,7 @@ export function parseState(raw: string | null, today: DayKey): AppState {
         completedDays: num(s.completedDays, s.length),
         lastDay: s.lastDay,
       },
+      history: byDay(history),
       showDone: typeof data.showDone === "boolean" ? data.showDone : true,
     };
   } catch {

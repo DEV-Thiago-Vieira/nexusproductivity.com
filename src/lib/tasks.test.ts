@@ -91,6 +91,7 @@ const withTasks = (tasks: Task[]): AppState => ({
   goals: [],
   completions: [],
   streak: { length: 0, best: 0, totalCycles: 0, completedDays: 0, lastDay: D },
+  history: [],
   showDone: true,
 });
 
