@@ -14,6 +14,7 @@ import {
 } from "@/lib/goals.ts";
 import { heatmap, progressTotals } from "@/lib/progress.ts";
 import { loadState, saveState } from "@/lib/storage.ts";
+import { isKeyboardOpen, trackViewport, type ViewportSize } from "@/lib/viewport.ts";
 import { isRepeating, tasksForDay } from "@/lib/schedule.ts";
 import { dayStatus, progressView, rollover } from "@/lib/streak.ts";
 import { addTask, moveTask, removeTask, toggleTaskDone, updateTask } from "@/lib/tasks.ts";
@@ -87,6 +88,19 @@ function useHeightVar<T extends HTMLElement>(name: string) {
   return ref;
 }
 
+function useKeyboardOpen() {
+  const [size, setSize] = useState<ViewportSize | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => setSize((prev) => trackViewport(prev, vv.width, vv.height));
+    update();
+    vv.addEventListener("resize", update);
+    return () => vv.removeEventListener("resize", update);
+  }, []);
+  return isKeyboardOpen(size);
+}
+
 export function Nexus() {
   const isClient = useIsClient();
   if (isClient) return <App />;
@@ -114,6 +128,7 @@ function App() {
   const footer = useHeightVar<HTMLDivElement>("--footer-height");
   const header = useHeightVar<HTMLElement>("--header-height");
   const [typing, setTyping] = useState(false);
+  const keyboardOpen = useKeyboardOpen();
 
   const setTasks = (fn: (tasks: Task[]) => Task[]) => setState((s) => ({ ...s, tasks: fn(s.tasks) }));
   const setGoals = (fn: (goals: Goal[]) => Goal[]) => setState((s) => ({ ...s, goals: fn(s.goals) }));
@@ -212,7 +227,7 @@ function App() {
         >
           <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />
         </div>
-        <BottomNav value={tab} onChange={setTab} hideOnTouch={typing && withForm} />
+        <BottomNav value={tab} onChange={setTab} hideOnTouch={typing && keyboardOpen && withForm} />
       </div>
     </LinksProvider>
   );
