@@ -19,6 +19,7 @@ import { dayStatus, progressView, rollover } from "@/lib/streak.ts";
 import { addTask, moveTask, removeTask, toggleTaskDone, updateTask } from "@/lib/tasks.ts";
 import type { AppState, Goal, Task, TaskDraft } from "@/lib/types.ts";
 import { CheckIcon, EyeIcon, EyeOffIcon, FlagIcon, TargetIcon } from "./icons";
+import { BottomNav, type Tab } from "./bottom-nav";
 import { GoalsPanel } from "./goals-panel";
 import { AllDoneIllustration, EmptyIllustration } from "./illustrations";
 import { InstallPrompt } from "./install-prompt";
@@ -67,8 +68,9 @@ function useToday() {
 
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const MAIN =
-  "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6 pb-[calc(10rem+env(safe-area-inset-bottom))]";
+const MAIN = "mx-auto flex w-full max-w-xl flex-1 flex-col gap-7 px-4 pt-6";
+const ROOM_FOR_NAV = "pb-[calc(6rem+env(safe-area-inset-bottom))]";
+const ROOM_FOR_FORM = "pb-[calc(14rem+env(safe-area-inset-bottom))]";
 
 export function Nexus() {
   const isClient = useIsClient();
@@ -76,7 +78,7 @@ export function Nexus() {
   return (
     <>
       <Progress view={null} />
-      <main className={MAIN}>
+      <main className={`${MAIN} ${ROOM_FOR_NAV}`}>
         <div className="h-44 animate-pulse rounded-[1.25rem] bg-white ring-1 ring-stone-200/60" />
       </main>
     </>
@@ -119,15 +121,12 @@ function App() {
   const priority = todays.filter((t) => t.priority);
   const priorityDone = priority.filter((t) => t.doneOn === today).length;
   const dayDone = dayStatus(state.tasks, today) === "done";
+  const withForm = tab === "today" || tab === "tasks";
 
   return (
     <LinksProvider value={{ goals: state.goals, tasks: state.tasks, completions: state.completions, today }}>
-      <Progress view={view} dateLabel={dateLabel} onOpen={() => setTab("progress")} />
-      <main className={MAIN}>
-        <div className="-mb-2 flex items-center justify-between gap-3">
-          <Tabs value={tab} onChange={setTab} />
-          <ThemeToggle />
-        </div>
+      <Progress view={view} dateLabel={dateLabel} actions={<ThemeToggle />} />
+      <main className={`${MAIN} ${withForm ? ROOM_FOR_FORM : ROOM_FOR_NAV}`}>
         {tab === "tasks" ? (
           <TasksPanel
             tasks={state.tasks}
@@ -135,25 +134,24 @@ function App() {
             onUpdate={listProps.onUpdate}
             onRemove={listProps.onRemove}
           />
+        ) : tab === "goals" ? (
+          <GoalsPanel
+            goals={state.goals}
+            tasks={state.tasks}
+            completions={state.completions}
+            today={today}
+            onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
+            onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
+            onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
+            onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
+            onRemove={(id) => setState((s) => removeGoal(s, id))}
+            onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
+          />
         ) : tab === "progress" ? (
-          <>
-            <ProgressPanel
-              totals={progressTotals(state, today)}
-              grid={heatmap({ history: state.history, completions: state.completions, today, todayDone: dayDone })}
-            />
-            <GoalsPanel
-              goals={state.goals}
-              tasks={state.tasks}
-              completions={state.completions}
-              today={today}
-              onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
-              onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
-              onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
-              onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
-              onRemove={(id) => setState((s) => removeGoal(s, id))}
-              onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
-            />
-          </>
+          <ProgressPanel
+            totals={progressTotals(state, today)}
+            grid={heatmap({ history: state.history, completions: state.completions, today, todayDone: dayDone })}
+          />
         ) : (
           <>
             <InstallPrompt />
@@ -186,37 +184,11 @@ function App() {
           </>
         )}
       </main>
-      {tab !== "progress" && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
+      <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+        {withForm && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
+        <BottomNav value={tab} onChange={setTab} />
+      </div>
     </LinksProvider>
-  );
-}
-
-type Tab = "today" | "tasks" | "progress";
-
-const TABS: { value: Tab; label: string }[] = [
-  { value: "today", label: "Hoje" },
-  { value: "tasks", label: "Tarefas" },
-  { value: "progress", label: "Progresso" },
-];
-
-function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
-  return (
-    <div role="tablist" aria-label="Seções" className="flex rounded-xl bg-stone-200/50 p-1 text-sm">
-      {TABS.map((t) => (
-        <button
-          key={t.value}
-          type="button"
-          role="tab"
-          aria-selected={value === t.value}
-          onClick={() => onChange(t.value)}
-          className={`h-8 rounded-lg px-3.5 font-medium transition ${
-            value === t.value ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800"
-          }`}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
   );
 }
 

@@ -11,7 +11,6 @@ import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fie
 
 const NEXT_KIND: Record<Kind, Kind> = { normal: "periodic", periodic: "scheduled", scheduled: "normal" };
 
-/** Barra fixa no rodapé para adicionar tarefas, ao alcance do polegar. */
 export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskDraft) => void }) {
   const [text, setText] = useState("");
   const [priority, setPriority] = useState(false);
@@ -23,7 +22,7 @@ export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskD
   const canSubmit = text.trim() !== "" && isValidSchedule(draft.schedule);
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
+    <div className="border-b border-stone-200/60">
       <form
         className="mx-auto flex w-full max-w-xl flex-col gap-2.5 px-3 py-3"
         onSubmit={(e) => {
