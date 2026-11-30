@@ -36,8 +36,8 @@
 
 **Migração do `localStorage` (v1.2 → v1.3).** A chave continua `nexus:v1`.
 - Dados sem `history` são lidos com histórico vazio.
-- Objetivos sem `reopenedOn` ficam com `null`.
-- Registros do histórico são validados (data válida, contagem inteira não negativa, `done` booleano), ordenados por data e sem dias repetidos. Dado inválido volta ao estado inicial, como nas versões anteriores.
+- Objetivos sem `reopenedOn` (ou com um valor inválido) ficam com `null`.
+- Registros do histórico são validados (data válida, contagem inteira não negativa, `done` booleano), ordenados por data e sem dias repetidos. Registros inválidos ou de dias ainda não fechados são descartados um a um; um histórico inválido nunca apaga tarefas, objetivos ou a sequência.
 - Há teste com um payload real da v1.2.
 
 ### Testes
