@@ -143,6 +143,10 @@ test("migração da v1.2: tudo é mantido e o histórico diário começa vazio",
   assert.deepEqual(s.streak, before.streak);
   assert.equal(s.showDone, false);
   assert.deepEqual(s.history, []);
+  assert.deepEqual(
+    s.goals,
+    before.goals.map((g: object) => ({ ...g, reopenedOn: null })),
+  );
 });
 
 test("migração da v1.2: a primeira virada já grava o histórico do dia fechado", () => {
@@ -179,8 +183,8 @@ test("formato novo é lido como está", () => {
       { id: "s", text: "s", priority: true, type: "scheduled", date: "2026-02-01", time: "14:30", doneOn: null, goalId: "g", linkedOn: "2026-01-03" },
     ],
     goals: [
-      { id: "g", title: "Renda", start: "2026-01-01", end: "2026-12-31", featured: true, completedOn: null },
-      { id: "g2", title: "Curso", start: "2026-01-01", end: "2026-06-30", featured: false, completedOn: "2026-05-01" },
+      { id: "g", title: "Renda", start: "2026-01-01", end: "2026-12-31", featured: true, completedOn: null, reopenedOn: "2026-01-05" },
+      { id: "g2", title: "Curso", start: "2026-01-01", end: "2026-06-30", featured: false, completedOn: "2026-05-01", reopenedOn: null },
     ],
     completions: [
       { taskId: "i", goalId: "g", day: "2026-01-05", once: false },
@@ -211,8 +215,10 @@ test("dados inválidos voltam ao estado inicial", () => {
   assert.equal(migrateTask({ id: "x", text: "x", type: "scheduled", date: TODAY, time: "8h", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "periodic", weekdays: [1], time: "24:00", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "interval", every: 2, start: TODAY, time: 800, doneOn: null }), null);
-  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null };
+  const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null };
   assert.deepEqual(migrateGoal(g), g);
+  assert.deepEqual(migrateGoal({ ...g, reopenedOn: undefined }), g);
+  assert.equal(migrateGoal({ ...g, reopenedOn: "x" }), null);
   assert.equal(migrateGoal({ ...g, title: " " }), null);
   assert.equal(migrateGoal({ ...g, start: "x" }), null);
   assert.equal(migrateGoal({ ...g, end: "2026-01-09" }), null);

@@ -41,7 +41,15 @@ export function ItemActions({ name, onEdit, onRemove }: { name: string; onEdit: 
   );
 }
 
-export function FormActions({ valid, onCancel }: { valid: boolean; onCancel: () => void }) {
+export function FormActions({
+  valid,
+  onCancel,
+  submitLabel = "Salvar",
+}: {
+  valid: boolean;
+  onCancel: () => void;
+  submitLabel?: string;
+}) {
   return (
     <div className="ml-auto flex gap-2">
       <button
@@ -56,7 +64,7 @@ export function FormActions({ valid, onCancel }: { valid: boolean; onCancel: () 
         disabled={!valid}
         className="h-11 rounded-xl bg-stone-900 px-5 text-sm font-semibold text-white hover:bg-stone-700 disabled:bg-stone-200 disabled:text-stone-400"
       >
-        Salvar
+        {submitLabel}
       </button>
     </div>
   );

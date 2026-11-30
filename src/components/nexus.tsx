@@ -4,10 +4,11 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { fromDayKey, msUntilNextMidnight, toDayKey } from "@/lib/dates.ts";
 import {
   addGoal,
+  completeGoal,
   moveGoal,
   removeGoal,
+  reopenGoal,
   successMessage,
-  toggleGoalDone,
   updateGoal,
   type SuccessMessage,
 } from "@/lib/goals.ts";
@@ -132,7 +133,8 @@ function App() {
             today={today}
             onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
             onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
-            onToggle={(id) => setGoals((gs) => toggleGoalDone(gs, id, today))}
+            onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
+            onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
             onRemove={(id) => setState((s) => removeGoal(s, id))}
             onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
           />

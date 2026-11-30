@@ -95,6 +95,7 @@ const goal = (id: string, over: Partial<Goal> = {}): Goal => ({
   end: "2026-12-31",
   featured: false,
   completedOn: null,
+  reopenedOn: null,
   ...over,
 });
 

@@ -71,6 +71,7 @@ const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim() 
 export function migrateGoal(value: unknown): Goal | null {
   if (typeof value !== "object" || value === null) return null;
   const g = value as Record<string, unknown>;
+  const reopenedOn = g.reopenedOn ?? null;
   if (
     typeof g.id !== "string" ||
     !nonEmpty(g.title) ||
@@ -78,7 +79,8 @@ export function migrateGoal(value: unknown): Goal | null {
     !isDayKey(g.end) ||
     g.start > g.end ||
     typeof g.featured !== "boolean" ||
-    (g.completedOn !== null && !isDayKey(g.completedOn))
+    (g.completedOn !== null && !isDayKey(g.completedOn)) ||
+    (reopenedOn !== null && !isDayKey(reopenedOn))
   ) {
     return null;
   }
@@ -89,6 +91,7 @@ export function migrateGoal(value: unknown): Goal | null {
     end: g.end,
     featured: g.featured,
     completedOn: g.completedOn as DayKey | null,
+    reopenedOn,
   };
 }
 
