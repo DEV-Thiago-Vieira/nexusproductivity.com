@@ -112,6 +112,7 @@ function App() {
 
   const [tab, setTab] = useState<Tab>("today");
   const footer = useFooterHeight();
+  const [typing, setTyping] = useState(false);
 
   const setTasks = (fn: (tasks: Task[]) => Task[]) => setState((s) => ({ ...s, tasks: fn(s.tasks) }));
   const setGoals = (fn: (goals: Goal[]) => Goal[]) => setState((s) => ({ ...s, goals: fn(s.goals) }));
@@ -201,10 +202,16 @@ function App() {
         )}
       </main>
       <div ref={footer} className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
-        <div hidden={!withForm}>
+        <div
+          hidden={!withForm}
+          onFocus={() => setTyping(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setTyping(false);
+          }}
+        >
           <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />
         </div>
-        <BottomNav value={tab} onChange={setTab} />
+        <BottomNav value={tab} onChange={setTab} hideOnTouch={typing && withForm} />
       </div>
     </LinksProvider>
   );

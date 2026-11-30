@@ -10,9 +10,20 @@ const TABS: { value: Tab; label: string; Icon: ComponentType<SVGProps<SVGSVGElem
   { value: "progress", label: "Progresso", Icon: ChartIcon },
 ];
 
-export function BottomNav({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
+export function BottomNav({
+  value,
+  onChange,
+  hideOnTouch = false,
+}: {
+  value: Tab;
+  onChange: (tab: Tab) => void;
+  hideOnTouch?: boolean;
+}) {
   return (
-    <nav aria-label="Seções" className="mx-auto w-full max-w-xl px-2">
+    <nav
+      aria-label="Seções"
+      className={`mx-auto w-full max-w-xl px-2 ${hideOnTouch ? "[@media(pointer:coarse)]:hidden" : ""}`}
+    >
       <ul className="flex">
         {TABS.map(({ value: tab, label, Icon }) => {
           const active = value === tab;
