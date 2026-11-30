@@ -201,7 +201,9 @@ function App() {
         )}
       </main>
       <div ref={footer} className="fixed inset-x-0 bottom-0 z-20 border-t border-stone-200/60 bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg">
-        {withForm && <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />}
+        <div hidden={!withForm}>
+          <TaskForm today={today} onAdd={(draft) => setTasks((ts) => addTask(ts, newId(), draft, today))} />
+        </div>
         <BottomNav value={tab} onChange={setTab} />
       </div>
     </LinksProvider>
