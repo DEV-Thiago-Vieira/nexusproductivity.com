@@ -252,19 +252,22 @@ test("goalHistory: só concluídos e não alcançados, do encerramento mais rece
 });
 
 test("reabrir: limpa a conclusão, exige fim a partir de hoje e guarda o dia da reabertura", () => {
+  const reopen = (g: Goal, end: string) => reopenGoal(state({ goals: [g] }), g.id, TODAY, end).goals[0];
   const marked = goal("a", { completedOn: "2026-11-20" });
-  assert.deepEqual(reopenGoal([marked], "a", TODAY, marked.end)[0], { ...marked, completedOn: null, reopenedOn: TODAY });
+  assert.deepEqual(reopen(marked, marked.end), { ...marked, completedOn: null, reopenedOn: TODAY });
 
   const missed = goal("m", { end: "2026-11-10" });
-  assert.equal(reopenGoal([missed], "m", TODAY, missed.end)[0], missed);
-  assert.equal(reopenGoal([missed], "m", TODAY, "2026-11-26")[0], missed);
-  assert.deepEqual(reopenGoal([missed], "m", TODAY, TODAY)[0], { ...missed, end: TODAY, reopenedOn: TODAY });
+  assert.equal(reopen(missed, missed.end), missed);
+  assert.equal(reopen(missed, "2026-11-26"), missed);
+  assert.deepEqual(reopen(missed, TODAY), { ...missed, end: TODAY, reopenedOn: TODAY });
   const early = goal("e", { start: "2026-12-10", end: "2026-12-20", completedOn: TODAY });
-  assert.equal(reopenGoal([early], "e", TODAY, "2026-12-01")[0], early);
-  assert.equal(reopenGoal([missed], "m", TODAY, "fim")[0], missed);
-  assert.equal(reopenGoal([missed], "m", TODAY, "2026-13-01")[0], missed);
+  assert.equal(reopen(early, "2026-12-01"), early);
+  assert.equal(reopen(missed, "fim"), missed);
+  assert.equal(reopen(missed, "2026-13-01"), missed);
   const frozen = goal("f", { completedOn: "2026-11-20", closed: closure() });
-  assert.deepEqual(reopenGoal([frozen], "f", TODAY, frozen.end)[0], { ...frozen, completedOn: null, reopenedOn: TODAY, closed: null });
+  assert.deepEqual(reopen(frozen, frozen.end), { ...frozen, completedOn: null, reopenedOn: TODAY, closed: null });
+  const s = state({ goals: [missed] });
+  assert.equal(reopenGoal(s, "m", TODAY, "fim"), s);
 });
 
 test("reaberto com tudo feito continua em andamento até o fim e conclui sozinho depois dele", () => {
@@ -313,8 +316,40 @@ test("closeFinishedGoals congela o resultado dos objetivos que acabaram de encer
   assert.equal(s.goals[0].closed, null);
   assert.deepEqual(s.goals[1].closed, { on: "2026-11-20", state: "done", progress: { done: 0, total: 1 }, taskIds: ["b"] });
   assert.deepEqual(s.goals[2].closed, { on: "2026-11-10", state: "missed", progress: { done: 1, total: 2 }, taskIds: ["c"] });
+  assert.deepEqual(
+    s.tasks.map((t) => [t.id, t.goalId, t.linkedOn]),
+    [
+      ["a", "ativo", TODAY],
+      ["b", null, null],
+      ["c", null, null],
+    ],
+  );
   assert.deepEqual(s.completions, completions);
   assert.equal(closeFinishedGoals(s, TODAY), s);
   const open = state({ goals: [goal("ativo")] });
   assert.equal(closeFinishedGoals(open, TODAY), open);
+});
+
+test("reabrir revincula as tarefas do encerramento que ainda existem e estão sem objetivo", () => {
+  const g = goal("g", { completedOn: "2026-11-20", closed: closure({ taskIds: ["livre", "outro", "sumiu"] }) });
+  const tasks = [task("livre"), task("outro", { goalId: "h", linkedOn: "2026-11-25" }), task("solta")];
+  const s = reopenGoal(state({ goals: [g, goal("h")], tasks }), "g", TODAY, g.end);
+  assert.deepEqual(
+    s.tasks.map((t) => [t.id, t.goalId, t.linkedOn]),
+    [
+      ["livre", "g", TODAY],
+      ["outro", "h", "2026-11-25"],
+      ["solta", null, null],
+    ],
+  );
+  assert.deepEqual(s.goals[0], { ...g, completedOn: null, reopenedOn: TODAY, closed: null });
+});
+
+test("ao reabrir, o progresso é recalculado: conclusões únicas continuam e recorrentes contam a partir da reabertura", () => {
+  const g = goal("g", { end: "2026-11-10", closed: closure({ state: "missed", on: "2026-11-10", taskIds: ["n", "p"] }) });
+  const tasks = [task("n"), task("p", { type: "periodic", weekdays: ALL_WEEKDAYS } as Partial<Task>)];
+  const completions = [done("n", "2026-11-03", "g", true), done("p", "2026-11-04", "g")];
+  const s = reopenGoal(state({ goals: [g], tasks, completions }), "g", TODAY, "2026-11-29");
+  assert.deepEqual(goalProgress(s.goals[0], s.tasks, s.completions), { done: 1, total: 4 });
+  assert.equal(goalState(s.goals[0], s.tasks, s.completions, TODAY), "active");
 });

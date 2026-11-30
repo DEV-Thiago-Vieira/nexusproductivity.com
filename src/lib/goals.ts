@@ -67,21 +67,24 @@ export function goalHistory(goals: Goal[], tasks: Task[], completions: Completio
 
 export function closeFinishedGoals(state: AppState, today: DayKey): AppState {
   const { tasks, completions } = state;
-  let changed = false;
-  const goals = state.goals.map((goal) => {
-    if (goal.closed) return goal;
+  const closing = new Map<string, GoalClosure>();
+  for (const goal of state.goals) {
+    if (goal.closed) continue;
     const status = goalState(goal, tasks, completions, today);
-    if (status === "active") return goal;
-    changed = true;
-    const closed: GoalClosure = {
+    if (status === "active") continue;
+    closing.set(goal.id, {
       on: closedOn(goal, status, completions),
       state: status,
       progress: goalProgress(goal, tasks, completions),
       taskIds: tasks.filter((t) => t.goalId === goal.id).map((t) => t.id),
-    };
-    return { ...goal, closed };
-  });
-  return changed ? { ...state, goals } : state;
+    });
+  }
+  if (closing.size === 0) return state;
+  return {
+    ...state,
+    goals: state.goals.map((g) => (closing.has(g.id) ? { ...g, closed: closing.get(g.id) ?? null } : g)),
+    tasks: tasks.map((t) => (t.goalId !== null && closing.has(t.goalId) ? { ...t, goalId: null, linkedOn: null } : t)),
+  };
 }
 
 export function progressLabel({ done, total }: GoalProgress): string {
@@ -137,10 +140,15 @@ export function completeGoal(goals: Goal[], id: string, today: DayKey): Goal[] {
   return goals.map((g) => (g.id === id ? { ...g, completedOn: today } : g));
 }
 
-export function reopenGoal(goals: Goal[], id: string, today: DayKey, end: DayKey): Goal[] {
-  return goals.map((g) =>
-    g.id === id && isDayKey(end) && end >= today && end >= g.start ? { ...g, end, completedOn: null, reopenedOn: today, closed: null } : g,
-  );
+export function reopenGoal(state: AppState, id: string, today: DayKey, end: DayKey): AppState {
+  const goal = state.goals.find((g) => g.id === id);
+  if (!goal || !isDayKey(end) || end < today || end < goal.start) return state;
+  const relink = new Set(goal.closed?.taskIds ?? []);
+  return {
+    ...state,
+    goals: state.goals.map((g) => (g.id === id ? { ...g, end, completedOn: null, reopenedOn: today, closed: null } : g)),
+    tasks: state.tasks.map((t) => (relink.has(t.id) && t.goalId === null ? { ...t, goalId: id, linkedOn: today } : t)),
+  };
 }
 
 export function moveGoal(goals: Goal[], id: string, overId: string): Goal[] {

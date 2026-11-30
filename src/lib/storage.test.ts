@@ -289,9 +289,22 @@ test("resultado congelado do objetivo: validado ao carregar; inválido vira null
   }
 });
 
-test("migração: objetivo já encerrado é congelado na primeira execução", () => {
-  const s = closeFinishedGoals(rollover(parseState(V12, TODAY), TODAY), TODAY);
+test("migração: objetivo já encerrado é congelado e desvinculado na primeira execução", () => {
+  const data = JSON.parse(V12);
+  data.tasks[1].goalId = "h";
+  data.tasks[1].linkedOn = "2025-10-01";
+  const s = closeFinishedGoals(rollover(parseState(JSON.stringify(data), TODAY), TODAY), TODAY);
   const [active, finished] = s.goals;
   assert.equal(active.closed, null);
-  assert.deepEqual(finished.closed, { on: "2025-12-20", state: "done", progress: { done: 0, total: 0 }, taskIds: [] });
+  assert.deepEqual(finished.closed, { on: "2025-12-20", state: "done", progress: { done: 0, total: 0 }, taskIds: ["i"] });
+  assert.deepEqual(
+    s.tasks.map((t) => [t.id, t.goalId]),
+    [
+      ["p", "g"],
+      ["i", null],
+      ["s", null],
+      ["n", "g"],
+    ],
+  );
+  assert.deepEqual(s.completions, data.completions);
 });

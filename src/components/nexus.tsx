@@ -180,7 +180,7 @@ function App() {
             onAdd={(draft) => setGoals((gs) => addGoal(gs, newId(), draft))}
             onUpdate={(id, draft) => setGoals((gs) => updateGoal(gs, id, draft))}
             onComplete={(id) => setGoals((gs) => completeGoal(gs, id, today))}
-            onReopen={(id, end) => setGoals((gs) => reopenGoal(gs, id, today, end))}
+            onReopen={(id, end) => setState((s) => reopenGoal(s, id, today, end))}
             onRemove={(id) => setState((s) => removeGoal(s, id))}
             onMove={(id, overId) => setGoals((gs) => moveGoal(gs, id, overId))}
           />
