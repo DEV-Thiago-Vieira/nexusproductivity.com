@@ -45,7 +45,7 @@ function Totals({ totals }: { totals: ProgressTotals }) {
         label="Objetivos concluídos"
         value={String(totals.goalsDone)}
         detail={totals.goalsDone === 1 ? "objetivo" : "objetivos"}
-        wide={!record}
+        wide
       />
     </section>
   );
