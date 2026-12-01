@@ -12,8 +12,8 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 | v1.1 | Agendamento e regra de dia feito | ✅ Entregue |
 | v1.2 | Objetivos, horários e modo escuro | ✅ Entregue |
 | v1.3 | Tarefas, progresso e histórico | ✅ Entregue |
-| v2.0 | Conta e sincronização | ⏳ Próxima (mínimo) |
-| v2.1 | Pomodoro | Planejada |
+| v2.0 | Conta e sincronização | ✅ Entregue |
+| v2.1 | Pomodoro | ⏳ Próxima |
 | v2.2 | Escrita e galeria | Planejada |
 | v2.3 | Agenda e notificações | Planejada |
 | v3.0 | Integrações | Planejada |
@@ -75,7 +75,7 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ---
 
-## v2.0 — Conta e sincronização 🎯 (mínimo até 05/12)
+## v2.0 — Conta e sincronização ✅
 
 **Objetivo:** transformar o Nexus em um projeto full-stack, com dados sincronizados entre aparelhos.
 
