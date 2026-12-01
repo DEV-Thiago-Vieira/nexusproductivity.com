@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.0.2 — Instalar o app, cabeçalhos fixos e tema no menu
+
+### O que mudou
+
+- **Instalar o app pelas Configurações**, no computador ou no celular. No Chrome, no Edge e no Android aparece o botão "Instalar o Nexus"; no iPhone, os passos do Safari; nos outros navegadores, como instalar pelo menu. Se o app já estiver instalado, a seção avisa.
+- **Cabeçalho fixo** em Configurações, Apoio, Privacidade, Termos e Status, com o título e o "Voltar" sempre à mão.
+- **Página de apoio mais rápida no celular:** o botão de doar aparece logo no topo, e o fim da página tem "Voltar ao app".
+- **Tema no menu da conta:** um ícone discreto de sol ou lua ao lado do nome e do e-mail.
+
+### Decisões técnicas
+
+**Cabeçalho fixo e rolagem.** Ao navegar, o Next rola até o primeiro elemento da página, mas pula elementos `sticky`. Com o cabeçalho fixo como primeiro elemento, o topo do conteúdo ficava escondido atrás dele. O cabeçalho e o conteúdo agora ficam num contêiner comum, que não é `sticky`, e a página abre no topo de verdade.
+
+**Instalação.** O convite de instalação da aba Hoje e a nova seção de Configurações usam a mesma lógica: o evento `beforeinstallprompt`, a detecção do iPhone e a do app já instalado.
+
 ## v2.0.1 — Backup dos dados
 
 ### O que mudou
