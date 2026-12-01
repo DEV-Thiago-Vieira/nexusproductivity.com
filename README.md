@@ -40,6 +40,7 @@ Nexus is a minimalist, mobile-first task app built around one idea: separate wha
 
 ### Settings and more
 - **Settings:** name, Google sign-in, sign out, light or dark theme, language, privacy and terms, and account deletion (with all its data).
+- **Backup:** export everything to a `.json` file and import it back, with validation and a summary before replacing anything.
 - **Three languages:** English, Portuguese and Spanish, with translated addresses (`/settings`, `/configuracoes`, `/configuracion`).
 - **Status page** with the health of the server and the database.
 - **PWA:** can be installed on the phone's home screen. **Dark mode** follows the system until you pick one.
