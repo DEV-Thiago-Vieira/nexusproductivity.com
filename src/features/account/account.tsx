@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SyncStatus } from "@/features/sync/sync.ts";
 import { useLocalePath, useT } from "@/i18n/provider";
 import { CloudIcon, LogOutIcon, SettingsIcon, UserIcon } from "@/shared/ui/icons";
+import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { SURFACE } from "@/shared/ui/ui";
 import type { SyncConflict, SyncNotice } from "@/features/sync/use-sync";
 
@@ -122,10 +123,11 @@ export function AccountButton({
         <div className={`${SURFACE} absolute top-12 right-0 z-30 w-72 p-4 motion-safe:animate-rise`}>
           <div className="flex items-center gap-3">
             <Avatar user={user} className="size-10 text-sm" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               {user.name && <p className="truncate text-[15px] font-bold tracking-tight text-stone-900">{user.name}</p>}
               {user.email && <p className="truncate text-[13px] text-stone-500">{user.email}</p>}
             </div>
+            <ThemeToggle compact />
           </div>
           <p className="mt-3 flex items-start gap-2 text-[13px] leading-snug text-stone-500" role="status">
             <CloudIcon className="mt-px size-4 shrink-0" />

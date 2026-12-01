@@ -25,7 +25,7 @@ function applyTheme(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
   const [theme, setTheme] = useState<Theme>(() =>
     resolveTheme(readSaved(), matchMedia("(prefers-color-scheme: dark)").matches),
   );
@@ -33,19 +33,36 @@ export function ThemeToggle() {
   useLayoutEffect(() => applyTheme(theme), [theme]);
   const t = useT();
   const Icon = theme === "dark" ? SunIcon : MoonIcon;
+  const label = theme === "dark" ? t.header.lightTheme : t.header.darkTheme;
+
+  const toggle = () => {
+    const next = nextTheme(theme);
+    save(next);
+    setTheme(next);
+  };
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={label}
+        title={label}
+        className="flex size-9 shrink-0 items-center justify-center rounded-xl text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+      >
+        <Icon className="size-4.5" />
+      </button>
+    );
+  }
 
   return (
     <button
       type="button"
-      onClick={() => {
-        const next = nextTheme(theme);
-        save(next);
-        setTheme(next);
-      }}
+      onClick={toggle}
       className="flex h-11 items-center justify-center gap-2 rounded-xl bg-stone-100 px-4 text-sm font-semibold text-stone-700 transition hover:bg-stone-200/70"
     >
       <Icon className="size-4.5" />
-      {theme === "dark" ? t.header.lightTheme : t.header.darkTheme}
+      {label}
     </button>
   );
 }
