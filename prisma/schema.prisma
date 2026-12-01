@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum TaskType {
+  normal
+  periodic
+  interval
+  scheduled
+}
+
+enum GoalClosureState {
+  done
+  missed
+}
+
+model User {
+  id                  String           @id @default(uuid()) @db.Char(36)
+  name                String?          @db.VarChar(255)
+  email               String           @unique @db.VarChar(255)
+  emailVerified       DateTime?        @map("email_verified")
+  image               String?          @db.VarChar(2048)
+  passwordHash        String?          @map("password_hash") @db.VarChar(255)
+  streakLength        Int              @default(0) @map("streak_length")
+  streakBest          Int              @default(0) @map("streak_best")
+  streakTotalCycles   Int              @default(0) @map("streak_total_cycles")
+  streakCompletedDays Int              @default(0) @map("streak_completed_days")
+  streakLastDay       String?          @map("streak_last_day") @db.Char(10)
+  showDone            Boolean          @default(true) @map("show_done")
+  revision            Int              @default(0)
+  syncedAt            DateTime?        @map("synced_at")
+  createdAt           DateTime         @default(now()) @map("created_at")
+  updatedAt           DateTime         @updatedAt @map("updated_at")
+  accounts            Account[]
+  tasks               Task[]
+  goals               Goal[]
+  completions         TaskCompletion[]
+  dayRecords          DayRecord[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(uuid()) @db.Char(36)
+  userId            String  @map("user_id") @db.Char(36)
+  type              String  @db.VarChar(255)
+  provider          String  @db.VarChar(255)
+  providerAccountId String  @map("provider_account_id") @db.VarChar(255)
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String? @db.VarChar(255)
+  scope             String? @db.VarChar(2048)
+  id_token          String? @db.Text
+  session_state     String? @db.VarChar(255)
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Task {
+  userId   String   @map("user_id") @db.Char(36)
+  id       String   @db.Char(36)
+  position Int
+  text     String   @db.VarChar(500)
+  priority Boolean
+  type     TaskType
+  weekdays Json?
+  every    Int?
+  start    String?  @db.Char(10)
+  date     String?  @db.Char(10)
+  time     String?  @db.Char(5)
+  doneOn   String?  @map("done_on") @db.Char(10)
+  goalId   String?  @map("goal_id") @db.Char(36)
+  linkedOn String?  @map("linked_on") @db.Char(10)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId])
+  @@map("tasks")
+}
+
+model Goal {
+  userId        String            @map("user_id") @db.Char(36)
+  id            String            @db.Char(36)
+  position      Int
+  title         String            @db.VarChar(200)
+  start         String            @db.Char(10)
+  end           String            @db.Char(10)
+  featured      Boolean
+  completedOn   String?           @map("completed_on") @db.Char(10)
+  reopenedOn    String?           @map("reopened_on") @db.Char(10)
+  closedOn      String?           @map("closed_on") @db.Char(10)
+  closedState   GoalClosureState? @map("closed_state")
+  closedDone    Int?              @map("closed_done")
+  closedTotal   Int?              @map("closed_total")
+  closedTaskIds Json?             @map("closed_task_ids")
+  user          User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, id])
+  @@index([userId])
+  @@map("goals")
+}
+
+model TaskCompletion {
+  id       String  @id @default(uuid()) @db.Char(36)
+  userId   String  @map("user_id") @db.Char(36)
+  position Int
+  taskId   String  @map("task_id") @db.Char(36)
+  goalId   String? @map("goal_id") @db.Char(36)
+  day      String  @db.Char(10)
+  once     Boolean
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("task_completions")
+}
+
+model DayRecord {
+  id     String  @id @default(uuid()) @db.Char(36)
+  userId String  @map("user_id") @db.Char(36)
+  day    String  @db.Char(10)
+  count  Int
+  done   Boolean
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([userId])
+  @@map("day_records")
+}
