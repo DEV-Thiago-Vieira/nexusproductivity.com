@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { AppIconArt } from "@/components/app-icon-art";
+import { AppIconArt } from "@/shared/ui/app-icon-art";
 
 const SIZES = [32, 192, 512];
 
