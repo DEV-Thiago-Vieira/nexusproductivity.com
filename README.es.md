@@ -40,6 +40,7 @@ Nexus es una app de tareas minimalista, pensada para el móvil, con una idea cen
 
 ### Configuración y más
 - **Configuración:** nombre, acceso con Google, cerrar sesión, tema claro u oscuro, idioma, privacidad y términos, y eliminación de la cuenta (con todos sus datos).
+- **Copia de seguridad:** exporta todo a un archivo `.json` e impórtalo de nuevo, con validación y un resumen antes de reemplazar nada.
 - **Tres idiomas:** español, inglés y portugués, con direcciones traducidas (`/configuracion`, `/settings`, `/configuracoes`).
 - **Página de estado** con la salud del servidor y de la base de datos.
 - **PWA:** se puede instalar en la pantalla de inicio del móvil. El **modo oscuro** sigue al sistema hasta que eliges uno.

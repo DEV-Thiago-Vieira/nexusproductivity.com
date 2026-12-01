@@ -12,15 +12,12 @@ import { Avatar } from "./account";
 import { forgetAccountOnDevice, readMeta } from "./device-account";
 import { switchLocale, useLocale, useLocalePath, useT } from "@/i18n/provider";
 import { GoogleIcon, HeartIcon, LogOutIcon, TrashIcon } from "@/shared/ui/icons";
+import { BackupSection } from "@/features/backup/backup-section";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
-import { SURFACE } from "@/shared/ui/ui";
+import { ALERT, BUTTON, SURFACE } from "@/shared/ui/ui";
 
 const PAGE =
   "mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]";
-
-const ALERT = "rounded-xl bg-red-50/60 px-3.5 py-2.5 text-[13px] leading-snug text-red-700";
-
-const BUTTON = "flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60";
 
 function Section({ title, tone, children }: { title: string; tone?: "danger"; children: ReactNode }) {
   return (
@@ -392,6 +389,12 @@ export function Settings() {
       {status !== "loading" && (
         <Section title={t.appearance}>
           <ThemeToggle />
+        </Section>
+      )}
+
+      {status !== "loading" && (
+        <Section title={t.backup}>
+          <BackupSection />
         </Section>
       )}
 
