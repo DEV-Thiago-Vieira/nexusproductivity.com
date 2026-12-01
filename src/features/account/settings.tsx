@@ -13,11 +13,10 @@ import { forgetAccountOnDevice, readMeta } from "./device-account";
 import { switchLocale, useLocale, useLocalePath, useT } from "@/i18n/provider";
 import { GoogleIcon, HeartIcon, LogOutIcon, TrashIcon } from "@/shared/ui/icons";
 import { BackupSection } from "@/features/backup/backup-section";
+import { InstallSection } from "@/shared/ui/install-prompt";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 import { ALERT, BUTTON, SURFACE } from "@/shared/ui/ui";
-
-const PAGE =
-  "mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)]";
+import { PAGE_MAIN, PageHeader } from "@/shared/ui/page-header";
 
 function Section({ title, tone, children }: { title: string; tone?: "danger"; children: ReactNode }) {
   return (
@@ -348,87 +347,90 @@ export function Settings() {
   const { settings: t, common, support, status: { title: statusTitle } } = useT();
 
   return (
-    <main className={PAGE}>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-stone-900">{t.title}</h1>
-        <Link href={path("home")} className="rounded-xl px-3 py-2 text-sm font-medium text-stone-500 hover:bg-stone-200/50 hover:text-stone-800">
-          {common.back}
-        </Link>
-      </div>
+    <div className="flex flex-1 flex-col">
+      <PageHeader title={t.title} backHref={path("home")} backLabel={common.back} />
+      <main className={PAGE_MAIN}>
 
-      {status === "loading" && <div className="h-40 animate-pulse rounded-[1.25rem] bg-white ring-1 ring-stone-200/60" />}
+        {status === "loading" && <div className="h-40 animate-pulse rounded-[1.25rem] bg-white ring-1 ring-stone-200/60" />}
 
-      {status === "unauthenticated" && (
-        <Section title={t.account}>
-          <p className="text-[13px] leading-relaxed text-stone-500">{t.anonymous}</p>
-          <Link href={path("login")} className={`${BUTTON} bg-stone-900 text-white hover:bg-stone-700`}>
-            {common.signIn}
+        {status === "unauthenticated" && (
+          <Section title={t.account}>
+            <p className="text-[13px] leading-relaxed text-stone-500">{t.anonymous}</p>
+            <Link href={path("login")} className={`${BUTTON} bg-stone-900 text-white hover:bg-stone-700`}>
+              {common.signIn}
+            </Link>
+          </Section>
+        )}
+
+        {user && (
+          <>
+            <Section title={t.account}>
+              <div className="flex items-center gap-4">
+                <Avatar user={user} className="size-14 text-lg" />
+                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                  <NameField name={user.name} />
+                  {user.email && <ReadOnly label={t.email} value={user.email} />}
+                </div>
+              </div>
+              <GoogleLink />
+            </Section>
+
+            <Section title={t.session}>
+              <SignOut />
+            </Section>
+          </>
+        )}
+
+        {status !== "loading" && (
+          <Section title={t.appearance}>
+            <ThemeToggle />
+          </Section>
+        )}
+
+        {status !== "loading" && (
+          <Section title={t.app}>
+            <InstallSection />
+          </Section>
+        )}
+
+        {status !== "loading" && (
+          <Section title={t.backup}>
+            <BackupSection />
+          </Section>
+        )}
+
+        <Section title={t.language}>
+          <LanguagePicker />
+        </Section>
+
+        <Section title={support.title}>
+          <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-stone-500">
+            <HeartIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-red-400" />
+            {support.settingsBody}
+          </p>
+          <Link href={path("support")} className={`${BUTTON} bg-red-50 text-red-600 hover:bg-red-100`}>
+            {support.settingsLink}
           </Link>
         </Section>
-      )}
 
-      {user && (
-        <>
-          <Section title={t.account}>
-            <div className="flex items-center gap-4">
-              <Avatar user={user} className="size-14 text-lg" />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <NameField name={user.name} />
-                {user.email && <ReadOnly label={t.email} value={user.email} />}
-              </div>
-            </div>
-            <GoogleLink />
+        <Section title={t.legal}>
+          <Link href={path("privacy")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
+            {common.privacyPolicy}
+          </Link>
+          <Link href={path("terms")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
+            {common.terms}
+          </Link>
+          <Link href={path("status")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
+            {statusTitle}
+          </Link>
+        </Section>
+
+        {user && (
+          <Section title={t.danger} tone="danger">
+            <DeleteAccount />
           </Section>
-
-          <Section title={t.session}>
-            <SignOut />
-          </Section>
-        </>
-      )}
-
-      {status !== "loading" && (
-        <Section title={t.appearance}>
-          <ThemeToggle />
-        </Section>
-      )}
-
-      {status !== "loading" && (
-        <Section title={t.backup}>
-          <BackupSection />
-        </Section>
-      )}
-
-      <Section title={t.language}>
-        <LanguagePicker />
-      </Section>
-
-      <Section title={support.title}>
-        <p className="flex items-start gap-2.5 text-[13px] leading-relaxed text-stone-500">
-          <HeartIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-red-400" />
-          {support.settingsBody}
-        </p>
-        <Link href={path("support")} className={`${BUTTON} bg-red-50 text-red-600 hover:bg-red-100`}>
-          {support.settingsLink}
-        </Link>
-      </Section>
-
-      <Section title={t.legal}>
-        <Link href={path("privacy")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
-          {common.privacyPolicy}
-        </Link>
-        <Link href={path("terms")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
-          {common.terms}
-        </Link>
-        <Link href={path("status")} className="text-sm font-semibold text-stone-700 underline-offset-4 hover:underline">
-          {statusTitle}
-        </Link>
-      </Section>
-
-      {user && (
-        <Section title={t.danger} tone="danger">
-          <DeleteAccount />
-        </Section>
-      )}
-    </main>
+        )}
+      </main>
+    </div>
   );
 }

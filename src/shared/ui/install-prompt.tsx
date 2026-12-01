@@ -1,7 +1,7 @@
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "@/i18n/provider";
+import { BUTTON } from "./ui";
 
-/** Evento do Chrome/Android que permite abrir o diálogo de instalação. */
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
@@ -10,14 +10,13 @@ type BeforeInstallPromptEvent = Event & {
 const DISMISS_KEY = "nexus:install-dismissed";
 const DISMISS_DAYS = 14;
 
-// O evento pode disparar antes do React montar: captura já no carregamento do módulo.
 let deferred: BeforeInstallPromptEvent | null = null;
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((l) => l());
 
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault(); // guarda o evento para o nosso botão
+    e.preventDefault();
     deferred = e as BeforeInstallPromptEvent;
     notify();
   });
@@ -36,6 +35,14 @@ const subscribe = (l: () => void) => {
 
 function useDeferredPrompt() {
   return useSyncExternalStore(subscribe, () => deferred, () => null);
+}
+
+async function promptInstall(prompt: BeforeInstallPromptEvent | null) {
+  if (!prompt) return false;
+  await prompt.prompt();
+  const { outcome } = await prompt.userChoice;
+  clearDeferred();
+  return outcome === "accepted";
 }
 
 function isStandalone() {
@@ -63,7 +70,6 @@ function recentlyDismissed() {
   }
 }
 
-/** Convite para instalar o app; só no celular e só se ainda não estiver instalado. Renderizar apenas no cliente. */
 export function InstallPrompt() {
   const prompt = useDeferredPrompt();
   const [hidden, setHidden] = useState(() => !isMobile() || isStandalone() || recentlyDismissed());
@@ -75,18 +81,12 @@ export function InstallPrompt() {
   const dismiss = () => {
     try {
       localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {
-      // sem armazenamento: só esconde nesta sessão
-    }
+    } catch {}
     setHidden(true);
   };
 
   const install = async () => {
-    if (!prompt) return;
-    await prompt.prompt();
-    const { outcome } = await prompt.userChoice;
-    clearDeferred(); // o evento só pode ser usado uma vez
-    if (outcome === "accepted") setHidden(true);
+    if (await promptInstall(prompt)) setHidden(true);
   };
 
   return (
@@ -111,9 +111,7 @@ export function InstallPrompt() {
           </p>
         ) : (
           <p className="mt-0.5 text-[13px] leading-relaxed text-stone-500">
-            {t.iosBefore} <ShareIcon /> <span className="font-semibold text-stone-700">{t.iosShare}</span> {t.iosMiddle}{" "}
-            <span className="font-semibold text-stone-700">{t.iosAdd}</span>
-            {t.iosAfter}
+            <IosSteps />
           </p>
         )}
         <div className="mt-3 flex gap-2">
@@ -156,4 +154,48 @@ function ShareIcon() {
       <path d="M8 10V1.5M5 4.5l3-3 3 3M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5" />
     </svg>
   );
+}
+
+function IosSteps() {
+  const t = useT().install;
+  return (
+    <>
+      {t.iosBefore} <ShareIcon /> <span className="font-semibold text-stone-700">{t.iosShare}</span> {t.iosMiddle}{" "}
+      <span className="font-semibold text-stone-700">{t.iosAdd}</span>
+      {t.iosAfter}
+    </>
+  );
+}
+
+const NOTE = "text-[13px] leading-relaxed text-stone-500";
+
+export function InstallSection() {
+  const prompt = useDeferredPrompt();
+  const [installed, setInstalled] = useState(isStandalone);
+  const t = useT().install;
+
+  let content: ReactNode;
+  if (installed) content = <p className={NOTE}>{t.installed}</p>;
+  else if (prompt) {
+    content = (
+      <>
+        <p className={NOTE}>{t.settingsBody}</p>
+        <button
+          type="button"
+          onClick={async () => setInstalled(await promptInstall(prompt))}
+          className={`${BUTTON} bg-stone-900 text-white hover:bg-stone-700`}
+        >
+          {t.installApp}
+        </button>
+      </>
+    );
+  } else if (isIOS()) {
+    content = (
+      <p className={NOTE}>
+        <IosSteps />
+      </p>
+    );
+  } else content = <p className={NOTE}>{t.fallback}</p>;
+
+  return content;
 }
