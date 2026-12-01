@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.0.1 — Backup dos dados
+
+### O que mudou
+
+- **Exportar e importar dados** em Configurações → Backup, com ou sem conta. A exportação baixa um arquivo `nexus-backup-AAAA-MM-DD.json` com tarefas, objetivos, conclusões, histórico e sequência. A importação mostra quantas tarefas e objetivos o arquivo tem e só substitui os dados do aparelho depois da confirmação.
+
+### Decisões técnicas
+
+**Arquivo tratado como não confiável.** O backup precisa ser do Nexus e estar num formato conhecido, passa pela mesma validação do `localStorage` (`validateState`) e é recusado acima de 5 MB antes de ser lido. Ids antigos são convertidos para UUID. Nada é enviado a um servidor ao exportar ou importar.
+
+**Importar com conta.** Os dados importados ficam marcados como pendentes e sobem na próxima sincronização, passando pela mesma mesclagem de três vias usada entre aparelhos.
+
 ## v2.0.0 — Conta, sincronização e idiomas
 
 ### O que mudou
