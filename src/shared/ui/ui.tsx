@@ -5,6 +5,10 @@ import { CheckIcon, PencilIcon, TrashIcon } from "./icons";
 export const SURFACE =
   "rounded-[1.25rem] bg-white shadow-[0_1px_2px_rgb(28_25_23/0.04),0_6px_20px_-6px_rgb(28_25_23/0.08)] ring-1 ring-stone-200/60";
 
+export const BUTTON = "flex h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition disabled:opacity-60";
+
+export const ALERT = "rounded-xl bg-red-50/60 px-3.5 py-2.5 text-[13px] leading-snug text-red-700";
+
 export const CARD = `divide-y divide-stone-100 ${SURFACE}`;
 
 const ROUNDED = "first:rounded-t-[1.25rem] last:rounded-b-[1.25rem]";
