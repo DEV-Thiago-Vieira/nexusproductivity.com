@@ -4,8 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Nexus",
     short_name: "Nexus",
-    description: "Tarefas e sequência diária.",
-    lang: "pt-BR",
+    description: "Tasks and daily streaks.",
     start_url: "/",
     scope: "/",
     display: "standalone",
