@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.0.0 — Conta, sincronização e idiomas
+
+### O que mudou
+
+- **Conta opcional** com e-mail e senha ou Google. Sem conta, tudo continua só no navegador; com conta, os dados aparecem em todos os aparelhos.
+- **Sincronização entre celular e computador** ao abrir o app, ao voltar para ele e ao reconectar. Alterações feitas offline são mescladas com as de outros aparelhos, e o app avisa quando o mesmo item foi alterado nos dois.
+- **Migração no primeiro login:** os dados do aparelho viram os dados da conta, ou o app pergunta quais manter se os dois lados tiverem dados.
+- **Configurações:** nome da conta, conectar e desconectar o Google, sair, tema, idioma, privacidade, termos, status, apoio e exclusão da conta com todos os dados.
+- **Três idiomas** (português, inglês e espanhol), com endereços traduzidos e sem prefixo de idioma.
+- **Cabeçalho mais simples:** saudação com o primeiro nome, sequência, apoio e conta. O tema foi para Configurações.
+- **Aviso para quem não tem conta** de que os dados ficam só no aparelho.
+- **Medidor de força da senha** e botão para mostrar a senha no cadastro.
+- **Páginas de Privacidade, Termos, Status e Apoio**, além de uma página 404 traduzida.
+- **SEO e compartilhamento:** `robots.txt`, `sitemap.xml`, `hreflang`, Open Graph e imagem de compartilhamento por idioma.
+- **Convite de apoio discreto** ao criar a conta e ao chegar a 7, 30, 100 e 365 dias seguidos.
+- **README em três idiomas** com capturas novas.
+
+### Decisões técnicas
+
+**Banco e login.** MySQL com Prisma 7 (um único `PrismaClient` por instância e pool pequeno, por causa da Vercel) e Auth.js v5 com sessão em JWT. Senhas guardadas com bcrypt. Contas não são ligadas automaticamente pelo e-mail, para ninguém tomar a conta de outra pessoa; o Google é conectado de dentro de Configurações.
+
+**Sincronização.** O aparelho envia o estado inteiro com um número de revisão. Se outro aparelho gravou antes, o servidor recusa (409) e o cliente faz uma mesclagem de três vias entre a última versão sincronizada, a do aparelho e a da conta.
+
+**Rotas e idiomas.** O `proxy.ts` escolhe o idioma pelo cookie, depois pelo navegador e por fim inglês, e reescreve o endereço traduzido para `src/app/[lang]/`, mantendo as páginas estáticas.
+
+**Organização.** O código passou a ser organizado por funcionalidade (`features/`, `i18n/`, `server/`, `shared/`), com as regras puras ao lado dos componentes.
+
 ## v1.3.1 — Ajustes de navegação e da aba Tarefas
 
 ### O que mudou
