@@ -6,6 +6,7 @@ import {
   isRepeating,
   isValidSchedule,
   kindOf,
+  pastIssue,
   scheduledState,
   tasksForDay,
   toggleWeekday,
@@ -160,4 +161,36 @@ test("describeSchedule em espanhol", () => {
   assert.equal(describeSchedule({ type: "interval", every: 3, start: "2026-01-20", time: "07:00" }, MON, "es"), "Cada 3 días · a partir del 20 ene · 07:00");
   assert.equal(describeSchedule({ type: "scheduled", date: "2027-02-10", time: "14:30" }, MON, "es"), "10 feb 2027 · 14:30");
   assert.equal(describeSchedule({ type: "scheduled", date: MON }, MON, "es"), "Hoy");
+});
+
+test("pastIssue barra agendada em dia que já passou", () => {
+  const today = "2026-12-02";
+  assert.equal(pastIssue({ type: "scheduled", date: "2026-12-01" }, null, today, "10:00"), "date");
+  assert.equal(pastIssue({ type: "scheduled", date: today }, null, today, "10:00"), null);
+  assert.equal(pastIssue({ type: "scheduled", date: "2026-12-03", time: "08:00" }, null, today, "10:00"), null);
+});
+
+test("pastIssue barra horário que já passou hoje, mas não o minuto seguinte", () => {
+  const today = "2026-12-02";
+  assert.equal(pastIssue({ type: "scheduled", date: today, time: "09:59" }, null, today, "10:00"), "time");
+  assert.equal(pastIssue({ type: "scheduled", date: today, time: "10:00" }, null, today, "10:00"), "time");
+  assert.equal(pastIssue({ type: "scheduled", date: today, time: "10:01" }, null, today, "10:00"), null);
+});
+
+test("pastIssue deixa periódicas com qualquer horário, mas não início no passado", () => {
+  const today = "2026-12-02";
+  assert.equal(pastIssue({ type: "periodic", weekdays: [1], time: "06:00" }, null, today, "10:00"), null);
+  assert.equal(pastIssue({ type: "periodic", weekdays: [1], start: "2026-11-30" }, null, today, "10:00"), "date");
+  assert.equal(pastIssue({ type: "interval", every: 2, start: "2026-11-30" }, null, today, "10:00"), "date");
+  assert.equal(pastIssue({ type: "interval", every: 2, start: today, time: "06:00" }, null, today, "10:00"), null);
+});
+
+test("pastIssue ao editar só olha o que mudou", () => {
+  const today = "2026-12-02";
+  const overdue: Schedule = { type: "scheduled", date: "2026-11-20", time: "08:00" };
+  assert.equal(pastIssue(overdue, overdue, today, "10:00"), null);
+  assert.equal(pastIssue({ ...overdue, time: "09:00" }, overdue, today, "10:00"), "time");
+  assert.equal(pastIssue({ ...overdue, date: "2026-11-25" }, overdue, today, "10:00"), "date");
+  const interval: Schedule = { type: "interval", every: 3, start: "2026-10-01" };
+  assert.equal(pastIssue({ ...interval, every: 4 }, interval, today, "10:00"), null);
 });

@@ -115,6 +115,8 @@ const pt = {
     remindLabel: "Horário do aviso (opcional)",
     noTime: "Sem horário",
     optional: "opcional",
+    pastDate: "Essa data já passou. Escolha hoje ou um dia futuro.",
+    pastTime: "Esse horário já passou. Escolha um horário mais tarde.",
     priorityHint: "Prioritária: precisa ser concluída para o dia contar na sequência",
   },
   schedule: {

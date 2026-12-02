@@ -32,7 +32,7 @@ export function TaskEditor({
   const promptReminders = useReminderPrompt();
   const t = useT();
   const draft = useScheduleDraft(today, scheduleOf(task));
-  const canSave = text.trim() !== "" && isValidSchedule(draft.schedule);
+  const canSave = text.trim() !== "" && isValidSchedule(draft.schedule) && !draft.issue;
 
   return (
     <form

@@ -20,7 +20,7 @@ export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskD
   const t = useT();
   const draft = useScheduleDraft(today);
   const { kind } = draft;
-  const canSubmit = text.trim() !== "" && isValidSchedule(draft.schedule);
+  const canSubmit = text.trim() !== "" && isValidSchedule(draft.schedule) && !draft.issue;
 
   return (
     <div className="border-b border-stone-200/60">
@@ -29,7 +29,7 @@ export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskD
         onSubmit={(e) => {
           e.preventDefault();
           const value = text.trim();
-          if (!value || !isValidSchedule(draft.schedule)) return;
+          if (!value || !isValidSchedule(draft.schedule) || draft.issue) return;
           if (draft.time) promptReminders();
           onAdd({ text: value, priority, goalId, ...draft.schedule });
           setText("");

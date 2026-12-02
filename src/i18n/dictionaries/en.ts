@@ -117,6 +117,8 @@ const en = {
     remindLabel: "Reminder time (optional)",
     noTime: "No time",
     optional: "optional",
+    pastDate: "That date has passed. Pick today or a future day.",
+    pastTime: "That time has passed. Pick a later time.",
     priorityHint: "Priority: must be completed for the day to count toward the streak",
   },
   schedule: {

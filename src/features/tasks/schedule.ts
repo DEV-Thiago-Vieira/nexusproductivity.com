@@ -1,5 +1,5 @@
 import type { DayKey } from "../../shared/lib/dates.ts";
-import { daysBetween, isDayKey, isTimeKey, shortDate, weekdayOf } from "../../shared/lib/dates.ts";
+import { daysBetween, isDayKey, isTimeKey, shortDate, weekdayOf, type TimeKey } from "../../shared/lib/dates.ts";
 import { getDictionary } from "../../i18n/dictionaries/index.ts";
 import type { Locale } from "../../i18n/locales.ts";
 import type { Schedule, Task, TaskType, Weekday } from "../../shared/lib/types.ts";
@@ -61,6 +61,23 @@ export function isValidSchedule(schedule: Schedule): boolean {
     case "scheduled":
       return isDayKey(schedule.date);
   }
+}
+
+export type PastIssue = "date" | "time";
+
+export const firstDayOf = (schedule: Schedule): DayKey | undefined =>
+  schedule.type === "scheduled" ? schedule.date : schedule.type === "normal" ? undefined : schedule.start;
+
+const timeOf = (schedule: Schedule) => (schedule.type === "normal" ? undefined : schedule.time);
+
+export function pastIssue(schedule: Schedule, initial: Schedule | null, today: DayKey, now: TimeKey): PastIssue | null {
+  const day = firstDayOf(schedule);
+  const dayChanged = initial === null || initial.type !== schedule.type || firstDayOf(initial) !== day;
+  if (dayChanged && day !== undefined && day < today) return "date";
+  const time = timeOf(schedule);
+  const timeChanged = initial === null || dayChanged || timeOf(initial) !== time;
+  if (schedule.type !== "scheduled" || time === undefined || !timeChanged) return null;
+  return schedule.date < today || (schedule.date === today && time <= now) ? "time" : null;
 }
 
 export type Kind = "normal" | "periodic" | "scheduled";
