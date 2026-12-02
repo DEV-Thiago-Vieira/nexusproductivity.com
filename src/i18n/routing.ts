@@ -1,8 +1,8 @@
 import { DEFAULT_LOCALE, HTML_LANG, isLocale, LOCALES, type Locale } from "./locales.ts";
 
-export type RouteKey = "home" | "login" | "settings" | "privacy" | "terms" | "status" | "support";
+export type RouteKey = "home" | "login" | "settings" | "privacy" | "terms" | "status" | "support" | "changelog";
 
-export const ROUTES: readonly RouteKey[] = ["home", "login", "settings", "privacy", "terms", "status", "support"];
+export const ROUTES: readonly RouteKey[] = ["home", "login", "settings", "privacy", "terms", "status", "support", "changelog"];
 
 const SLUGS: Record<RouteKey, Record<Locale, string>> = {
   home: { en: "", pt: "", es: "" },
@@ -12,6 +12,7 @@ const SLUGS: Record<RouteKey, Record<Locale, string>> = {
   terms: { en: "terms", pt: "termos", es: "terminos" },
   status: { en: "status", pt: "status", es: "estado" },
   support: { en: "support", pt: "apoiar", es: "apoyar" },
+  changelog: { en: "changelog", pt: "novidades", es: "novedades" },
 };
 
 export type RouteDecision =

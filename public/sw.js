@@ -35,6 +35,7 @@ const ROUTE_PATHS = {
   terms: { en: "/terms", pt: "/termos", es: "/terminos" },
   status: { en: "/status", pt: "/status", es: "/estado" },
   support: { en: "/support", pt: "/apoiar", es: "/apoyar" },
+  changelog: { en: "/changelog", pt: "/novidades", es: "/novedades" },
 };
 
 const APP_ASSETS = ["/manifest.webmanifest", "/icon/32", "/icon/192", "/icon/512", "/apple-icon", "/favicon.ico"];

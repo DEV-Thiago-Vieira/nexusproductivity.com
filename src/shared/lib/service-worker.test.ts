@@ -252,8 +252,8 @@ test("navigationKeys prefers the page language's shell, then the user's", () => 
 test("precachePlan lists only the user language's pages, without the home page", () => {
   const { get } = loadWorker();
   const plan = get<(locale: string) => string[]>("precachePlan");
-  assert.deepEqual([...plan("pt")].sort(), ["/apoiar", "/configuracoes", "/entrar", "/privacidade", "/status", "/termos"]);
-  assert.deepEqual([...plan("es")].sort(), ["/acceder", "/apoyar", "/configuracion", "/estado", "/privacidad", "/terminos"]);
+  assert.deepEqual([...plan("pt")].sort(), ["/apoiar", "/configuracoes", "/entrar", "/novidades", "/privacidade", "/status", "/termos"]);
+  assert.deepEqual([...plan("es")].sort(), ["/acceder", "/apoyar", "/configuracion", "/estado", "/novedades", "/privacidad", "/terminos"]);
 });
 
 test("assetUrls extracts /_next/static files from the HTML, including the escaped payload", () => {

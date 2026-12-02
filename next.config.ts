@@ -1,12 +1,15 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+const VERSION = (JSON.parse(readFileSync("package.json", "utf8")) as { version: string }).version;
 
 const RELEASE = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || randomUUID();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
-  env: { NEXT_PUBLIC_RELEASE: RELEASE },
+  env: { NEXT_PUBLIC_RELEASE: RELEASE, NEXT_PUBLIC_APP_VERSION: VERSION },
   partialPrefetching: true,
   async headers() {
     return [

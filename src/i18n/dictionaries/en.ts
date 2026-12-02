@@ -7,6 +7,7 @@ const en = {
     support: "Support Nexus · Nexus",
     supportDescription: "Nexus is free, ad-free and made by an independent developer. See how to support it.",
     status: "Status · Nexus",
+    changelog: "What's new · Nexus",
     description: "Plan today's tasks, track your goals and keep your daily streak going. Works offline and syncs between your phone and computer.",
     home: "Nexus · Tasks, goals and daily streaks",
     imageAlt: "Nexus: tasks, goals and daily streaks",
@@ -323,6 +324,8 @@ const en = {
     deleteFailed: "Could not delete the account. Check your connection and try again.",
     deleting: "Deleting…",
     delete: "Delete account",
+    version: (version: string) => `Version ${version}`,
+    whatsNew: "See what's new",
   },
   push: {
     title: "Reminders",
@@ -334,6 +337,10 @@ const en = {
     iosInstall: "On iPhone and iPad, add Nexus to your Home Screen and open it from there to turn on reminders.",
     unconfigured: "Reminders with the app closed aren't available on the server yet.",
     failed: "Could not turn on reminders. Check your connection and try again.",
+  },
+  changelog: {
+    title: "What's new",
+    current: "Current version",
   },
   status: {
     title: "Nexus status",

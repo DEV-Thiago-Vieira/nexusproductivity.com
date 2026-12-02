@@ -69,6 +69,22 @@ function LanguagePicker() {
   );
 }
 
+const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? "";
+
+function AppVersion() {
+  const path = useLocalePath();
+  const t = useT().settings;
+  return (
+    <Link
+      href={path("changelog")}
+      className="-mx-2 flex items-center justify-between gap-3 rounded-xl border-t border-stone-100 px-2 pt-4 pb-1 text-[14px] hover:text-stone-900"
+    >
+      <span className="text-stone-500">{t.version(APP_VERSION)}</span>
+      <span className="font-semibold text-stone-700">{t.whatsNew} →</span>
+    </Link>
+  );
+}
+
 const NAME_MAX = 100;
 
 function NameField({ name }: { name: string | null | undefined }) {
@@ -394,6 +410,7 @@ export function Settings() {
         {status !== "loading" && (
           <Section title={t.app}>
             <InstallSection />
+            <AppVersion />
           </Section>
         )}
 
