@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.1.0 — Offline e lembretes com o app fechado
+
+### O que mudou
+
+- **Offline de verdade:** sem sinal, recarregar a página abre o app com os dados do aparelho, em vez da página de erro do navegador. A sincronização e a sessão voltam sozinhas ao reconectar.
+- **Lembretes com o app fechado em Configurações → Lembretes**, por aparelho e só com conta. A seção avisa quando a permissão foi negada, quando o navegador não tem suporte, quando falta instalar o app no iPhone e quando o servidor não tem push configurado. Sair da conta cancela a assinatura do aparelho antes de encerrar a sessão.
+- **Privacidade:** a política explica o que fica guardado para os lembretes e por onde eles passam.
+- **Servidor de Web Push:** com conta, os lembretes de tarefas com horário podem chegar mesmo com o app fechado.
+- **Novas rotas:** `GET /api/push/key`, `POST` e `DELETE /api/push/subscribe` e `GET`/`POST /api/push/dispatch` (protegida por `CRON_SECRET`).
+- **Novas tabelas:** `push_subscriptions` e `push_deliveries` (migração `20261202000000_push_subscriptions`; rode `pnpm db:deploy`).
+
+### Decisões técnicas
+
+**Mesmas regras do app, no fuso do usuário.** O despachante converte o horário atual para o fuso IANA salvo com a assinatura e reaproveita `remindersAt`, sem uma segunda regra de agendamento. Olha os últimos 5 minutos para tolerar atrasos do agendador e busca no banco só as tarefas com horário nessa janela.
+
+**Entrega única.** Cada lembrete é reservado com a chave única `(assinatura, tarefa, dia, horário)` antes do envio e confirmado depois. Uma reserva sem confirmação expira em 2 minutos, para não perder o lembrete se a função cair no meio. Erros 400, 401, 403, 404 e 410 apagam a assinatura; 429 e 5xx tentam de novo. Os envios rodam com no máximo 5 assinaturas ao mesmo tempo.
+
+**Sem `vercel.json`.** Na Vercel Hobby o Cron roda no máximo uma vez por dia e um agendamento por minuto faz o deploy falhar. O agendador escolhido é o cron-job.org, chamando `/api/push/dispatch` a cada minuto com o segredo (passo a passo no README).
+
+**Cache por deploy.** O service worker é registrado como `/sw.js?v=<versão>`, com a versão vinda de `VERCEL_DEPLOYMENT_ID`, de `VERCEL_GIT_COMMIT_SHA` ou de um id aleatório por build. Cada deploy instala um worker novo, com páginas e shell próprios, e apaga os caches antigos ao ativar. Os arquivos do shell anterior passam para o cache de execução, para que uma aba aberta não perca os chunks dela.
+
+**Rede primeiro, cache só sem rede.** As navegações sempre esperam o servidor e só usam o cache quando a rede falha de verdade, para não rodar HTML antigo com chunks de outro deploy. Sem cópia da página, o app abre o shell do idioma do usuário, lido do cookie `NEXUS_LOCALE` quando o navegador permite ou do último idioma navegado. `/api/*`, as requisições RSC e as respostas de erro nunca vão para o cache.
+
+**Assinatura sempre em dia.** Com conta e lembretes ativos, o app reenvia a assinatura ao abrir (o servidor faz upsert), o que também atualiza o fuso. Se a chave pública do servidor mudou, a assinatura é refeita com a chave nova. O evento `pushsubscriptionchange` do service worker também reenvia quando o navegador troca a assinatura.
+
+**Opcional.** Sem as chaves VAPID e o `CRON_SECRET`, as rotas de push respondem 503 e o resto do app segue igual.
+
 ## v2.0.2 — Instalar o app, cabeçalhos fixos e tema no menu
 
 ### O que mudou

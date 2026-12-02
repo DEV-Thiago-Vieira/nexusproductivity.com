@@ -109,6 +109,9 @@ Without a database, the app works normally in no-account mode. To use accounts a
 | `SITE_URL` | public address (e.g. `https://nexusproductivity.com`), used for absolute links, the sitemap and Open Graph |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | contact email on the privacy and terms pages |
 | `NEXT_PUBLIC_DONATION_URL` | donation link (`https` only) on the support page; without it, the button is hidden |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Web Push key pair: `pnpm exec web-push generate-vapid-keys`. Without them, push reminders are off and the push routes answer 503 |
+| `VAPID_SUBJECT` | sender contact required by push services (`mailto:...` or `https://...`) |
+| `CRON_SECRET` | secret the scheduler sends as `Authorization: Bearer ...` to `/api/push/dispatch` (`openssl rand -base64 33`) |
 
 In the Google Cloud Console, add the redirect URIs `http://localhost:3000/api/auth/callback/google` and `https://YOUR-DOMAIN/api/auth/callback/google`.
 
@@ -175,6 +178,34 @@ Addresses have no language prefix, only the translated page name. The language c
 - On Vercel it's safe to serve three languages at the same address, because the proxy runs before the cache. Behind another CDN you would need `Vary: Cookie, Accept-Language`.
 - The proxy skips paths with a dot in its own code, not in the `matcher`, because Next strips the backslash from `\.` in the `matcher`.
 
+### Push reminders
+With the app open, reminders still come from the browser itself ([`use-reminders.ts`](src/features/reminders/use-reminders.ts)). To get them with the app closed, signed-in users can turn on **Web Push**:
+
+1. The browser subscribes with the public key (`GET /api/push/key`) and sends the subscription and its IANA time zone to `POST /api/push/subscribe`. Each device is one subscription (up to 10 per account; the oldest are dropped).
+2. A scheduler calls `GET /api/push/dispatch` every minute with `Authorization: Bearer CRON_SECRET` (compared in constant time).
+3. For each subscription, the server converts the current time to the **user's time zone** and uses the app's own rules ([`reminders.ts`](src/features/reminders/reminders.ts) and [`schedule.ts`](src/features/tasks/schedule.ts)) to find pending tasks with a reminder in that minute. It looks at the **last 5 minutes**, since the scheduler can run late. The database only returns tasks whose time falls inside those windows, and deliveries run for at most 5 subscriptions at a time, because the pool has 3 connections.
+4. Before sending, the server **claims** the reminder in `push_deliveries`, with a unique key `(subscription, task, day, time)`, and sets `sent_at` after sending. So a reminder never reaches the same device twice, even with two runs at once.
+   - Temporary error (429, 5xx, network): the claim is undone and the next run retries.
+   - Permanent error (400, 401, 403, 404, 410): the subscription is deleted. Rotating the VAPID keys lands here (403), and devices must subscribe again.
+   - **Misconfigured VAPID** (wrong keys or `VAPID_SUBJECT`): the push service answers 400, 401 or 403 to every send, and **every subscription with a reminder in that run is deleted**. This shows up as a high `removed` in the `/api/push/dispatch` response. Once the configuration is fixed, each device recovers when the user reopens the app and it subscribes again.
+   - If the function dies between the claim and the send, a claim without `sent_at` expires after 2 minutes and a later run, still inside the 5-minute window, sends the reminder. A crash near the end of the window can still lose that reminder.
+   - Records older than 2 days are removed.
+
+- **Only what is needed:** the notification carries `{ title, body, tag, url }` (task text, `Nexus · HH:MM`, `taskId:HH:MM` and `/`). It is end-to-end encrypted (RFC 8291) up to the browser; the push service (Google, Mozilla, Apple, Microsoft) cannot read it. The `tag` matches the local notification, so with the app open the alert is not duplicated.
+- **Accepted endpoints:** only `https` on known push services (`fcm.googleapis.com`, `*.push.services.mozilla.com`, `*.push.apple.com`, `*.notify.windows.com`), so the server never calls arbitrary addresses. The `p256dh` and `auth` keys are checked (base64url, 65 and 16 bytes) and the time zone is validated with `Intl`.
+- **The server knows what was synced:** a task completed offline, before syncing, may still trigger its reminder.
+- **Scheduler:** on Vercel Hobby, Cron runs at most once a day, and a `vercel.json` with a per-minute schedule makes the deploy fail, so the repository has no `vercel.json`. For on-time reminders, use Vercel Pro with `{"crons":[{"path":"/api/push/dispatch","schedule":"* * * * *"}]}` (Vercel Cron sends `CRON_SECRET` by itself) or an external cron (cron-job.org, GitHub Actions, your own server) calling `curl -H "Authorization: Bearer $CRON_SECRET" https://YOUR-DOMAIN/api/push/dispatch` every minute.
+- **Chosen scheduler: [cron-job.org](https://cron-job.org).** Step by step:
+  1. Create an account and click **Create cronjob**.
+  2. In **URL**, use `https://YOUR-DOMAIN/api/push/dispatch`.
+  3. In **Execution schedule**, choose **Every minute**.
+  4. In the **Advanced** tab, under **Headers**, add `Authorization` with the value `Bearer <CRON_SECRET>` (the same value set on Vercel). The method can stay `GET`.
+  5. If the service offers to store the response body (**Save responses**), leave it off.
+  6. Save and check in the history that runs answer 200. 401 means a wrong secret; 503 means push or `CRON_SECRET` is not configured.
+
+  The response only holds counters (`{ sent, failed, removed }`), with no task text or user data.
+- **iPhone and iPad:** Web Push only works on iOS/iPadOS 16.4 or later with Nexus **installed to the home screen**; plain Safari has no push.
+
 ### SEO and sharing
 - `robots.txt` blocks `/api/` and `/og/`; `sitemap.xml` lists only public pages, with each language's version.
 - Sign in, Settings and Status have `noindex`; the API responds with `X-Robots-Tag: noindex`.
@@ -191,6 +222,10 @@ Addresses have no language prefix, only the translated page name. The language c
 | `PATCH /api/account` | changes the name | 200, 400, 401 |
 | `DELETE /api/account` | deletes the account with `{ confirm: "EXCLUIR" }` | 204, 400, 401 |
 | `DELETE /api/account/google` | disconnects Google | 204, 401, 409 (account without a password) |
+| `GET /api/push/key` | VAPID public key `{ publicKey }` | 200, 503 (push not configured) |
+| `POST /api/push/subscribe` | saves the device subscription `{ endpoint, keys: { p256dh, auth }, timeZone }` (other fields are ignored) | 204, 400, 401, 413, 503 |
+| `DELETE /api/push/subscribe` | removes the subscription `{ endpoint }` from your own account | 204, 400, 401, 503 |
+| `GET` or `POST /api/push/dispatch` | sends the reminders for the current minute; requires `Authorization: Bearer CRON_SECRET` | 200 `{ sent, failed, removed }`, 401, 503 |
 | `GET /api/health` | health of the database and sign-in, without exposing details | 200, 503 |
 | `/api/auth/*` | Auth.js routes (sign-in, Google callback, session) | — |
 
@@ -217,6 +252,7 @@ src/
 ├── server/           # runs on the server only
 │   ├── auth/         # Auth.js, credentials and password hashing
 │   ├── db/           # Prisma Client, repositories and state ↔ rows conversion
+│   ├── push/         # reminders in the user's time zone and Web Push delivery
 │   └── api/          # route handlers
 └── shared/
     ├── lib/          # dates, types, ids, theme, viewport and localStorage

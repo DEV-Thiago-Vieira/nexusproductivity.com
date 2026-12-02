@@ -13,9 +13,10 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 | v1.2 | Objetivos, horários e modo escuro | ✅ Entregue |
 | v1.3 | Tarefas, progresso e histórico | ✅ Entregue |
 | v2.0 | Conta e sincronização | ✅ Entregue |
-| v2.1 | Pomodoro | ⏳ Próxima |
-| v2.2 | Escrita e galeria | Planejada |
-| v2.3 | Agenda e notificações | Planejada |
+| v2.1 | Offline e lembretes com o app fechado | ⏳ Em andamento |
+| v2.2 | Pomodoro | Planejada |
+| v2.3 | Escrita e galeria | Planejada |
+| v2.4 | Agenda | Planejada |
 | v3.0 | Integrações | Planejada |
 
 ---
@@ -102,14 +103,42 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ---
 
-## v2.1 — Pomodoro
+## v2.1 — Offline e lembretes com o app fechado
+
+**Objetivo:** cumprir o que a v2.0 deixou como desejável. O app abre e funciona sem sinal, e os lembretes de tarefas com horário chegam mesmo com o app fechado.
+
+**Funcionalidades**
+- **Offline de verdade:** service worker com cache das páginas de cada idioma e dos arquivos do app; recarregar sem sinal abre o app com os dados do `localStorage`, e a sincronização volta sozinha ao reconectar.
+- **Lembretes via push** para tarefas com horário, no fuso de cada aparelho. A v1.2 já avisa enquanto o app está aberto.
+- Ativar e desativar os lembretes pela interface, por aparelho; sair da conta cancela a assinatura daquele aparelho.
+- Página de privacidade atualizada.
+
+**Notas técnicas**
+- Web Push com chaves VAPID; a assinatura de cada aparelho guarda o fuso do usuário, porque os horários das tarefas são locais.
+- Disparo por cron a cada minuto chamando `/api/push/dispatch`, protegido por `CRON_SECRET`. Na web será usado o **cron-job.org**: o cron da Vercel no plano Hobby roda no máximo 1x/dia e o agendamento do GitHub Actions tem intervalo mínimo de 5 min e atrasos frequentes (serve, no máximo, como reserva).
+- O despachante tolera atrasos de até 5 min e nunca envia o mesmo lembrete duas vezes, então mais de uma fonte de cron pode chamá-lo sem conflito.
+- A resposta do despachante é mínima (`{ sent, failed, removed }`), sem dados de tarefas, porque fica visível no painel do serviço de cron.
+- iOS só recebe push com o PWA instalado na tela inicial (16.4+).
+- A página de privacidade deve citar que as assinaturas são guardadas e que a entrega passa pelos serviços de push (Google, Mozilla, Apple, Microsoft), com o conteúdo criptografado.
+- O cache do service worker é versionado por deploy, para nunca servir uma página de um build antigo junto com dados mais novos.
+- Páginas: rede primeiro; o cache só entra quando a rede falha.
+
+**Critérios de pronto**
+- Recarregar a página sem sinal, no celular e no computador, abre o app com os dados.
+- Lembrete chega com o app fechado no celular e no computador.
+- Assinatura e cancelamento pela interface, com aviso claro quando o push não está disponível.
+- Testes do service worker, da API de push e do despachante.
+
+---
+
+## v2.2 — Pomodoro
 
 - Cronômetro com foco de 25 min e pausas de 5/15 min (todos ajustáveis).
 - Vínculo opcional com uma tarefa.
 - Pausar, retomar e encerrar antes do fim.
 - Tempo total registrado por tarefa e por objetivo, exibido na aba de progresso.
 
-## v2.2 — Escrita e galeria
+## v2.3 — Escrita e galeria
 
 - **Aba de escrita privada**, com dois usos:
   - diário do dia (o que foi feito, como foi o dia);
@@ -119,10 +148,10 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 - Cotas por plano: limite no plano gratuito, conta do administrador sem limite.
 - Conteúdo visível apenas ao próprio usuário.
 
-## v2.3 — Agenda e notificações
+## v2.4 — Agenda
 
 - Visões de dia, mês e ano com as atividades planejadas.
-- Notificações via push, mesmo com o app fechado (lembretes de tarefas com horário e do fim do dia). A v1.2 já avisa enquanto o app está aberto.
+- Lembrete do fim do dia (aproveitando o push da v2.1).
 - Preferências de notificação por usuário.
 
 ---
@@ -141,7 +170,11 @@ Ideias registradas, sem versão definida:
 
 - Mensagens de sucesso personalizáveis.
 - Frequência das tarefas periódicas (por semana e por mês) na aba de progresso.
-- App nativo (avaliar apenas se o PWA não atender).
+- **Apps nativos:**
+  - Desktop com **Electron**: lembretes agendados pelo processo principal com notificação do sistema, app na bandeja e início com o computador (Web Push não funciona no Electron).
+  - Celular com **Capacitor**, reaproveitando o app web: lembretes com `@capacitor/local-notifications`, agendados no próprio aparelho, que funcionam offline e sem cron.
+  - A interface empacotada conversa com a API na Vercel; rotas de `/api`, proxy de idiomas e next-auth continuam no servidor.
+  - Antes de começar, isolar o "como avisar" atrás de uma interface única (ex.: `scheduleReminders(tasks)`), com implementações para web (push), Electron e Capacitor, reaproveitando as regras puras de `src/features/reminders/reminders.ts`.
 
 **Descartadas:** monitoramento de sono por smartwatch.
 
