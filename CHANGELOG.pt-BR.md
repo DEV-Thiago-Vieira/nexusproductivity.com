@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md) · **Português** · [Español](CHANGELOG.es.md)
 
+## v2.1.4 — Voltar para Configurações
+
+### O que mudou
+
+- **Voltar para Configurações:** Termos, Privacidade, Status, Apoio e Novidades, quando abertos a partir de Configurações, voltam para Configurações em vez do início. Abertos de outro lugar, continuam voltando ao início.
+
+### Decisões técnicas
+
+**Origem só em memória.** O app guarda na memória da aba se a página foi aberta a partir de Configurações, sem usar o `localStorage`. Passar de uma dessas páginas para outra mantém o caminho de volta; ir ao início, a Configurações ou ao login o esquece.
+
 ## v2.1.3 — Versão e novidades no app
 
 ### O que mudou
