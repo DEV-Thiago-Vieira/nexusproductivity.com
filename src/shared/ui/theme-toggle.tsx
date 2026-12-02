@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { nextTheme, resolveTheme, THEME_COLORS, THEME_KEY, type Theme } from "@/shared/lib/theme.ts";
 import { useT } from "@/i18n/provider";
 import { MoonIcon, SunIcon } from "./icons";
+import { SwitchRow } from "./ui";
 
 function readSaved(): string | null {
   try {
@@ -55,14 +56,5 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  return (
-    <button
-      type="button"
-      onClick={toggle}
-      className="flex h-11 items-center justify-center gap-2 rounded-xl bg-stone-100 px-4 text-sm font-semibold text-stone-700 transition hover:bg-stone-200/70"
-    >
-      <Icon className="size-4.5" />
-      {label}
-    </button>
-  );
+  return <SwitchRow label={t.settings.darkMode} checked={theme === "dark"} onChange={toggle} />;
 }

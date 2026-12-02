@@ -2,8 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useT } from "@/i18n/provider";
-import { ALERT, BUTTON } from "@/shared/ui/ui";
-import { browserPushSupport, loadPublicKey, pushEnabledHere, requestPermission, turnOffPush, turnOnPush } from "./browser-push.ts";
+import { ALERT, SwitchRow } from "@/shared/ui/ui";
+import { browserPushSupport, loadPublicKey, pushEnabledHere, requestPermission, setPushOptedOut, turnOffPush, turnOnPush } from "./browser-push.ts";
 import type { PushResult, PushSupport } from "./push.ts";
 
 type Ready = { key: string; support: PushSupport; enabled: boolean };
@@ -39,11 +39,15 @@ export function PushSection({ children }: { children: (content: ReactNode) => Re
     try {
       if (!permission) {
         await turnOffPush();
+        setPushOptedOut(true);
         setReady({ ...ready, enabled: false });
         return;
       }
       const result = await turnOnPush(ready.key, permission);
-      if (result === "enabled") setReady({ ...ready, enabled: true });
+      if (result === "enabled") {
+        setPushOptedOut(false);
+        setReady({ ...ready, enabled: true });
+      }
       else setProblem(result);
     } catch {
       setProblem("failed");
@@ -63,22 +67,12 @@ export function PushSection({ children }: { children: (content: ReactNode) => Re
 
   return children(
     <>
+      {ready.support === "supported" && <SwitchRow label={t.toggle} checked={ready.enabled} onChange={toggle} disabled={busy} />}
       <p className="text-[13px] leading-relaxed text-stone-500">{ready.enabled ? t.enabled : t.body}</p>
       {notice && (
         <p role="alert" className={ALERT}>
           {message[notice]}
         </p>
-      )}
-      {ready.support === "supported" && (
-        <button
-          type="button"
-          onClick={toggle}
-          disabled={busy}
-          aria-pressed={ready.enabled}
-          className={`${BUTTON} ${ready.enabled ? "bg-stone-100 text-stone-700 hover:bg-stone-200/70" : "bg-stone-900 text-white hover:bg-stone-700"}`}
-        >
-          {busy ? (ready.enabled ? t.disabling : t.enabling) : ready.enabled ? t.disable : t.enable}
-        </button>
       )}
     </>,
   );
