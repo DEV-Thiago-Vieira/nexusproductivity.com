@@ -13,8 +13,8 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 | v1.2 | Objetivos, horários e modo escuro | ✅ Entregue |
 | v1.3 | Tarefas, progresso e histórico | ✅ Entregue |
 | v2.0 | Conta e sincronização | ✅ Entregue |
-| v2.1 | Offline e lembretes com o app fechado | ⏳ Em andamento |
-| v2.2 | Pomodoro | Planejada |
+| v2.1 | Offline e lembretes com o app fechado | ✅ Entregue |
+| v2.2 | Pomodoro | ⏳ Próxima |
 | v2.3 | Escrita e galeria | Planejada |
 | v2.4 | Agenda | Planejada |
 | v3.0 | Integrações | Planejada |
@@ -103,7 +103,7 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ---
 
-## v2.1 — Offline e lembretes com o app fechado
+## v2.1 — Offline e lembretes com o app fechado ✅
 
 **Objetivo:** cumprir o que a v2.0 deixou como desejável. O app abre e funciona sem sinal, e os lembretes de tarefas com horário chegam mesmo com o app fechado.
 
