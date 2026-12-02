@@ -42,12 +42,10 @@ import { useSync } from "@/features/sync/use-sync";
 
 const noopSubscribe = () => () => {};
 
-/** false no servidor e na hidratação; true depois, no cliente. */
 function useIsClient() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-/** Dia local atual; atualiza à meia-noite e quando a aba volta a ficar visível. */
 function useToday() {
   const [today, setToday] = useState(() => toDayKey(new Date()));
 
@@ -141,7 +139,6 @@ function App() {
     [today],
   );
 
-  // Virada de dia com o app aberto: fecha o dia anterior.
   if (state.streak.lastDay < today) setRawState(settle(state, today));
 
   useEffect(() => saveState(state), [state]);
@@ -179,7 +176,6 @@ function App() {
     onRemove: (id: string) => setTasks((ts) => removeTask(ts, id)),
   };
 
-  // Só o que vale para hoje: periódicas do dia e agendadas já liberadas.
   const todays = tasksForDay(state.tasks, today);
   const total = todays.length;
   const doneCount = todays.filter((task) => task.doneOn === today).length;
@@ -318,7 +314,6 @@ function EyeToggle({
   );
 }
 
-/** O que falta para o dia contar na sequência. */
 function DayStatusLabel({ done, priorityDone, priorityTotal }: { done: boolean; priorityDone: number; priorityTotal: number }) {
   const t = useT();
   if (done) {

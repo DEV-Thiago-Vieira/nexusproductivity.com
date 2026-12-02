@@ -8,7 +8,6 @@ import { SMALL_INPUT } from "@/shared/ui/ui";
 
 export type PeriodicMode = "weekdays" | "interval";
 
-/** Rascunho do agendamento em um formulário; guarda dias, intervalo e data mesmo ao trocar de tipo. */
 export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "normal" }) {
   const [kind, setKind] = useState<Kind>(kindOf(initial.type));
   const [mode, setMode] = useState<PeriodicMode>(initial.type === "interval" ? "interval" : "weekdays");
@@ -37,7 +36,6 @@ export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "nor
 
 export type ScheduleDraft = ReturnType<typeof useScheduleDraft>;
 
-/** Campos do tipo escolhido: dias da semana ou intervalo (periódica), data (agendada). */
 export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
   const { schedule } = draft;
   const locale = useLocale();
@@ -201,7 +199,6 @@ function TimeField({ draft }: { draft: ScheduleDraft }) {
   );
 }
 
-/** Liga/desliga a prioridade: as prioritárias do dia decidem a sequência. */
 export function PriorityToggle({
   value,
   onChange,

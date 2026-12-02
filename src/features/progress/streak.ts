@@ -8,10 +8,6 @@ export const CYCLE_DAYS = 7;
 
 export type DayStatus = "done" | "failed";
 
-/**
- * Dia com prioritárias que se aplicam a ele: feito quando todas estão concluídas nele.
- * Dia sem prioritárias: feito se ao menos uma tarefa foi concluída nele.
- */
 export function dayStatus(tasks: Task[], day: DayKey): DayStatus {
   const priority = tasks.filter((t) => t.priority && appliesOn(t, day));
   if (priority.length > 0) return priority.every((t) => t.doneOn === day) ? "done" : "failed";
@@ -26,12 +22,6 @@ export function cyclesIn(length: number): number {
   return Math.floor(length / CYCLE_DAYS);
 }
 
-/**
- * Avalia cada dia de streak.lastDay até ontem (today exclusive), aplicando dayStatus a cada um.
- * As tarefas salvas refletem o estado no fim de lastDay; nos dias em que o app não foi
- * aberto nada foi concluído, então esses dias zeram a sequência.
- * Também remove as normais e agendadas concluídas em dias anteriores (periódicas ficam).
- */
 export function rollover(state: AppState, today: DayKey): AppState {
   const { tasks, streak } = state;
   if (streak.lastDay >= today) return state;
@@ -63,22 +53,17 @@ export function rollover(state: AppState, today: DayKey): AppState {
 }
 
 export type ProgressView = {
-  /** Medidor da etapa atual. */
   stage: "warmup" | "cycle";
   current: number;
   goal: number;
-  /** Sequência atual (zera ao falhar). */
   streakDays: number;
   streakCycles: number;
-  /** Melhor sequência já alcançada. */
   bestDays: number;
   bestCycles: number;
-  /** Totais acumulados. */
   totalCycles: number;
   completedDays: number;
 };
 
-/** O que exibir agora, incluindo o dia de hoje se ele já estiver completo. */
 export function progressView(streak: Streak, tasks: Task[], today: DayKey): ProgressView {
   const todayDone = dayStatus(tasks, today) === "done";
   const length = streak.length + (todayDone ? 1 : 0);

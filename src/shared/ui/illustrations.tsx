@@ -1,5 +1,3 @@
-/** Ilustrações SVG simples, decorativas (aria-hidden). */
-
 const Sparkle = ({ x, y, size, color, delay }: { x: number; y: number; size: number; color: string; delay: string }) => (
   <path
     d={`M${x} ${y - size}C${x + size * 0.15} ${y - size * 0.15} ${x + size * 0.15} ${y - size * 0.15} ${x + size} ${y}C${x + size * 0.15} ${y + size * 0.15} ${x + size * 0.15} ${y + size * 0.15} ${x} ${y + size}C${x - size * 0.15} ${y + size * 0.15} ${x - size * 0.15} ${y + size * 0.15} ${x - size} ${y}C${x - size * 0.15} ${y - size * 0.15} ${x - size * 0.15} ${y - size * 0.15} ${x} ${y - size}Z`}

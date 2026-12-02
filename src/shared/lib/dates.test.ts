@@ -25,9 +25,9 @@ test("msUntilNextMidnight", () => {
 });
 
 test("weekdayOf usa o dia da semana local", () => {
-  assert.equal(weekdayOf("2026-01-04"), 0); // domingo
-  assert.equal(weekdayOf("2026-01-05"), 1); // segunda
-  assert.equal(weekdayOf("2026-01-10"), 6); // sábado
+  assert.equal(weekdayOf("2026-01-04"), 0);
+  assert.equal(weekdayOf("2026-01-05"), 1);
+  assert.equal(weekdayOf("2026-01-10"), 6);
 });
 
 test("isDayKey aceita só datas reais no formato YYYY-MM-DD", () => {

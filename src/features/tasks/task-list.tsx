@@ -6,7 +6,6 @@ import { SortableList } from "@/shared/ui/sortable-list";
 
 type Props = {
   title: string;
-  /** Texto curto à direita do título (ex.: progresso de hoje). */
   aside?: ReactNode;
   tasks: Task[];
   today: DayKey;

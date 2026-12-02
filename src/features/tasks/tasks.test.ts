@@ -27,7 +27,6 @@ test("moveTask move para baixo e para cima", () => {
 });
 
 test("moveTask preserva a ordem relativa do outro tipo", () => {
-  // maiúsculas = periódicas, minúsculas = normais, intercaladas
   const tasks = many("AbBcC");
   const moved = moveTask(tasks, "C", "A");
   assert.equal(ids(moved.filter((t) => t.type === "periodic")), "CAB");

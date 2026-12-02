@@ -102,7 +102,6 @@ export function TaskItem({ task, today, done, onToggle, onUpdate, onRemove }: Pr
   );
 }
 
-/** Dia da agendada; destaca em vermelho se a data já passou e ela não foi concluída. */
 function ScheduledDate({ date, today, done }: { date: DayKey; today: DayKey; done: boolean }) {
   const locale = useLocale();
   const t = useT();

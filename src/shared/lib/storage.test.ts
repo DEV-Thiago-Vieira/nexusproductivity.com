@@ -6,7 +6,6 @@ import { rollover } from "../../features/progress/streak.ts";
 
 const TODAY = "2026-01-10";
 
-/** Dados salvos pela v1.0 (recorrentes diárias). */
 const V1 = JSON.stringify({
   tasks: [
     { id: "r1", text: "Ler", type: "recurring", doneOn: "2026-01-09" },
@@ -30,7 +29,7 @@ test("migração: recorrentes viram periódicas prioritárias de todos os dias, 
 
 test("migração: sequência atual continua com a regra nova", () => {
   const done = JSON.parse(V1);
-  done.tasks[2].doneOn = "2026-01-09"; // todas as recorrentes feitas no último dia
+  done.tasks[2].doneOn = "2026-01-09";
   const s = rollover(parseState(JSON.stringify(done), TODAY), TODAY);
   assert.equal(s.streak.length, 6);
   assert.equal(s.streak.completedDays, 15);

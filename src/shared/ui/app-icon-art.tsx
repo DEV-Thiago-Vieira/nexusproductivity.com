@@ -1,8 +1,3 @@
-/**
- * Arte do ícone do app (chama branca sobre vermelho), usada pelo ImageResponse
- * em src/app/icon.tsx e src/app/apple-icon.tsx. O desenho ocupa ~56% do lado,
- * dentro da área segura de ícones "maskable" (80%).
- */
 export function AppIconArt({ size }: { size: number }) {
   const art = Math.round(size * 0.56);
   return (

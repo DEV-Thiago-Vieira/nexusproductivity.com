@@ -12,7 +12,6 @@ import {
 } from "./schedule.ts";
 import type { Schedule, Task } from "../../shared/lib/types.ts";
 
-// 2026-01-05 é segunda-feira.
 const MON = "2026-01-05";
 const TUE = "2026-01-06";
 const WED = "2026-01-07";
@@ -26,7 +25,7 @@ test("periódica aparece só nos dias da semana escolhidos", () => {
   assert.ok(appliesOn({ ...mwf, weekdays: [...mwf.weekdays] }, MON));
   assert.ok(!appliesOn({ ...mwf, weekdays: [...mwf.weekdays] }, TUE));
   assert.ok(appliesOn({ ...mwf, weekdays: [...mwf.weekdays] }, WED));
-  assert.ok(appliesOn({ type: "periodic", weekdays: [0] }, "2026-01-04")); // domingo
+  assert.ok(appliesOn({ type: "periodic", weekdays: [0] }, "2026-01-04"));
 });
 
 test("agendada aparece a partir da data", () => {
@@ -70,13 +69,12 @@ test("isValidSchedule exige dias ou data válida", () => {
 
 test("a cada X dias: aparece no início e depois de X em X dias", () => {
   const s = { type: "interval", every: 3, start: MON } as const;
-  assert.ok(!appliesOn(s, "2026-01-04")); // antes do início
+  assert.ok(!appliesOn(s, "2026-01-04"));
   assert.ok(appliesOn(s, MON));
   assert.ok(!appliesOn(s, TUE));
   assert.ok(!appliesOn(s, WED));
   assert.ok(appliesOn(s, "2026-01-08"));
-  assert.ok(appliesOn(s, "2026-02-01")); // 27 dias depois, atravessando o mês
-  // Atravessa a mudança de horário de verão (BR/EUA) sem errar a conta.
+  assert.ok(appliesOn(s, "2026-02-01"));
   assert.ok(appliesOn({ type: "interval", every: 7, start: "2026-03-01" }, "2026-03-15"));
   assert.ok(appliesOn({ type: "interval", every: 2, start: "2026-10-31" }, "2026-11-02"));
 });
