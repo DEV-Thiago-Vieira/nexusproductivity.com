@@ -5,7 +5,7 @@ import type { TaskDraft } from "@/shared/lib/types.ts";
 import { useT } from "@/i18n/provider";
 import { RepeatIcon, TargetIcon } from "@/shared/ui/icons";
 import { GoalSelect, useCanLink } from "./link-field";
-import { askReminderPermission } from "@/features/reminders/use-reminders";
+import { useReminderPrompt } from "@/features/reminders/use-reminder-prompt";
 import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fields";
 
 const NEXT_KIND: Record<Kind, Kind> = { normal: "periodic", periodic: "scheduled", scheduled: "normal" };
@@ -16,6 +16,7 @@ export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskD
   const [goalId, setGoalId] = useState<string | null>(null);
   const [linkOpen, setLinkOpen] = useState(false);
   const canLink = useCanLink();
+  const promptReminders = useReminderPrompt();
   const t = useT();
   const draft = useScheduleDraft(today);
   const { kind } = draft;
@@ -29,7 +30,7 @@ export function TaskForm({ today, onAdd }: { today: DayKey; onAdd: (draft: TaskD
           e.preventDefault();
           const value = text.trim();
           if (!value || !isValidSchedule(draft.schedule)) return;
-          if (draft.time) askReminderPermission();
+          if (draft.time) promptReminders();
           onAdd({ text: value, priority, goalId, ...draft.schedule });
           setText("");
         }}

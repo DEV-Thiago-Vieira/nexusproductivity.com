@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.1.1 — Toggles, lembretes ao criar tarefas e ordem por horário
+
+### O que mudou
+
+- **Toggles em Configurações:** "Modo escuro" e "Lembretes neste aparelho" viraram interruptores, no lugar dos botões.
+- **Lembretes ao criar tarefas com horário:** ao salvar uma tarefa com horário, o app pede a permissão de notificação e, com conta, já ativa os lembretes com o app fechado neste aparelho. Quem desligou os lembretes em Configurações não é ativado de novo sem pedir; sem conta, o app pede só a permissão para os avisos com o app aberto.
+- **Tarefas com data ou horário em ordem:** ao criar ou editar uma tarefa agendada, ou periódica com horário, ela entra na posição cronológica entre as outras com agenda (a das 8h antes da das 9h). A lista continua podendo ser reorganizada arrastando.
+
+### Decisões técnicas
+
+**Encaixe só ao criar ou editar.** A posição cronológica é calculada quando a tarefa é criada ou quando a data ou o horário mudam, comparando apenas com as tarefas que têm agenda; as demais não saem do lugar. Assim a ordem manual definida arrastando é respeitada até a próxima mudança de agenda. Periódicas usam a próxima ocorrência a partir de hoje.
+
+**Permissão no gesto do usuário.** O pedido de permissão acontece de forma síncrona no envio do formulário, para não perder o gesto do usuário no Safari. A ativação do push reaproveita o mesmo fluxo do toggle de Configurações.
+
 ## v2.1.0 — Offline e lembretes com o app fechado
 
 ### O que mudou

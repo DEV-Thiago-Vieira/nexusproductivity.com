@@ -29,6 +29,14 @@ export function pushSupport(env: { serviceWorker: boolean; pushManager: boolean;
   return env.serviceWorker && env.pushManager && env.notification ? "supported" : "unsupported";
 }
 
+export type ReminderPrompt = "skip" | "permission" | "push";
+
+export function reminderPrompt(env: { permission: NotificationPermission; signedIn: boolean; support: PushSupport; optedOut: boolean }): ReminderPrompt {
+  if (env.permission === "denied") return "skip";
+  if (env.signedIn && env.support === "supported" && !env.optedOut) return "push";
+  return env.permission === "default" ? "permission" : "skip";
+}
+
 export function decodeKey(base64url: string): Uint8Array<ArrayBuffer> {
   const base64 = base64url.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(base64url.length / 4) * 4, "=");
   const binary = atob(base64);

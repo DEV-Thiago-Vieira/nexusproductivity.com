@@ -5,10 +5,6 @@ import type { Task } from "@/shared/lib/types.ts";
 
 const canNotify = () => typeof window !== "undefined" && "Notification" in window;
 
-export function askReminderPermission() {
-  if (canNotify() && Notification.permission === "default") Notification.requestPermission().catch(() => undefined);
-}
-
 async function notify(task: Task, time: string) {
   if (!canNotify() || Notification.permission !== "granted") return;
   const options = { body: `Nexus · ${time}`, icon: "/icon/192", tag: `${task.id}:${time}` };

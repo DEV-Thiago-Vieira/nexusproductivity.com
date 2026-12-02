@@ -1,7 +1,9 @@
 import { isIOS, isStandalone } from "@/shared/lib/platform.ts";
-import { disablePush, enablePush, fetchPublicKey, pushSupport, refreshPush, settleWithin, type PushManagerLike } from "./push.ts";
+import { disablePush, enablePush, fetchPublicKey, pushSupport, refreshPush, reminderPrompt, settleWithin, type PushManagerLike } from "./push.ts";
 
 const READY_TIMEOUT_MS = 3000;
+
+const OPT_OUT_KEY = "nexus:push-off";
 
 const fetcher = (url: string, init?: RequestInit) => fetch(url, init);
 
@@ -54,4 +56,35 @@ export async function resendPush() {
   if (!(await pushEnabledHere())) return;
   const [manager, publicKey] = await Promise.all([pushManager(), loadPublicKey()]);
   if (manager && publicKey) await refreshPush({ manager, fetch: fetcher, publicKey, timeZone: timeZone() });
+}
+
+export function pushOptedOut() {
+  try {
+    return localStorage.getItem(OPT_OUT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setPushOptedOut(value: boolean) {
+  try {
+    if (value) localStorage.setItem(OPT_OUT_KEY, "1");
+    else localStorage.removeItem(OPT_OUT_KEY);
+  } catch {
+    return;
+  }
+}
+
+async function enableQuietly(permission: Promise<NotificationPermission>) {
+  if (await pushEnabledHere()) return;
+  const publicKey = await loadPublicKey();
+  if (publicKey) await turnOnPush(publicKey, permission);
+}
+
+export function promptReminders(signedIn: boolean) {
+  if (typeof window === "undefined" || !("Notification" in window)) return;
+  const plan = reminderPrompt({ permission: Notification.permission, signedIn, support: browserPushSupport(), optedOut: pushOptedOut() });
+  if (plan === "skip") return;
+  const permission = requestPermission();
+  if (plan === "push") enableQuietly(permission).catch(() => undefined);
 }

@@ -6,7 +6,7 @@ import type { Dictionary } from "@/i18n/dictionaries/index.ts";
 import type { Task, TaskDraft } from "@/shared/lib/types.ts";
 import { useT } from "@/i18n/provider";
 import { GoalSelect, useCanLink } from "./link-field";
-import { askReminderPermission } from "@/features/reminders/use-reminders";
+import { useReminderPrompt } from "@/features/reminders/use-reminder-prompt";
 import { PriorityToggle, ScheduleFields, useScheduleDraft } from "./schedule-fields";
 import { TypeToggle } from "./type-toggle";
 import { FormActions } from "@/shared/ui/ui";
@@ -29,6 +29,7 @@ export function TaskEditor({
   const [priority, setPriority] = useState(task.priority);
   const [goalId, setGoalId] = useState(task.goalId);
   const canLink = useCanLink();
+  const promptReminders = useReminderPrompt();
   const t = useT();
   const draft = useScheduleDraft(today, scheduleOf(task));
   const canSave = text.trim() !== "" && isValidSchedule(draft.schedule);
@@ -39,7 +40,7 @@ export function TaskEditor({
       onSubmit={(e) => {
         e.preventDefault();
         if (!canSave) return;
-        if (draft.time) askReminderPermission();
+        if (draft.time) promptReminders();
         onSave({ text: text.trim(), priority, goalId, ...draft.schedule });
       }}
       onKeyDown={(e) => e.key === "Escape" && onCancel()}

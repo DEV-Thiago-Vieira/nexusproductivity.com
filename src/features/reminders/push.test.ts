@@ -7,6 +7,7 @@ import {
   fetchPublicKey,
   pushSupport,
   refreshPush,
+  reminderPrompt,
   settleWithin,
   signOutAfter,
   subscriptionBody,
@@ -221,4 +222,27 @@ test("settleWithin devolve o valor a tempo ou o padrão quando o prazo vence", a
   assert.equal(await settleWithin(Promise.resolve("pronto"), 1000, null), "pronto");
   assert.equal(await settleWithin(new Promise(() => {}), 5, null), null);
   assert.equal(await settleWithin(Promise.reject(new Error("x")), 1000, null), null);
+});
+
+test("reminderPrompt não pede nada quando as notificações estão bloqueadas", () => {
+  for (const signedIn of [true, false]) {
+    assert.equal(reminderPrompt({ permission: "denied", signedIn, support: "supported", optedOut: false }), "skip");
+  }
+});
+
+test("reminderPrompt ativa o push para quem está logado em navegador com suporte", () => {
+  assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "supported", optedOut: false }), "push");
+  assert.equal(reminderPrompt({ permission: "granted", signedIn: true, support: "supported", optedOut: false }), "push");
+});
+
+test("reminderPrompt respeita quem desativou os lembretes neste aparelho", () => {
+  assert.equal(reminderPrompt({ permission: "granted", signedIn: true, support: "supported", optedOut: true }), "skip");
+  assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "supported", optedOut: true }), "permission");
+});
+
+test("reminderPrompt só pede a permissão para os avisos com o app aberto quando não há push", () => {
+  assert.equal(reminderPrompt({ permission: "default", signedIn: false, support: "supported", optedOut: false }), "permission");
+  assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "ios-install", optedOut: false }), "permission");
+  assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "unsupported", optedOut: false }), "permission");
+  assert.equal(reminderPrompt({ permission: "granted", signedIn: false, support: "supported", optedOut: false }), "skip");
 });

@@ -1,4 +1,4 @@
-import type { CSSProperties, Ref } from "react";
+import { useId, type CSSProperties, type Ref } from "react";
 import { useT } from "@/i18n/provider";
 import { CheckIcon, PencilIcon, TrashIcon } from "./icons";
 
@@ -132,5 +132,32 @@ export function ConfirmRemove({
         </button>
       </div>
     </li>
+  );
+}
+
+export function SwitchRow({ label, checked, onChange, disabled = false }: { label: string; checked: boolean; onChange: () => void; disabled?: boolean }) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <span id={id} className="text-[15px] text-stone-800">
+        {label}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={id}
+        disabled={disabled}
+        onClick={onChange}
+        className={`relative inline-flex h-7 w-12 shrink-0 cursor-pointer items-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none disabled:cursor-wait disabled:opacity-60 ${
+          checked ? "bg-emerald-500" : "bg-stone-300"
+        }`}
+      >
+        <span
+          aria-hidden
+          className={`size-6 rounded-full bg-[#fff] shadow-sm transition-transform motion-reduce:transition-none ${checked ? "translate-x-5.5" : "translate-x-0.5"}`}
+        />
+      </button>
+    </div>
   );
 }
