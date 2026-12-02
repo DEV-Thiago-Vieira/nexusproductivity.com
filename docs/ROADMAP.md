@@ -14,9 +14,10 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 | v1.3 | Tarefas, progresso e histórico | ✅ Entregue |
 | v2.0 | Conta e sincronização | ✅ Entregue |
 | v2.1 | Offline e lembretes com o app fechado | ✅ Entregue |
-| v2.2 | Pomodoro | ⏳ Próxima |
-| v2.3 | Escrita e galeria | Planejada |
-| v2.4 | Agenda | Planejada |
+| v2.2 | Apps para desktop e celular | ⏳ Próxima |
+| v2.3 | Pomodoro | Planejada |
+| v2.4 | Escrita e galeria | Planejada |
+| v2.5 | Agenda | Planejada |
 | v3.0 | Integrações | Planejada |
 
 ---
@@ -131,14 +132,43 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 
 ---
 
-## v2.2 — Pomodoro
+## v2.2 — Apps para desktop e celular
+
+**Objetivo:** levar o Nexus para fora do navegador, com instaladores baixados direto do site e lembretes que funcionam offline, sem depender de push nem de cron.
+
+**Distribuição:** sem assinatura de código e sem publicação em lojas. Os instaladores ficam no GitHub Releases e são baixados pela página de downloads.
+
+**Funcionalidades**
+- **Desktop com Electron** (Windows, macOS e Linux): app na bandeja, início opcional com o computador e lembretes agendados pelo processo principal, com notificação do sistema.
+- **Android com Capacitor**, reaproveitando o app web: APK baixado direto, com lembretes de `@capacitor/local-notifications` agendados no próprio aparelho.
+- **iPhone e iPad continuam com o PWA**: sem App Store não há como distribuir um app nativo de iOS de forma prática.
+- **Página de downloads** no site, que detecta a plataforma do visitante e destaca o instalador certo, com links para as demais, para o PWA e instruções de instalação de cada sistema (avisos de app não reconhecido, permitir APK de fonte externa).
+- Mesma conta e sincronização da web em todas as plataformas.
+
+**Notas técnicas**
+- Isolar o "como avisar" atrás de uma interface única (ex.: `scheduleReminders(tasks)`), com implementações para web (push), Electron e Capacitor, reaproveitando as regras puras de `src/features/reminders/reminders.ts`.
+- A interface vai empacotada no app; rotas de `/api`, proxy de idiomas e next-auth continuam no servidor da Vercel. Avaliar o que o export estático do Next suporta e como o login (credenciais e Google) funciona fora do navegador.
+- Web Push não funciona no Electron; no Electron e no Capacitor os lembretes são sempre locais.
+- Builds e instaladores gerados por CI (GitHub Actions) e publicados como assets do GitHub Releases, ligados à tag `vX.Y.Z`.
+- Sem assinatura, o Windows (SmartScreen) e o macOS (Gatekeeper) avisam que o app não é reconhecido; a página de downloads explica como abrir. Publicar checksums SHA-256 de cada arquivo para conferência.
+- Atualização: no Windows, Linux e Android, o app avisa quando há versão nova no GitHub Releases. No macOS, a atualização automática exige assinatura, então lá o app só avisa e leva à página de downloads.
+
+**Critérios de pronto**
+- Instaladores para Windows, macOS, Linux e Android baixáveis pela página de downloads, com instruções de instalação.
+- Mesma conta mostra os mesmos dados na web, no desktop e no celular.
+- Lembrete chega no horário em cada plataforma, inclusive offline nos apps nativos.
+- Testes da interface de lembretes e de cada implementação.
+
+---
+
+## v2.3 — Pomodoro
 
 - Cronômetro com foco de 25 min e pausas de 5/15 min (todos ajustáveis).
 - Vínculo opcional com uma tarefa.
 - Pausar, retomar e encerrar antes do fim.
 - Tempo total registrado por tarefa e por objetivo, exibido na aba de progresso.
 
-## v2.3 — Escrita e galeria
+## v2.4 — Escrita e galeria
 
 - **Aba de escrita privada**, com dois usos:
   - diário do dia (o que foi feito, como foi o dia);
@@ -148,10 +178,10 @@ O Nexus centraliza a vida produtiva em um só lugar: as atividades do dia, o que
 - Cotas por plano: limite no plano gratuito, conta do administrador sem limite.
 - Conteúdo visível apenas ao próprio usuário.
 
-## v2.4 — Agenda
+## v2.5 — Agenda
 
 - Visões de dia, mês e ano com as atividades planejadas.
-- Lembrete do fim do dia (aproveitando o push da v2.1).
+- Lembrete do fim do dia (push na web, notificação local nos apps).
 - Preferências de notificação por usuário.
 
 ---
@@ -170,11 +200,6 @@ Ideias registradas, sem versão definida:
 
 - Mensagens de sucesso personalizáveis.
 - Frequência das tarefas periódicas (por semana e por mês) na aba de progresso.
-- **Apps nativos:**
-  - Desktop com **Electron**: lembretes agendados pelo processo principal com notificação do sistema, app na bandeja e início com o computador (Web Push não funciona no Electron).
-  - Celular com **Capacitor**, reaproveitando o app web: lembretes com `@capacitor/local-notifications`, agendados no próprio aparelho, que funcionam offline e sem cron.
-  - A interface empacotada conversa com a API na Vercel; rotas de `/api`, proxy de idiomas e next-auth continuam no servidor.
-  - Antes de começar, isolar o "como avisar" atrás de uma interface única (ex.: `scheduleReminders(tasks)`), com implementações para web (push), Electron e Capacitor, reaproveitando as regras puras de `src/features/reminders/reminders.ts`.
 
 **Descartadas:** monitoramento de sono por smartwatch.
 
