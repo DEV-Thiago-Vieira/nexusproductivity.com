@@ -137,6 +137,8 @@ const en = {
     add: "+ New",
     empty: "A goal has a start and an end. Link tasks to it: progress moves forward as they are done on their planned days.",
     history: "History",
+    hideHistory: (count: number) => `Hide history (${count})`,
+    showHistory: (count: number) => `Show history (${count})`,
     removeDetail: "Linked tasks are kept, without the link.",
     complete: (title) => `Mark "${title}" as completed`,
     reopen: "Reopen",

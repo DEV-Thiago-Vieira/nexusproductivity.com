@@ -135,6 +135,8 @@ const pt = {
     add: "+ Novo",
     empty: "Um objetivo tem início e fim. Vincule tarefas a ele: o progresso avança quando elas são feitas nos dias previstos.",
     history: "Histórico",
+    hideHistory: (count: number) => `Ocultar histórico (${count})`,
+    showHistory: (count: number) => `Mostrar histórico (${count})`,
     removeDetail: "As tarefas vinculadas continuam, sem vínculo.",
     complete: (title: string) => `Marcar "${title}" como concluído`,
     reopen: "Reabrir",

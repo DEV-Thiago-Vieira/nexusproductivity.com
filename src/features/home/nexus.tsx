@@ -23,7 +23,8 @@ import { dayStatus, progressView, rollover } from "@/features/progress/streak.ts
 import { addTask, moveTask, removeTask, toggleTaskDone, updateTask } from "@/features/tasks/tasks.ts";
 import type { AppState, Goal, Task, TaskDraft } from "@/shared/lib/types.ts";
 import { AccountButton, AnonymousNotice, SettingsButton, SyncConflictDialog, SyncToast } from "@/features/account/account";
-import { CheckIcon, EyeIcon, EyeOffIcon, FlagIcon, TargetIcon } from "@/shared/ui/icons";
+import { CheckIcon, FlagIcon, TargetIcon } from "@/shared/ui/icons";
+import { EyeToggle } from "@/shared/ui/eye-toggle";
 import { BottomNav, type Tab } from "@/shared/ui/bottom-nav";
 import { GoalsPanel } from "@/features/goals/goals-panel";
 import { useLocale, useT } from "@/i18n/provider";
@@ -252,7 +253,11 @@ function App() {
                   <div className="-mb-4 -mt-2 flex min-h-10 items-center justify-between gap-3 pl-1.5">
                     <DayStatusLabel done={dayDone} priorityDone={priorityDone} priorityTotal={priority.length} />
                     {doneCount > 0 && (
-                      <EyeToggle showDone={state.showDone} doneCount={doneCount} onToggle={() => setState((s) => ({ ...s, showDone: !s.showDone }))} />
+                      <EyeToggle
+                        shown={state.showDone}
+                        label={state.showDone ? t.today.hideDone(doneCount) : t.today.showDone(doneCount)}
+                        onToggle={() => setState((s) => ({ ...s, showDone: !s.showDone }))}
+                      />
                     )}
                   </div>
                 )}
@@ -288,29 +293,6 @@ function App() {
       <SyncToast notice={sync.notice} onClose={sync.dismissNotice} />
       {sync.conflict && <SyncConflictDialog conflict={sync.conflict} onResolve={sync.resolveConflict} />}
     </LinksProvider>
-  );
-}
-
-function EyeToggle({
-  showDone,
-  doneCount,
-  onToggle,
-}: {
-  showDone: boolean;
-  doneCount: number;
-  onToggle: () => void;
-}) {
-  const t = useT();
-  return (
-    <button
-      type="button"
-      aria-pressed={!showDone}
-      onClick={onToggle}
-      className="ml-auto flex h-10 shrink-0 items-center gap-2 rounded-full px-3.5 text-[13px] font-medium text-stone-500 transition hover:bg-stone-200/50 hover:text-stone-800"
-    >
-      {showDone ? <EyeIcon /> : <EyeOffIcon />}
-      {showDone ? t.today.hideDone(doneCount) : t.today.showDone(doneCount)}
-    </button>
   );
 }
 
