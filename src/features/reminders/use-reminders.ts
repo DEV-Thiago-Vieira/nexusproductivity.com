@@ -25,10 +25,6 @@ export function useReminders(tasks: Task[], today: DayKey) {
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
-    navigator.serviceWorker?.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
     const next = nextReminderTime(tasks, today, toTimeKey(new Date()));
     if (!next) return;
     const timer = window.setTimeout(() => {

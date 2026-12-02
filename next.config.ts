@@ -1,8 +1,12 @@
+import { randomUUID } from "node:crypto";
 import type { NextConfig } from "next";
+
+const RELEASE = process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || randomUUID();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
+  env: { NEXT_PUBLIC_RELEASE: RELEASE },
   partialPrefetching: true,
   async headers() {
     return [
