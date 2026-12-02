@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import type { DayKey } from "@/shared/lib/dates.ts";
 import { initialState, validateState } from "@/shared/lib/storage.ts";
 import { mergeStates, sameValue } from "@/features/sync/merge.ts";
 import { parseServerState, resolvePull, summarize, type SyncMeta, type SyncStatus } from "@/features/sync/sync.ts";
 import type { AppState } from "@/shared/lib/types.ts";
 import { forgetAccountOnDevice, readBase, readMeta, writeBase, writeMeta } from "@/features/account/device-account";
+import { endSession } from "@/features/account/end-session.ts";
 import { useLocalePath } from "@/i18n/provider";
 
 const PUSH_DELAY = 1000;
@@ -267,7 +268,7 @@ export function useSync(state: AppState, replace: (state: AppState) => AppState,
   const hasPendingChanges = () => meta.current?.dirty === true;
 
   const logout = async () => {
-    await signOut({ redirect: false });
+    await endSession();
     generation.current++;
     runRef.current = () => {};
     meta.current = null;
