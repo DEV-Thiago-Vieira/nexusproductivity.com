@@ -1,5 +1,23 @@
 # Changelog
 
+## v2.1.2 — Datas no passado, ícone redondo e foto do Google
+
+### O que mudou
+
+- **Sem agendar no passado:** tarefas agendadas não aceitam data que já passou nem, para hoje, um horário que já passou. Periódicas e "a cada X dias" não aceitam início no passado. Os calendários não oferecem dias passados e o formulário explica o que corrigir.
+- **Ícone redondo:** o ícone do app, o favicon e a imagem de compartilhamento ficaram circulares, com as pontas da chama arredondadas. O ícone também aparece na seção de instalar o app em Configurações.
+- **Foto do Google ao conectar:** quem cria a conta com e-mail e senha e depois conecta o Google passa a ver a foto do perfil.
+
+### Decisões técnicas
+
+**Validação só do que mudou.** Ao editar, a data e o horário só são conferidos quando foram alterados, para que uma tarefa atrasada continue podendo ter o texto ou a prioridade editados.
+
+**Ícones por plataforma.** O ícone maskable do Android (`/icon/maskable`) e o do iPhone continuam quadrados: o Android recorta a forma sozinho e o iOS pinta de preto as áreas transparentes.
+
+**Foto só quando falta.** No login com Google, a foto do perfil é gravada apenas se a conta ainda não tem uma, e só endereços `https` são aceitos.
+
+**Código e testes.** Os comentários foram removidos do código e os testes foram reescritos em inglês.
+
 ## v2.1.1 — Toggles, lembretes ao criar tarefas e ordem por horário
 
 ### O que mudou
