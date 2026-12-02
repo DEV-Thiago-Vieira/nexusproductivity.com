@@ -2,6 +2,16 @@
 
 **English** · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
+## v2.1.4 — Back to Settings
+
+### What changed
+
+- **Back to Settings:** Terms, Privacy, Status, Support and What's new, when opened from Settings, now go back to Settings instead of the home screen. Opened from anywhere else, they still go back home.
+
+### Technical decisions
+
+**Origin kept in memory only.** The app keeps in the tab's memory whether the page was opened from Settings, without using `localStorage`. Moving between those pages keeps the way back; going home, to Settings or to sign-in forgets it.
+
 ## v2.1.3 — Version and what's new in the app
 
 ### What changed

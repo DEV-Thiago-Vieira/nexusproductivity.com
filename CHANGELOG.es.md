@@ -2,6 +2,16 @@
 
 [English](CHANGELOG.md) · [Português](CHANGELOG.pt-BR.md) · **Español**
 
+## v2.1.4 — Volver a Ajustes
+
+### Qué cambió
+
+- **Volver a Ajustes:** Términos, Privacidad, Estado, Apoyo y Novedades, cuando se abren desde Ajustes, ahora vuelven a Ajustes en lugar de al inicio. Abiertas desde otro lugar, siguen volviendo al inicio.
+
+### Decisiones técnicas
+
+**Origen solo en memoria.** La app guarda en la memoria de la pestaña si la página se abrió desde Ajustes, sin usar `localStorage`. Pasar de una de esas páginas a otra mantiene el camino de vuelta; ir al inicio, a Ajustes o al inicio de sesión lo olvida.
+
 ## v2.1.3 — Versión y novedades en la app
 
 ### Qué cambió
