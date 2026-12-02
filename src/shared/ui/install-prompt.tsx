@@ -1,6 +1,7 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "@/i18n/provider";
 import { isIOS, isStandalone } from "@/shared/lib/platform.ts";
+import { AppIconArt } from "./app-icon-art";
 import { BUTTON } from "./ui";
 
 type BeforeInstallPromptEvent = Event & {
@@ -186,5 +187,15 @@ export function InstallSection() {
     );
   } else content = <p className={NOTE}>{t.fallback}</p>;
 
-  return content;
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <div aria-hidden className="flex size-12 shrink-0">
+          <AppIconArt size={48} />
+        </div>
+        <span className="text-[17px] font-bold tracking-tight text-stone-800">Nexus</span>
+      </div>
+      {content}
+    </>
+  );
 }

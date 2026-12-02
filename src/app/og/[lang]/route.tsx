@@ -18,7 +18,7 @@ export async function GET(_request: Request, { params }: RouteContext<"/og/[lang
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 96px", background: "#f7f6f3", color: "#1c1917" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 32 }}>
-          <div style={{ display: "flex", width: 132, height: 132, borderRadius: 32, overflow: "hidden" }}>
+          <div style={{ display: "flex", width: 132, height: 132 }}>
             <AppIconArt size={132} />
           </div>
           <div style={{ fontSize: 104, fontWeight: 800, letterSpacing: -3 }}>Nexus</div>
