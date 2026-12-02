@@ -20,7 +20,7 @@ function setup() {
   return { users, post };
 }
 
-test("cadastro cria o usuário com e-mail normalizado e senha em hash", async () => {
+test("sign-up creates the user with a normalized email and a hashed password", async () => {
   const { users, post } = setup();
   const res = await post({ name: " Ana ", email: " Ana@Example.com ", password: "segredo123" });
   assert.equal(res.status, 201);
@@ -28,7 +28,7 @@ test("cadastro cria o usuário com e-mail normalizado e senha em hash", async ()
   assert.deepEqual(users, [{ id, name: "Ana", email: "ana@example.com", passwordHash: "hash:segredo123" }]);
 });
 
-test("nome é opcional", async () => {
+test("the name is optional", async () => {
   const { users, post } = setup();
   assert.equal((await post({ email: "a@b.co", password: "segredo123" })).status, 201);
   assert.equal((await post({ name: "  ", email: "c@d.co", password: "segredo123" })).status, 201);
@@ -38,7 +38,7 @@ test("nome é opcional", async () => {
   );
 });
 
-test("cadastro inválido devolve 400 com mensagem", async () => {
+test("an invalid sign-up returns 400 with a message", async () => {
   const { users, post } = setup();
   for (const body of [
     "{",
@@ -59,7 +59,7 @@ test("cadastro inválido devolve 400 com mensagem", async () => {
   assert.equal(users.length, 0);
 });
 
-test("e-mail já cadastrado devolve 409, mesmo com maiúsculas", async () => {
+test("an email already registered returns 409, even with uppercase letters", async () => {
   const { users, post } = setup();
   await post({ email: "ana@example.com", password: "segredo123" });
   const res = await post({ email: "ANA@example.com", password: "outra-senha" });

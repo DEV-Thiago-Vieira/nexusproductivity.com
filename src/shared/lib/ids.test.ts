@@ -27,7 +27,7 @@ const counter = () => {
   return () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`;
 };
 
-test("isUuid reconhece apenas UUIDs", () => {
+test("isUuid recognizes only UUIDs", () => {
   assert.equal(isUuid(U1), true);
   assert.equal(isUuid(U1.toUpperCase()), false);
   assert.equal(isUuid(123), false);
@@ -36,14 +36,14 @@ test("isUuid reconhece apenas UUIDs", () => {
   assert.equal(isUuid(`${U1}0`), false);
 });
 
-test("newId gera UUIDs distintos", () => {
+test("newId generates distinct UUIDs", () => {
   const a = newId();
   const b = newId();
   assert.equal(isUuid(a), true);
   assert.notEqual(a, b);
 });
 
-test("remapIds troca ids antigos por UUIDs mantendo todas as referências", () => {
+test("remapIds replaces old ids with UUIDs, keeping every reference", () => {
   const state: AppState = {
     ...initialState(TODAY),
     tasks: [task("t1", { goalId: "g1", linkedOn: "2026-11-02" }), task(U1)],
@@ -81,12 +81,12 @@ test("remapIds troca ids antigos por UUIDs mantendo todas as referências", () =
   assert.equal(out.tasks[0].linkedOn, "2026-11-02");
 });
 
-test("remapIds devolve o mesmo objeto quando tudo já é UUID", () => {
+test("remapIds returns the same object when everything is already a UUID", () => {
   const state: AppState = { ...initialState(TODAY), tasks: [task(U1)] };
   assert.equal(remapIds(state, counter()), state);
 });
 
-test("remapIds trata tarefas e objetivos como espaços de ids separados", () => {
+test("remapIds treats tasks and goals as separate id spaces", () => {
   const state: AppState = { ...initialState(TODAY), tasks: [task("x", { goalId: "x" })], goals: [goal("x")] };
   const out = remapIds(state, counter());
   assert.notEqual(out.tasks[0].id, out.goals[0].id);

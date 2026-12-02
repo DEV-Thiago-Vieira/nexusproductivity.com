@@ -63,7 +63,7 @@ function fakeManager(existing: { endpoint: string; key: string } | null = null) 
   return { manager, log, current: () => current };
 }
 
-test("pushSupport distingue suporte, iOS sem o app instalado e navegador sem suporte", () => {
+test("pushSupport tells supported, iOS without the installed app and unsupported browsers apart", () => {
   const full = { serviceWorker: true, pushManager: true, notification: true, ios: false, standalone: false };
   assert.equal(pushSupport(full), "supported");
   assert.equal(pushSupport({ ...full, ios: true, standalone: true }), "supported");
@@ -73,26 +73,26 @@ test("pushSupport distingue suporte, iOS sem o app instalado e navegador sem sup
   assert.equal(pushSupport({ ...full, notification: false }), "unsupported");
 });
 
-test("decodeKey converte a chave pública base64url em bytes", () => {
+test("decodeKey converts the base64url public key to bytes", () => {
   assert.deepEqual(Array.from(decodeKey("BAEC")), [4, 1, 2]);
   assert.deepEqual(Array.from(decodeKey("-_8")), [251, 255]);
 });
 
-test("subscriptionBody envia só endpoint, chaves e fuso", () => {
+test("subscriptionBody sends only the endpoint, keys and time zone", () => {
   const keys = { p256dh: "p", auth: "a" };
   assert.deepEqual(subscriptionBody({ endpoint: "https://push.test/1", expirationTime: 9, keys }, TZ), { endpoint: "https://push.test/1", keys, timeZone: TZ });
   assert.equal(subscriptionBody({ endpoint: "e", keys: { auth: "a" } }, TZ), null);
   assert.equal(subscriptionBody({ keys }, TZ), null);
 });
 
-test("fetchPublicKey devolve a chave só quando o servidor tem push configurado", async () => {
+test("fetchPublicKey returns the key only when the server has push configured", async () => {
   assert.equal(await fetchPublicKey(fakeFetch({ "GET /api/push/key": 200 }).fetch), KEY);
   assert.equal(await fetchPublicKey(fakeFetch({ "GET /api/push/key": 503 }).fetch), null);
   assert.equal(await fetchPublicKey(async () => Response.json({ publicKey: 1 })), null);
   assert.equal(await fetchPublicKey(async () => Promise.reject(new TypeError("offline"))), null);
 });
 
-test("enablePush pede permissão, assina com a chave do servidor e envia a assinatura", async () => {
+test("enablePush asks for permission, subscribes with the server key and sends the subscription", async () => {
   const { fetch, sent } = fakeFetch();
   const { manager, log } = fakeManager();
   const result = await enablePush({ manager, fetch, publicKey: KEY, timeZone: TZ, permission: Promise.resolve("granted") });
@@ -101,7 +101,7 @@ test("enablePush pede permissão, assina com a chave do servidor e envia a assin
   assert.deepEqual(sent, [{ url: "/api/push/subscribe", method: "POST", body: { endpoint: "https://push.test/1", keys: { p256dh: "p", auth: "a" }, timeZone: TZ } }]);
 });
 
-test("enablePush para quando a permissão é negada", async () => {
+test("enablePush stops when permission is denied", async () => {
   const { fetch, sent } = fakeFetch();
   const { manager, log } = fakeManager();
   for (const permission of ["denied", "default"] as const) {
@@ -111,7 +111,7 @@ test("enablePush para quando a permissão é negada", async () => {
   assert.deepEqual(sent, []);
 });
 
-test("enablePush desfaz a assinatura local quando o servidor recusa", async () => {
+test("enablePush undoes the local subscription when the server refuses it", async () => {
   for (const [status, expected] of [[503, "unconfigured"], [401, "failed"], [413, "failed"], [400, "failed"]] as const) {
     const { fetch } = fakeFetch({ "POST /api/push/subscribe": status });
     const fake = fakeManager();
@@ -121,7 +121,7 @@ test("enablePush desfaz a assinatura local quando o servidor recusa", async () =
   }
 });
 
-test("enablePush trata falha de rede e de assinatura como erro", async () => {
+test("enablePush treats network and subscription failures as errors", async () => {
   const { manager } = fakeManager();
   const offline = async () => Promise.reject(new TypeError("offline"));
   assert.equal(await enablePush({ manager, fetch: offline, publicKey: KEY, timeZone: TZ, permission: Promise.resolve("granted") }), "failed");
@@ -129,14 +129,14 @@ test("enablePush trata falha de rede e de assinatura como erro", async () => {
   assert.equal(await enablePush({ manager: broken, fetch: fakeFetch().fetch, publicKey: KEY, timeZone: TZ, permission: Promise.resolve("granted") }), "failed");
 });
 
-test("enablePush troca uma assinatura feita com outra chave", async () => {
+test("enablePush replaces a subscription made with another key", async () => {
   const { fetch } = fakeFetch();
   const { manager, log } = fakeManager({ endpoint: "https://push.test/old", key: OTHER_KEY });
   assert.equal(await enablePush({ manager, fetch, publicKey: KEY, timeZone: TZ, permission: Promise.resolve("granted") }), "enabled");
   assert.deepEqual(log, ["unsubscribe https://push.test/old", "subscribe 4,1,2"]);
 });
 
-test("refreshPush reenvia a assinatura existente com o fuso atual", async () => {
+test("refreshPush resends the existing subscription with the current time zone", async () => {
   const { fetch, sent } = fakeFetch();
   const { manager, log } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   assert.equal(await refreshPush({ manager, fetch, publicKey: KEY, timeZone: "Europe/Lisbon" }), "enabled");
@@ -144,7 +144,7 @@ test("refreshPush reenvia a assinatura existente com o fuso atual", async () => 
   assert.deepEqual(sent, [{ url: "/api/push/subscribe", method: "POST", body: { endpoint: "https://push.test/a", keys: { p256dh: "p", auth: "a" }, timeZone: "Europe/Lisbon" } }]);
 });
 
-test("refreshPush assina de novo quando a chave do servidor mudou", async () => {
+test("refreshPush subscribes again when the server key changed", async () => {
   const { fetch, sent } = fakeFetch();
   const { manager, log } = fakeManager({ endpoint: "https://push.test/a", key: OTHER_KEY });
   assert.equal(await refreshPush({ manager, fetch, publicKey: KEY, timeZone: TZ }), "enabled");
@@ -152,20 +152,20 @@ test("refreshPush assina de novo quando a chave do servidor mudou", async () => 
   assert.equal((sent[0].body as { endpoint: string }).endpoint, "https://push.test/1");
 });
 
-test("refreshPush não faz nada sem assinatura neste aparelho", async () => {
+test("refreshPush does nothing without a subscription on this device", async () => {
   const { fetch, sent } = fakeFetch();
   assert.equal(await refreshPush({ manager: fakeManager().manager, fetch, publicKey: KEY, timeZone: TZ }), "skipped");
   assert.deepEqual(sent, []);
 });
 
-test("refreshPush mantém a assinatura local quando o envio falha", async () => {
+test("refreshPush keeps the local subscription when sending fails", async () => {
   const { fetch } = fakeFetch({ "POST /api/push/subscribe": 503 });
   const fake = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   assert.equal(await refreshPush({ manager: fake.manager, fetch, publicKey: KEY, timeZone: TZ }), "unconfigured");
   assert.ok(fake.current());
 });
 
-test("disablePush apaga a assinatura no servidor antes de cancelar no navegador", async () => {
+test("disablePush deletes the subscription on the server before cancelling it in the browser", async () => {
   const order: string[] = [];
   const { manager, log, current } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   const fetch = async (url: string, init?: RequestInit) => {
@@ -179,19 +179,19 @@ test("disablePush apaga a assinatura no servidor antes de cancelar no navegador"
   assert.equal(current(), null);
 });
 
-test("disablePush cancela no navegador mesmo sem rede", async () => {
+test("disablePush cancels in the browser even without a network", async () => {
   const { manager, current } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   await disablePush({ manager, fetch: async () => Promise.reject(new TypeError("offline")) });
   assert.equal(current(), null);
 });
 
-test("disablePush sem assinatura não chama o servidor", async () => {
+test("disablePush without a subscription does not call the server", async () => {
   const { fetch, sent } = fakeFetch();
   await disablePush({ manager: fakeManager().manager, fetch });
   assert.deepEqual(sent, []);
 });
 
-test("disablePush desiste do DELETE que não responde e cancela no navegador", async () => {
+test("disablePush gives up on an unresponsive DELETE and cancels in the browser", async () => {
   const { manager, current } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   let signal: AbortSignal | undefined;
   const hang = (_url: string, init?: RequestInit) =>
@@ -204,43 +204,43 @@ test("disablePush desiste do DELETE que não responde e cancela no navegador", a
   assert.equal(current(), null);
 });
 
-test("disablePush usa 5 s de limite por padrão", async () => {
+test("disablePush uses a 5 s limit by default", async () => {
   const { manager } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
   let signal: AbortSignal | null | undefined;
   await disablePush({ manager, fetch: async (_url, init) => ((signal = init?.signal), new Response(null, { status: 204 })) });
   assert.ok(signal instanceof AbortSignal);
 });
 
-test("signOutAfter sempre encerra a sessão, mesmo quando a limpeza falha", async () => {
+test("signOutAfter always signs out, even when the cleanup fails", async () => {
   const order: string[] = [];
   await signOutAfter(async () => void order.push("release"), async () => void order.push("signOut"));
   await signOutAfter(async () => Promise.reject(new Error("x")), async () => void order.push("signOut"));
   assert.deepEqual(order, ["release", "signOut", "signOut"]);
 });
 
-test("settleWithin devolve o valor a tempo ou o padrão quando o prazo vence", async () => {
+test("settleWithin returns the value in time or the fallback when the deadline passes", async () => {
   assert.equal(await settleWithin(Promise.resolve("pronto"), 1000, null), "pronto");
   assert.equal(await settleWithin(new Promise(() => {}), 5, null), null);
   assert.equal(await settleWithin(Promise.reject(new Error("x")), 1000, null), null);
 });
 
-test("reminderPrompt não pede nada quando as notificações estão bloqueadas", () => {
+test("reminderPrompt asks for nothing when notifications are blocked", () => {
   for (const signedIn of [true, false]) {
     assert.equal(reminderPrompt({ permission: "denied", signedIn, support: "supported", optedOut: false }), "skip");
   }
 });
 
-test("reminderPrompt ativa o push para quem está logado em navegador com suporte", () => {
+test("reminderPrompt turns on push for signed-in users on supported browsers", () => {
   assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "supported", optedOut: false }), "push");
   assert.equal(reminderPrompt({ permission: "granted", signedIn: true, support: "supported", optedOut: false }), "push");
 });
 
-test("reminderPrompt respeita quem desativou os lembretes neste aparelho", () => {
+test("reminderPrompt respects users who turned reminders off on this device", () => {
   assert.equal(reminderPrompt({ permission: "granted", signedIn: true, support: "supported", optedOut: true }), "skip");
   assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "supported", optedOut: true }), "permission");
 });
 
-test("reminderPrompt só pede a permissão para os avisos com o app aberto quando não há push", () => {
+test("reminderPrompt only asks permission for in-app alerts when push is not available", () => {
   assert.equal(reminderPrompt({ permission: "default", signedIn: false, support: "supported", optedOut: false }), "permission");
   assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "ios-install", optedOut: false }), "permission");
   assert.equal(reminderPrompt({ permission: "default", signedIn: true, support: "unsupported", optedOut: false }), "permission");

@@ -2,22 +2,22 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isIndexed, ogImagePath, pageSeo, sitemapEntries } from "./seo.ts";
 
-const text = { title: "Política de Privacidade · Nexus", description: "Quais dados o Nexus coleta.", imageAlt: "Nexus" };
+const text = { title: "Privacy Policy · Nexus", description: "Which data Nexus collects.", imageAlt: "Nexus" };
 
-test("só início, apoio, privacidade e termos entram nos buscadores", () => {
+test("only home, support, privacy and terms are indexed by search engines", () => {
   assert.deepEqual(
     (["home", "login", "settings", "privacy", "terms", "status", "support"] as const).filter(isIndexed),
     ["home", "privacy", "terms", "support"],
   );
 });
 
-test("páginas privadas pedem noindex, mas deixam seguir os links", () => {
+test("private pages ask for noindex but allow following links", () => {
   assert.deepEqual(pageSeo("settings", "pt", text).robots, { index: false, follow: true });
   assert.deepEqual(pageSeo("login", "en", text).robots, { index: false, follow: true });
   assert.equal(pageSeo("privacy", "pt", text).robots, undefined);
 });
 
-test("open graph e twitter usam o título, a descrição, o idioma e a imagem do idioma", () => {
+test("open graph and twitter use the title, description, language and the language's image", () => {
   const seo = pageSeo("privacy", "pt", text);
   assert.deepEqual(seo.openGraph, {
     type: "website",
@@ -38,7 +38,7 @@ test("open graph e twitter usam o título, a descrição, o idioma e a imagem do
   assert.equal(ogImagePath("es"), "/og/es");
 });
 
-test("o sitemap lista só as páginas públicas, com as versões de cada idioma", () => {
+test("the sitemap lists only public pages, with each language's versions", () => {
   const entries = sitemapEntries(new URL("https://nexus.example"));
   assert.deepEqual(
     entries.map((e) => e.url),

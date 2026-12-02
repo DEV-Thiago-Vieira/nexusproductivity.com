@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { firstName } from "./greeting.ts";
 
-test("firstName pega a primeira palavra do nome", () => {
+test("firstName takes the first word of the name", () => {
   assert.equal(firstName("Ana Maria Souza"), "Ana");
   assert.equal(firstName("  joão  "), "joão");
   assert.equal(firstName(""), null);

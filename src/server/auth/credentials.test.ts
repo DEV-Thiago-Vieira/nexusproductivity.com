@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { createAuthorize, normalizeEmail } from "./credentials.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
-test("e-mail normalizado: sem espaços e em minúsculas", () => {
+test("normalized email: trimmed and lowercase", () => {
   assert.equal(normalizeEmail("  Ana@Example.COM "), "ana@example.com");
 });
 
-test("senha guardada como hash, nunca em texto puro", async () => {
+test("the password is stored as a hash, never as plain text", async () => {
   const hash = await hashPassword("segredo123");
   assert.notEqual(hash, "segredo123");
   assert.match(hash, /^\$2[aby]\$/);
@@ -29,13 +29,13 @@ function setup(passwordHash: string | null) {
   return { authorize, asked };
 }
 
-test("login por e-mail e senha devolve o usuário sem o hash", async () => {
+test("email and password sign-in returns the user without the hash", async () => {
   const { authorize, asked } = setup("hash:segredo123");
   assert.deepEqual(await authorize({ email: " ANA@example.com", password: "segredo123" }), USER);
   assert.deepEqual(asked, ["ana@example.com"]);
 });
 
-test("login recusado: senha errada, usuário inexistente, conta só do Google ou dados inválidos", async () => {
+test("sign-in refused: wrong password, unknown user, Google-only account or invalid data", async () => {
   assert.equal(await setup("hash:segredo123").authorize({ email: USER.email, password: "errada" }), null);
   assert.equal(await setup("hash:segredo123").authorize({ email: "outro@example.com", password: "segredo123" }), null);
   assert.equal(await setup(null).authorize({ email: USER.email, password: "segredo123" }), null);

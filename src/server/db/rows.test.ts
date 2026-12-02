@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { rowsToState, rowsToTasks, stateToRows } from "./rows.ts";
 import { clone, ID, STATE, TODAY } from "../api/fixtures.ts";
 
-test("estado vira linhas com posição e colunas de agendamento", () => {
+test("the state becomes rows with position and schedule columns", () => {
   const rows = stateToRows(STATE);
   assert.deepEqual(rows.user, {
     streakLength: 3,
@@ -63,7 +63,7 @@ test("estado vira linhas com posição e colunas de agendamento", () => {
   assert.deepEqual(rows.history, STATE.history);
 });
 
-test("linhas voltam ao mesmo estado, na mesma ordem", () => {
+test("rows come back to the same state, in the same order", () => {
   const rows = clone(stateToRows(STATE));
   rows.tasks.reverse();
   rows.goals.reverse();
@@ -71,13 +71,13 @@ test("linhas voltam ao mesmo estado, na mesma ordem", () => {
   assert.deepEqual(rowsToState(rows, TODAY), STATE);
 });
 
-test("linhas corrompidas no banco não viram estado", () => {
+test("corrupted database rows do not become state", () => {
   const rows = stateToRows(STATE);
   assert.equal(rowsToState({ ...rows, user: { ...rows.user, streakLastDay: null } }, TODAY), null);
   assert.equal(rowsToState({ ...rows, tasks: [{ ...rows.tasks[0], weekdays: "x" }] }, TODAY), null);
 });
 
-test("linhas de tarefas viram tarefas válidas, descartando as corrompidas", () => {
+test("task rows become valid tasks, dropping corrupted ones", () => {
   const rows = stateToRows(STATE).tasks;
   assert.deepEqual(rowsToTasks(rows), STATE.tasks);
   assert.deepEqual(rowsToTasks([{ ...rows[0], weekdays: "x" }, { ...rows[2], time: "25:00" }, rows[1]]), [STATE.tasks[1]]);

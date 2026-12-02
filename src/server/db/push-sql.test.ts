@@ -9,11 +9,11 @@ const key = {
   time: "08:00",
 };
 
-test("toDbDateTime: instante em UTC no formato DATETIME(3)", () => {
+test("toDbDateTime: instant in UTC in DATETIME(3) format", () => {
   assert.equal(toDbDateTime(new Date("2026-11-30T11:02:03.456Z")), "2026-11-30 11:02:03.456");
 });
 
-test("reclaimDelivery: um único UPDATE condicional, só com parâmetros", () => {
+test("reclaimDelivery: a single conditional UPDATE, parameters only", () => {
   const query = reclaimDelivery(key, new Date("2026-11-30T11:02:00.000Z"), new Date("2026-11-30T11:00:00.000Z"));
   assert.equal(
     query.sql.replace(/\s+/g, " ").trim(),
@@ -22,7 +22,7 @@ test("reclaimDelivery: um único UPDATE condicional, só com parâmetros", () =>
   assert.deepEqual(query.values, ["2026-11-30 11:02:00.000", key.subscriptionId, key.taskId, key.day, key.time, "2026-11-30 11:00:00.000"]);
 });
 
-test("reclaimDelivery: valores hostis ficam nos parâmetros, nunca no SQL", () => {
+test("reclaimDelivery: hostile values stay in the parameters, never in the SQL", () => {
   const query = reclaimDelivery({ ...key, taskId: "x' OR 1=1 --" }, new Date(0), new Date(0));
   assert.doesNotMatch(query.sql, /OR 1=1/);
   assert.ok(query.values.includes("x' OR 1=1 --"));

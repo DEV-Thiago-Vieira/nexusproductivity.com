@@ -18,7 +18,7 @@ const many = (spec: string): Task[] =>
     ...(id === id.toUpperCase() ? PERIODIC : { type: "normal" as const }),
   }));
 
-test("moveTask move para baixo e para cima", () => {
+test("moveTask moves down and up", () => {
   const tasks = many("abcd");
   assert.equal(ids(moveTask(tasks, "a", "c")), "bcad");
   assert.equal(ids(moveTask(tasks, "d", "b")), "adbc");
@@ -26,7 +26,7 @@ test("moveTask move para baixo e para cima", () => {
   assert.equal(moveTask(tasks, "a", "x"), tasks);
 });
 
-test("moveTask preserva a ordem relativa do outro tipo", () => {
+test("moveTask keeps the relative order of the other type", () => {
   const tasks = many("AbBcC");
   const moved = moveTask(tasks, "C", "A");
   assert.equal(ids(moved.filter((t) => t.type === "periodic")), "CAB");
@@ -42,7 +42,7 @@ const schedules: Schedule[] = [
   { type: "scheduled", date: D },
 ];
 for (const schedule of schedules) {
-  test(`concluir tarefa ${schedule.type} registra a data de hoje (fica na lista, riscada)`, () => {
+  test(`completing a ${schedule.type} task records today's date (it stays in the list, struck through)`, () => {
     let tasks = addTask([], "1", { text: "x", priority: false, goalId: null, ...schedule }, D);
     tasks = toggleTask(tasks, "1", D);
     assert.equal(tasks.length, 1);
@@ -52,7 +52,7 @@ for (const schedule of schedules) {
   });
 }
 
-test("editar tipo limpa a conclusão; editar texto, prioridade ou dias mantém", () => {
+test("changing the type clears the completion; editing text, priority or days keeps it", () => {
   let tasks = toggleTask(addTask([], "1", { text: "x", priority: false, goalId: null, ...PERIODIC }, D), "1", D);
   tasks = updateTask(tasks, "1", { text: "y", priority: true, goalId: null, type: "periodic", weekdays: [1, 3, 5] }, D);
   assert.deepEqual(tasks[0], { id: "1", text: "y", priority: true, goalId: null, linkedOn: null, type: "periodic", weekdays: [1, 3, 5], doneOn: D });
@@ -64,16 +64,16 @@ test("editar tipo limpa a conclusão; editar texto, prioridade ou dias mantém",
   assert.deepEqual(tasks[0], { id: "1", text: "y", priority: false, goalId: null, linkedOn: null, type: "normal", doneOn: null });
 });
 
-test("scheduleOf extrai só o agendamento", () => {
+test("scheduleOf extracts only the schedule", () => {
   const [t] = addTask([], "1", { text: "x", priority: true, goalId: null, type: "scheduled", date: D }, D);
   assert.deepEqual(scheduleOf(t), { type: "scheduled", date: D });
 });
 
-test("remover", () => {
+test("remove", () => {
   assert.deepEqual(removeTask(addTask([], "1", { text: "x", priority: false, goalId: null, type: "normal" }, D), "1"), []);
 });
 
-test("vínculo: guarda o dia em que a tarefa foi vinculada; trocar de objetivo recomeça a contagem", () => {
+test("link: stores the day the task was linked; switching goals restarts the count", () => {
   let tasks = addTask([], "1", { text: "x", priority: false, goalId: "g", type: "normal" }, D);
   assert.deepEqual([tasks[0].goalId, tasks[0].linkedOn], ["g", D]);
   tasks = toggleTask(tasks, "1", D);
@@ -94,7 +94,7 @@ const withTasks = (tasks: Task[]): AppState => ({
   showDone: true,
 });
 
-test("toggleTaskDone registra a conclusão com o objetivo e desfaz ao desmarcar", () => {
+test("toggleTaskDone records the completion with the goal and undoes it when unchecked", () => {
   const periodic = addTask([], "p", { text: "p", priority: false, goalId: "g", ...PERIODIC }, D);
   const normal = addTask([], "n", { text: "n", priority: false, goalId: null, type: "normal" }, D);
   let s = withTasks([...periodic, ...normal]);
@@ -111,14 +111,14 @@ test("toggleTaskDone registra a conclusão com o objetivo e desfaz ao desmarcar"
   assert.equal(toggleTaskDone(s, "inexistente", D), s);
 });
 
-test("scheduleOf mantém o horário", () => {
+test("scheduleOf keeps the time", () => {
   const [t] = addTask([], "1", { text: "x", priority: false, goalId: null, type: "periodic", weekdays: [1], time: "08:00" }, D);
   assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], time: "08:00" });
   const [u] = addTask([], "2", { text: "x", priority: false, goalId: null, type: "scheduled", date: D }, D);
   assert.deepEqual(scheduleOf(u), { type: "scheduled", date: D });
 });
 
-test("filterTasks: por tipo (a cada X dias conta como periódica) e por texto, sem diferenciar acentos e maiúsculas", () => {
+test("filterTasks: by type (every X days counts as periodic) and by text, ignoring accents and case", () => {
   const all: Task[] = [
     { id: "n", text: "Comprar pão", priority: false, type: "normal", doneOn: null, goalId: null, linkedOn: null },
     { id: "p", text: "Ler", priority: true, type: "periodic", weekdays: [1], doneOn: null, goalId: null, linkedOn: null },
@@ -133,12 +133,12 @@ test("filterTasks: por tipo (a cada X dias conta como periódica) e por texto, s
   assert.equal(ids(filterTasks(all, "all", "xyz")), "");
 });
 
-test("scheduleOf mantém a data de início da periódica", () => {
+test("scheduleOf keeps the periodic start date", () => {
   const [t] = addTask([], "1", { text: "x", priority: false, goalId: null, type: "periodic", weekdays: [1], start: D, time: "08:00" }, D);
   assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], start: D, time: "08:00" });
 });
 
-test("addTask encaixa a tarefa com horário na ordem cronológica", () => {
+test("addTask places a timed task in chronological order", () => {
   const draft = (text: string, time: string) => ({ text, priority: false, goalId: null, type: "scheduled" as const, date: D, time });
   let tasks = addTask([], "9", draft("9h", "09:00"), D);
   tasks = addTask(tasks, "n", { text: "n", priority: false, goalId: null, type: "normal" }, D);
@@ -146,17 +146,17 @@ test("addTask encaixa a tarefa com horário na ordem cronológica", () => {
   assert.equal(ids(tasks), "89n");
 });
 
-test("updateTask reposiciona só quando a data ou o horário mudam", () => {
+test("updateTask repositions only when the date or time changes", () => {
   const draft = (text: string, time: string) => ({ text, priority: false, goalId: null, type: "scheduled" as const, date: D, time });
   let tasks = addTask(addTask([], "a", draft("a", "08:00"), D), "b", draft("b", "09:00"), D);
   tasks = moveTask(tasks, "b", "a");
-  assert.equal(ids(updateTask(tasks, "b", { ...draft("b", "09:00"), text: "novo" }, D)), "ba");
+  assert.equal(ids(updateTask(tasks, "b", { ...draft("b", "09:00"), text: "renamed" }, D)), "ba");
   assert.equal(ids(updateTask(tasks, "b", draft("b", "07:00"), D)), "ba");
   assert.equal(ids(updateTask(tasks, "a", draft("a", "10:00"), D)), "ba");
   assert.equal(ids(updateTask(tasks, "a", draft("a", "06:00"), D)), "ab");
 });
 
-test("updateTask mantém no lugar a tarefa que deixa de ter agenda", () => {
+test("updateTask keeps a task in place when it loses its schedule", () => {
   const tasks = addTask(addTask([], "a", { text: "a", priority: false, goalId: null, type: "scheduled", date: D, time: "08:00" }, D), "n", { text: "n", priority: false, goalId: null, type: "normal" }, D);
   assert.equal(ids(updateTask(tasks, "a", { text: "a", priority: false, goalId: null, type: "normal" }, D)), "an");
 });

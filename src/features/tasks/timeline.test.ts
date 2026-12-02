@@ -12,24 +12,24 @@ const task = (id: string, draft: Partial<TaskDraft> & Pick<TaskDraft, "type">): 
 
 const ids = (tasks: Task[]) => tasks.map((t) => t.id).join(" ");
 
-test("nextOccurrence usa a data da agendada e nada para a normal", () => {
+test("nextOccurrence uses the scheduled date and nothing for normal tasks", () => {
   assert.equal(nextOccurrence(task("a", { type: "scheduled", date: "2026-11-20" }), D), "2026-11-20");
   assert.equal(nextOccurrence(task("a", { type: "normal" }), D), null);
 });
 
-test("nextOccurrence acha o próximo dia de uma periódica a partir de hoje", () => {
+test("nextOccurrence finds a periodic task's next day from today", () => {
   const inTwo = weekdayOf(addDays(D, 2)) as Weekday;
   assert.equal(nextOccurrence(task("a", { type: "periodic", weekdays: [inTwo] }), D), addDays(D, 2));
   assert.equal(nextOccurrence(task("a", { type: "periodic", weekdays: ALL }), D), D);
   assert.equal(nextOccurrence(task("a", { type: "periodic", weekdays: ALL, start: "2027-01-10" }), D), "2027-01-10");
 });
 
-test("nextOccurrence segue o calendário da tarefa a cada X dias", () => {
+test("nextOccurrence follows the every-X-days calendar", () => {
   assert.equal(nextOccurrence(task("a", { type: "interval", every: 3, start: addDays(D, -1) }), D), addDays(D, 2));
   assert.equal(nextOccurrence(task("a", { type: "interval", every: 3, start: addDays(D, 5) }), D), addDays(D, 5));
 });
 
-test("momentOf vale para agendadas e para periódicas com horário", () => {
+test("momentOf applies to scheduled tasks and timed periodic tasks", () => {
   assert.equal(momentOf(task("a", { type: "scheduled", date: D, time: "09:00" }), D), `${D} 09:00`);
   assert.equal(momentOf(task("a", { type: "scheduled", date: D }), D), `${D} `);
   assert.equal(momentOf(task("a", { type: "periodic", weekdays: ALL, time: "07:30" }), D), `${D} 07:30`);
@@ -37,33 +37,33 @@ test("momentOf vale para agendadas e para periódicas com horário", () => {
   assert.equal(momentOf(task("a", { type: "normal" }), D), null);
 });
 
-test("placeTask põe a das 8h antes da das 9h", () => {
+test("placeTask puts the 8 am task before the 9 am one", () => {
   const nine = task("9h", { type: "scheduled", date: D, time: "09:00" });
   const eight = task("8h", { type: "scheduled", date: D, time: "08:00" });
   assert.equal(ids(placeTask([nine], eight, D)), "8h 9h");
   assert.equal(ids(placeTask([eight], nine, D)), "8h 9h");
 });
 
-test("placeTask ordena por data antes da hora e respeita as tarefas sem agenda", () => {
+test("placeTask orders by date before time and leaves unscheduled tasks alone", () => {
   const list = [
     task("n1", { type: "normal" }),
-    task("hoje10", { type: "scheduled", date: D, time: "10:00" }),
+    task("today10", { type: "scheduled", date: D, time: "10:00" }),
     task("n2", { type: "normal" }),
-    task("amanha8", { type: "scheduled", date: addDays(D, 1), time: "08:00" }),
+    task("tomorrow8", { type: "scheduled", date: addDays(D, 1), time: "08:00" }),
     task("n3", { type: "normal" }),
   ];
-  assert.equal(ids(placeTask(list, task("hoje12", { type: "scheduled", date: D, time: "12:00" }), D)), "n1 hoje10 n2 hoje12 amanha8 n3");
-  assert.equal(ids(placeTask(list, task("depois", { type: "scheduled", date: addDays(D, 5) }), D)), "n1 hoje10 n2 amanha8 depois n3");
-  assert.equal(ids(placeTask(list, task("cedo", { type: "periodic", weekdays: ALL, time: "06:00" }), D)), "n1 cedo hoje10 n2 amanha8 n3");
+  assert.equal(ids(placeTask(list, task("today12", { type: "scheduled", date: D, time: "12:00" }), D)), "n1 today10 n2 today12 tomorrow8 n3");
+  assert.equal(ids(placeTask(list, task("later", { type: "scheduled", date: addDays(D, 5) }), D)), "n1 today10 n2 tomorrow8 later n3");
+  assert.equal(ids(placeTask(list, task("early", { type: "periodic", weekdays: ALL, time: "06:00" }), D)), "n1 early today10 n2 tomorrow8 n3");
 });
 
-test("placeTask põe no fim a tarefa sem agenda ou quando não há outras com agenda", () => {
+test("placeTask appends unscheduled tasks or when no other task has a schedule", () => {
   const list = [task("n1", { type: "normal" }), task("p", { type: "periodic", weekdays: ALL })];
   assert.equal(ids(placeTask(list, task("n2", { type: "normal" }), D)), "n1 p n2");
   assert.equal(ids(placeTask(list, task("s", { type: "scheduled", date: D, time: "08:00" }), D)), "n1 p s");
 });
 
-test("placeTask mantém a ordem manual quando o horário empata", () => {
+test("placeTask keeps the manual order on equal times", () => {
   const list = [task("a", { type: "scheduled", date: D, time: "08:00" }), task("b", { type: "scheduled", date: D, time: "09:00" })];
   assert.equal(ids(placeTask(list, task("c", { type: "scheduled", date: D, time: "08:00" }), D)), "a c b");
 });

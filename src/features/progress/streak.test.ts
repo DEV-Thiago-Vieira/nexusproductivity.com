@@ -78,7 +78,7 @@ const days = (s: AppState, n: number) => {
   return s;
 };
 
-test("dia com prioritárias: feito quando todas as que se aplicam estão concluídas", () => {
+test("a day with priority tasks is done when all applicable ones are completed", () => {
   assert.equal(dayStatus([per("a", D0), per("b", D0)], D0), "done");
   assert.equal(dayStatus([per("a", D0), per("b")], D0), "failed");
   assert.equal(dayStatus([per("a", "2025-12-31")], D0), "failed");
@@ -87,7 +87,7 @@ test("dia com prioritárias: feito quando todas as que se aplicam estão conclu�
   assert.equal(dayStatus([per("a", D0), per("b", null, ALL_WEEKDAYS, false), normal("n")], D0), "done");
 });
 
-test("qualquer tipo pode ser prioritário", () => {
+test("any task type can be a priority", () => {
   assert.equal(dayStatus([normal("n", null, true)], D0), "failed");
   assert.equal(dayStatus([normal("n", D0, true)], D0), "done");
   assert.equal(dayStatus([sched("s", addDays(D0, 1), null, true), normal("n", D0)], D0), "done");
@@ -96,7 +96,7 @@ test("qualquer tipo pode ser prioritário", () => {
   assert.equal(dayStatus([every("e", 2, D0), normal("n", addDays(D0, 2))], addDays(D0, 2)), "failed");
 });
 
-test("dia sem prioritárias: feito se ao menos uma tarefa foi concluída nele", () => {
+test("a day without priority tasks is done if at least one task was completed", () => {
   assert.equal(dayStatus([normal("n", D0), normal("m")], D0), "done");
   assert.equal(dayStatus([sched("s", D0, D0)], D0), "done");
   assert.equal(dayStatus([per("a", D0, ALL_WEEKDAYS, false)], D0), "done");
@@ -110,7 +110,7 @@ test("dia sem prioritárias: feito se ao menos uma tarefa foi concluída nele", 
   assert.equal(s.streak.length, 1);
 });
 
-test("dia sem nada feito zera a sequência", () => {
+test("a day with nothing done resets the streak", () => {
   assert.equal(dayStatus([], D0), "failed");
   assert.equal(dayStatus([normal("n")], D0), "failed");
   assert.equal(dayStatus([normal("n", "2025-12-31")], D0), "failed");
@@ -124,7 +124,7 @@ test("dia sem nada feito zera a sequência", () => {
   assert.equal(nextDay({ ...days(start(), 2), tasks: [] }).streak.length, 0);
 });
 
-test("vários dias sem abrir o app: avalia cada dia e zera nos dias não feitos", () => {
+test("several days without opening the app: each day is evaluated and missed days reset", () => {
   let s = days(start(), 4);
   assert.equal(s.streak.length, 4);
   s = completeToday(s);
@@ -141,7 +141,7 @@ test("vários dias sem abrir o app: avalia cada dia e zera nos dias não feitos"
   assert.equal(s.streak.lastDay, addDays(D0, 3));
 });
 
-test("periódica de dias específicos: só os dias em que se aplica pedem conclusão", () => {
+test("periodic on specific weekdays: only the days it applies require completion", () => {
   let s = start([per("a", null, [4, 5])]);
   s = nextDay(completeToday(s));
   s = nextDay(completeToday(s));
@@ -155,7 +155,7 @@ test("periódica de dias específicos: só os dias em que se aplica pedem conclu
   );
 });
 
-test("a cada X dias: calendário fixo; se não fizer, o dia zera e ela volta no próximo previsto", () => {
+test("every X days: fixed calendar; if skipped, the day resets and it returns on the next due day", () => {
   let s = start([every("e", 3, D0), normal("n")]);
   s = nextDay(completeToday(s));
   assert.equal(s.streak.length, 1);
@@ -173,7 +173,7 @@ test("a cada X dias: calendário fixo; se não fizer, o dia zera e ela volta no 
   assert.equal(dayStatus(s.tasks, s.streak.lastDay), "failed");
 });
 
-test("estatísticas: atual zera ao falhar, melhor e totais ficam", () => {
+test("stats: current resets on failure, best and totals remain", () => {
   let s = days(start(), 12);
   assert.deepEqual(stats(s), { atual: [12, 1], melhor: [12, 1], total: 1, dias: 12 });
 
@@ -189,7 +189,7 @@ test("estatísticas: atual zera ao falhar, melhor e totais ficam", () => {
   assert.deepEqual(stats(s), { atual: [17, 2], melhor: [17, 2], total: 3, dias: 29 });
 });
 
-test("rollover remove normais e agendadas concluídas em dias anteriores", () => {
+test("rollover removes normal and scheduled tasks completed on previous days", () => {
   let s = start([
     per("a", D0),
     normal("n1"),
@@ -205,7 +205,7 @@ test("rollover remove normais e agendadas concluídas em dias anteriores", () =>
   );
 });
 
-test("sequência: os 3 dias iniciais são a primeira meta e contam para o primeiro ciclo de 7", () => {
+test("streak: the first 3 days are the first target and count toward the first 7-day cycle", () => {
   let s = start();
   const seen: string[] = [view(s)];
   for (let day = 0; day < 12; day++) {
@@ -231,7 +231,7 @@ test("sequência: os 3 dias iniciais são a primeira meta e contam para o primei
   ]);
 });
 
-test("ciclos fecham em múltiplos de 7 e se repetem indefinidamente", () => {
+test("cycles close at multiples of 7 and repeat indefinitely", () => {
   assert.deepEqual([7, 14, 21].map(completesCycle), [true, true, true]);
   assert.deepEqual([0, 3, 10, 13].map(completesCycle), [false, false, false, false]);
   assert.deepEqual([0, 6, 7, 13, 14, 24].map(cyclesIn), [0, 0, 1, 1, 2, 3]);
@@ -239,14 +239,14 @@ test("ciclos fecham em múltiplos de 7 e se repetem indefinidamente", () => {
   assert.equal(view(s), "0/7 c3");
 });
 
-test("dia não concluído zera a sequência mas mantém o total de ciclos", () => {
+test("an incomplete day resets the streak but keeps the cycle total", () => {
   let s = days(start(), 12);
   assert.equal(view(s), "5/7 c1");
   s = nextDay(s);
   assert.equal(view(s), "0/3 c1");
 });
 
-test("conclusão parcial conta como falha", () => {
+test("partial completion counts as a failure", () => {
   let s = start([per("a"), per("b")]);
   s = nextDay(completeToday(s));
   s = { ...s, tasks: [per("a", s.streak.lastDay), per("b")] };
@@ -254,7 +254,7 @@ test("conclusão parcial conta como falha", () => {
   assert.equal(view(s), "0/3 c0");
 });
 
-test("marcar e desmarcar hoje altera a prévia", () => {
+test("checking and unchecking today changes the preview", () => {
   let s = start();
   s = completeToday(s);
   assert.equal(view(s), "1/3 c0");
@@ -262,13 +262,13 @@ test("marcar e desmarcar hoje altera a prévia", () => {
   assert.equal(view(s), "0/3 c0");
 });
 
-test("rollover no mesmo dia (ou anterior) não muda nada", () => {
+test("rollover on the same (or an earlier) day changes nothing", () => {
   const s = completeToday(start());
   assert.equal(rollover(s, D0), s);
   assert.equal(rollover(s, "2025-12-31"), s);
 });
 
-test("rollover grava no histórico cada dia fechado, com o total de conclusões e se contou", () => {
+test("rollover records each closed day in history, with the completion count and whether it counted", () => {
   let s = start([per("a"), normal("n")]);
   s = {
     ...completeToday(s),
@@ -289,7 +289,7 @@ test("rollover grava no histórico cada dia fechado, com o total de conclusões 
   assert.equal(rollover(s, addDays(D0, 4)).history, s.history);
 });
 
-test("prioritária periódica que ainda não começou não decide o dia", () => {
+test("a periodic priority task that has not started yet does not decide the day", () => {
   const future: Task = { ...per("f"), type: "periodic", weekdays: ALL_WEEKDAYS, start: addDays(D0, 1) };
   assert.equal(dayStatus([future, normal("n", D0)], D0), "done");
   assert.equal(dayStatus([future, normal("n", addDays(D0, 1))], addDays(D0, 1)), "failed");

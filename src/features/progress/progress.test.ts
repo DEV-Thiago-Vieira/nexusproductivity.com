@@ -12,7 +12,7 @@ const record = (day: string, count: number, isDone: boolean): DayRecord => ({ da
 
 const days = (grid: (HeatCell | null)[][]) => grid.map((week) => week.map((c) => c?.day.slice(5) ?? null));
 
-test("heatmap: semanas de domingo a sábado terminando na semana de hoje; dias futuros vazios", () => {
+test("heatmap: Sunday-to-Saturday weeks ending in the current week; future days empty", () => {
   const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
   assert.deepEqual(days(grid), [
     ["11-15", "11-16", "11-17", "11-18", "11-19", "11-20", "11-21"],
@@ -22,7 +22,7 @@ test("heatmap: semanas de domingo a sábado terminando na semana de hoje; dias f
   assert.equal(heatmap({ history: [], completions: [], today: TODAY, todayDone: false }).length, 53);
 });
 
-test("heatmap: intensidade proporcional ao maior número de conclusões do período", () => {
+test("heatmap: intensity proportional to the highest number of completions in the period", () => {
   const completions = [...done("2026-11-16", 8), ...done("2026-11-17", 1), ...done("2026-11-18", 4), ...done("2026-11-19", 6)];
   const grid = heatmap({ history: [], completions, today: TODAY, todayDone: false, weeks: 3 });
   assert.deepEqual(
@@ -40,7 +40,7 @@ test("heatmap: intensidade proporcional ao maior número de conclusões do perí
   assert.equal(heatmap({ history: [], completions: done("2026-01-01", 9), today: TODAY, todayDone: false, weeks: 1 })[0][1]?.level, 0);
 });
 
-test("heatmap: o histórico decide a contagem e o destaque; sem histórico não há destaque", () => {
+test("heatmap: history decides the count and the highlight; no history means no highlight", () => {
   const history = [record("2026-11-23", 3, true), record("2026-11-24", 0, false)];
   const completions = [...done("2026-11-22", 2), ...done("2026-11-23", 1)];
   const [week] = heatmap({ history, completions, today: TODAY, todayDone: false, weeks: 2 });
@@ -54,7 +54,7 @@ test("heatmap: o histórico decide a contagem e o destaque; sem histórico não 
   );
 });
 
-test("heatmap: hoje usa as conclusões de agora e só é destacado quando o dia já está garantido", () => {
+test("heatmap: today uses the current completions and is only highlighted once the day is secured", () => {
   const completions = done(TODAY, 2);
   const pending = heatmap({ history: [], completions, today: TODAY, todayDone: false, weeks: 1 })[0][1];
   const ready = heatmap({ history: [], completions, today: TODAY, todayDone: true, weeks: 1 })[0][1];
@@ -62,7 +62,7 @@ test("heatmap: hoje usa as conclusões de agora e só é destacado quando o dia 
   assert.deepEqual([ready?.count, ready?.streak], [2, true]);
 });
 
-test("monthLabels: rótulo na semana em que o mês começa; a primeira só se houver espaço", () => {
+test("monthLabels: label on the week the month starts; the first only if there is room", () => {
   const at = (weeks: number) => monthLabels(heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks }), "pt");
   assert.deepEqual(at(10), [
     { week: 0, label: "out" },
@@ -81,7 +81,7 @@ test("monthLabels: rótulo na semana em que o mês começa; a primeira só se ho
   assert.deepEqual(monthLabels(crowded, "pt"), [{ week: 1, label: "nov" }]);
 });
 
-test("monthLabels: a partir da primeira semana visível, nenhum rótulo começa fora da área visível", () => {
+test("monthLabels: from the first visible week, no label starts outside the visible area", () => {
   const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 13 });
   assert.deepEqual(monthLabels(grid, "pt", 2), [
     { week: 3, label: "out" },
@@ -95,7 +95,7 @@ test("monthLabels: a partir da primeira semana visível, nenhum rótulo começa 
   assert.deepEqual(monthLabels(grid, "pt", 0), monthLabels(grid, "pt"));
 });
 
-test("heatShade: dias que contaram para a sequência em vermelho; demais conclusões em verde; vazio sem cor", () => {
+test("heatShade: days that counted for the streak in red; other completions in green; empty uncolored", () => {
   const cell = (count: number, level: HeatCell["level"], streak: boolean | null): HeatCell => ({ day: TODAY, count, level, streak });
   assert.equal(heatShade(cell(0, 0, null)), null);
   assert.equal(heatShade(cell(0, 0, false)), null);
@@ -105,7 +105,7 @@ test("heatShade: dias que contaram para a sequência em vermelho; demais conclus
   assert.deepEqual(heatShade(cell(0, 0, true)), { tone: "streak", level: 1 });
 });
 
-test("describeDay: data, conclusões e se contou para a sequência", () => {
+test("describeDay: date, completions and whether it counted for the streak", () => {
   const cell = (count: number, streak: boolean | null): HeatCell => ({ day: "2026-11-23", count, level: 0, streak });
   assert.equal(describeDay(cell(0, null), "pt"), "23 de nov. de 2026 · nenhuma tarefa concluída");
   assert.equal(describeDay(cell(1, true), "pt"), "23 de nov. de 2026 · 1 tarefa concluída · contou para a sequência");
@@ -124,7 +124,7 @@ const goal = (id: string, over: Partial<Goal> = {}): Goal => ({
   ...over,
 });
 
-test("progressTotals: sequência com a prévia de hoje, ciclos, dias e objetivos concluídos", () => {
+test("progressTotals: streak with today's preview, cycles, days and completed goals", () => {
   const daily: Task = {
     id: "a",
     text: "a",
@@ -154,7 +154,7 @@ test("progressTotals: sequência com a prévia de hoje, ciclos, dias e objetivos
   });
 });
 
-test("heatmapMove: setas andam um dia (vertical) ou uma semana (horizontal), Home e End vão às pontas", () => {
+test("heatmapMove: arrows move one day (vertical) or one week (horizontal), Home and End go to the edges", () => {
   const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
   const move = (day: string, key: string) => heatmapMove(grid, day, key);
   assert.equal(move("2026-11-22", "ArrowUp"), "2026-11-21");
@@ -166,7 +166,7 @@ test("heatmapMove: setas andam um dia (vertical) ou uma semana (horizontal), Hom
   assert.equal(move("2026-11-22", "Tab"), "2026-11-22");
 });
 
-test("heatmapMove: não sai do mapa nem vai para dias futuros", () => {
+test("heatmapMove: never leaves the map or moves to future days", () => {
   const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 3 });
   assert.equal(heatmapMove(grid, "2026-11-15", "ArrowLeft"), "2026-11-15");
   assert.equal(heatmapMove(grid, "2026-11-15", "ArrowUp"), "2026-11-15");
@@ -174,7 +174,7 @@ test("heatmapMove: não sai do mapa nem vai para dias futuros", () => {
   assert.equal(heatmapMove(grid, TODAY, "ArrowDown"), TODAY);
 });
 
-test("monthLabels e describeDay em inglês e espanhol", () => {
+test("monthLabels and describeDay in English and Spanish", () => {
   const grid = heatmap({ history: [], completions: [], today: TODAY, todayDone: false, weeks: 13 });
   assert.deepEqual(monthLabels(grid, "en").map((m) => m.label), ["Sep", "Oct", "Nov"]);
   assert.deepEqual(monthLabels(grid, "es").map((m) => m.label), ["sep", "oct", "nov"]);

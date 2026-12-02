@@ -2,12 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { addDays, formatDay, isDayKey, isTimeKey, msUntilNextMidnight, msUntilTime, toDayKey, toTimeKey, weekdayNames, weekdayOf } from "./dates.ts";
 
-test("toDayKey usa a data local com zeros à esquerda", () => {
+test("toDayKey uses the local date with leading zeros", () => {
   assert.equal(toDayKey(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
   assert.equal(toDayKey(new Date(2026, 11, 31, 0, 0)), "2026-12-31");
 });
 
-test("addDays atravessa mês, ano e ano bissexto", () => {
+test("addDays crosses months, years and leap years", () => {
   assert.equal(addDays("2026-01-31", 1), "2026-02-01");
   assert.equal(addDays("2026-12-31", 1), "2027-01-01");
   assert.equal(addDays("2028-02-28", 1), "2028-02-29");
@@ -15,7 +15,7 @@ test("addDays atravessa mês, ano e ano bissexto", () => {
   assert.equal(addDays("2026-03-01", -1), "2026-02-28");
 });
 
-test("chaves de dia são comparáveis como string", () => {
+test("day keys compare as strings", () => {
   assert.ok("2026-09-30" < "2026-10-01");
   assert.ok("2026-12-31" < "2027-01-01");
 });
@@ -24,13 +24,13 @@ test("msUntilNextMidnight", () => {
   assert.equal(msUntilNextMidnight(new Date(2026, 4, 10, 23, 59, 0)), 60_000);
 });
 
-test("weekdayOf usa o dia da semana local", () => {
+test("weekdayOf uses the local weekday", () => {
   assert.equal(weekdayOf("2026-01-04"), 0);
   assert.equal(weekdayOf("2026-01-05"), 1);
   assert.equal(weekdayOf("2026-01-10"), 6);
 });
 
-test("isDayKey aceita só datas reais no formato YYYY-MM-DD", () => {
+test("isDayKey accepts only real dates in YYYY-MM-DD format", () => {
   assert.ok(isDayKey("2028-02-29"));
   assert.ok(!isDayKey("2027-02-29"));
   assert.ok(!isDayKey("2026-1-5"));
@@ -38,7 +38,7 @@ test("isDayKey aceita só datas reais no formato YYYY-MM-DD", () => {
   assert.ok(!isDayKey(null));
 });
 
-test("isTimeKey aceita só HH:MM válido", () => {
+test("isTimeKey accepts only valid HH:MM", () => {
   assert.ok(isTimeKey("00:00"));
   assert.ok(isTimeKey("08:05"));
   assert.ok(isTimeKey("23:59"));
@@ -49,16 +49,16 @@ test("isTimeKey aceita só HH:MM válido", () => {
   assert.ok(!isTimeKey(null));
 });
 
-test("toTimeKey usa a hora local", () => {
+test("toTimeKey uses the local time", () => {
   assert.equal(toTimeKey(new Date(2026, 10, 30, 7, 5, 59)), "07:05");
 });
 
-test("msUntilTime: até o horário de hoje no fuso local", () => {
+test("msUntilTime: until today's time in the local time zone", () => {
   assert.equal(msUntilTime("08:00", new Date(2026, 10, 30, 7, 59, 30)), 30_000);
   assert.equal(msUntilTime("08:00", new Date(2026, 10, 30, 8, 0, 0)), 0);
 });
 
-test("formatDay: data no formato de cada idioma", () => {
+test("formatDay: date in each language's format", () => {
   const short = { day: "numeric", month: "short", year: "numeric" } as const;
   assert.equal(formatDay("2026-11-23", "pt", short), "23 de nov. de 2026");
   assert.equal(formatDay("2026-11-23", "en", short), "Nov 23, 2026");
@@ -66,7 +66,7 @@ test("formatDay: data no formato de cada idioma", () => {
   assert.equal(formatDay("2026-11-23", "en", { weekday: "long", day: "numeric", month: "long" }), "Monday, November 23");
 });
 
-test("weekdayNames: de domingo a sábado em cada idioma", () => {
+test("weekdayNames: Sunday to Saturday in each language", () => {
   assert.deepEqual(weekdayNames("pt", "narrow"), ["D", "S", "T", "Q", "Q", "S", "S"]);
   assert.deepEqual(weekdayNames("en", "narrow"), ["S", "M", "T", "W", "T", "F", "S"]);
   assert.deepEqual(weekdayNames("es", "narrow"), ["D", "L", "M", "X", "J", "V", "S"]);
