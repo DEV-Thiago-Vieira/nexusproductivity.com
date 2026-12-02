@@ -1,276 +1,292 @@
 # Changelog
 
-## v2.1.2 — Datas no passado, ícone redondo e foto do Google
+**English** · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
-### O que mudou
+## v2.1.3 — Version and what's new in the app
 
-- **Sem agendar no passado:** tarefas agendadas não aceitam data que já passou nem, para hoje, um horário que já passou. Periódicas e "a cada X dias" não aceitam início no passado. Os calendários não oferecem dias passados e o formulário explica o que corrigir.
-- **Ícone redondo:** o ícone do app, o favicon e a imagem de compartilhamento ficaram circulares, com as pontas da chama arredondadas. O ícone também aparece na seção de instalar o app em Configurações.
-- **Foto do Google ao conectar:** quem cria a conta com e-mail e senha e depois conecta o Google passa a ver a foto do perfil.
+### What changed
 
-### Decisões técnicas
+- **Version in Settings:** the App section shows the installed version, with a "See what's new" link.
+- **What's new page** (`/changelog`) with the release history in the user's language, also available offline.
+- **Changelog in three languages:** English, Portuguese and Spanish.
 
-**Validação só do que mudou.** Ao editar, a data e o horário só são conferidos quando foram alterados, para que uma tarefa atrasada continue podendo ter o texto ou a prioridade editados.
+### Technical decisions
 
-**Ícones por plataforma.** O ícone maskable do Android (`/icon/maskable`) e o do iPhone continuam quadrados: o Android recorta a forma sozinho e o iOS pinta de preto as áreas transparentes.
+**A single source.** The page is generated at build time from the `CHANGELOG*.md` files, with no duplicated text. A test makes sure the three files have the same versions and start with the version in `package.json`.
 
-**Foto só quando falta.** No login com Google, a foto do perfil é gravada apenas se a conta ainda não tem uma, e só endereços `https` são aceitos.
+**No external links.** What's new opens inside the app, which still doesn't send the user or any data to other services.
 
-**Código e testes.** Os comentários foram removidos do código e os testes foram reescritos em inglês.
+## v2.1.2 — Past dates, round icon and Google picture
 
-## v2.1.1 — Toggles, lembretes ao criar tarefas e ordem por horário
+### What changed
 
-### O que mudou
+- **No scheduling in the past:** scheduled tasks no longer accept a date that has passed or, for today, a time that has passed. Periodic and "every X days" tasks no longer accept a start date in the past. The date pickers don't offer past days and the form explains what to fix.
+- **Round icon:** the app icon, the favicon and the share image are now circular, with rounded flame tips. The icon also appears in the install section of Settings.
+- **Google picture after linking:** people who create an account with email and password and then link Google now see their profile picture.
 
-- **Toggles em Configurações:** "Modo escuro" e "Lembretes neste aparelho" viraram interruptores, no lugar dos botões.
-- **Lembretes ao criar tarefas com horário:** ao salvar uma tarefa com horário, o app pede a permissão de notificação e, com conta, já ativa os lembretes com o app fechado neste aparelho. Quem desligou os lembretes em Configurações não é ativado de novo sem pedir; sem conta, o app pede só a permissão para os avisos com o app aberto.
-- **Tarefas com data ou horário em ordem:** ao criar ou editar uma tarefa agendada, ou periódica com horário, ela entra na posição cronológica entre as outras com agenda (a das 8h antes da das 9h). A lista continua podendo ser reorganizada arrastando.
+### Technical decisions
 
-### Decisões técnicas
+**Only what changed is checked.** When editing, the date and time are only checked if they were changed, so an overdue task can still have its text or priority edited.
 
-**Encaixe só ao criar ou editar.** A posição cronológica é calculada quando a tarefa é criada ou quando a data ou o horário mudam, comparando apenas com as tarefas que têm agenda; as demais não saem do lugar. Assim a ordem manual definida arrastando é respeitada até a próxima mudança de agenda. Periódicas usam a próxima ocorrência a partir de hoje.
+**Icons per platform.** The Android maskable icon (`/icon/maskable`) and the iPhone icon stay square: Android crops the shape itself and iOS paints transparent areas black.
 
-**Permissão no gesto do usuário.** O pedido de permissão acontece de forma síncrona no envio do formulário, para não perder o gesto do usuário no Safari. A ativação do push reaproveita o mesmo fluxo do toggle de Configurações.
+**Picture only when missing.** On a Google sign-in, the profile picture is saved only if the account doesn't have one yet, and only `https` addresses are accepted.
 
-## v2.1.0 — Offline e lembretes com o app fechado
+**Code and tests.** Comments were removed from the code and the tests were rewritten in English.
 
-### O que mudou
+## v2.1.1 — Toggles, reminders when creating tasks and time order
 
-- **Offline de verdade:** sem sinal, recarregar a página abre o app com os dados do aparelho, em vez da página de erro do navegador. A sincronização e a sessão voltam sozinhas ao reconectar.
-- **Lembretes com o app fechado em Configurações → Lembretes**, por aparelho e só com conta. A seção avisa quando a permissão foi negada, quando o navegador não tem suporte, quando falta instalar o app no iPhone e quando o servidor não tem push configurado. Sair da conta cancela a assinatura do aparelho antes de encerrar a sessão.
-- **Privacidade:** a política explica o que fica guardado para os lembretes e por onde eles passam.
-- **Servidor de Web Push:** com conta, os lembretes de tarefas com horário podem chegar mesmo com o app fechado.
-- **Novas rotas:** `GET /api/push/key`, `POST` e `DELETE /api/push/subscribe` e `GET`/`POST /api/push/dispatch` (protegida por `CRON_SECRET`).
-- **Novas tabelas:** `push_subscriptions` e `push_deliveries` (migração `20261202000000_push_subscriptions`; rode `pnpm db:deploy`).
+### What changed
 
-### Decisões técnicas
+- **Toggles in Settings:** "Dark mode" and "Reminders on this device" are now switches instead of buttons.
+- **Reminders when creating timed tasks:** when a task with a time is saved, the app asks for notification permission and, with an account, turns on reminders with the app closed on this device. People who turned reminders off in Settings are not turned back on without asking; without an account, the app only asks for permission for the reminders shown while the app is open.
+- **Tasks with a date or time in order:** when a scheduled task, or a periodic one with a time, is created or edited, it goes to its chronological position among the other scheduled tasks (8 am before 9 am). The list can still be rearranged by dragging.
 
-**Mesmas regras do app, no fuso do usuário.** O despachante converte o horário atual para o fuso IANA salvo com a assinatura e reaproveita `remindersAt`, sem uma segunda regra de agendamento. Olha os últimos 5 minutos para tolerar atrasos do agendador e busca no banco só as tarefas com horário nessa janela.
+### Technical decisions
 
-**Entrega única.** Cada lembrete é reservado com a chave única `(assinatura, tarefa, dia, horário)` antes do envio e confirmado depois. Uma reserva sem confirmação expira em 2 minutos, para não perder o lembrete se a função cair no meio. Erros 400, 401, 403, 404 e 410 apagam a assinatura; 429 e 5xx tentam de novo. Os envios rodam com no máximo 5 assinaturas ao mesmo tempo.
+**Placed only when created or edited.** The chronological position is computed when the task is created or when its date or time changes, comparing only with tasks that have a schedule; the others stay where they are. This way the manual order set by dragging is kept until the next schedule change. Periodic tasks use their next occurrence from today.
 
-**Sem `vercel.json`.** Na Vercel Hobby o Cron roda no máximo uma vez por dia e um agendamento por minuto faz o deploy falhar. O agendador escolhido é o cron-job.org, chamando `/api/push/dispatch` a cada minuto com o segredo (passo a passo no README).
+**Permission within the user's gesture.** The permission request happens synchronously when the form is submitted, so the user's gesture isn't lost on Safari. Turning on push reuses the same flow as the Settings toggle.
 
-**Cache por deploy.** O service worker é registrado como `/sw.js?v=<versão>`, com a versão vinda de `VERCEL_DEPLOYMENT_ID`, de `VERCEL_GIT_COMMIT_SHA` ou de um id aleatório por build. Cada deploy instala um worker novo, com páginas e shell próprios, e apaga os caches antigos ao ativar. Os arquivos do shell anterior passam para o cache de execução, para que uma aba aberta não perca os chunks dela.
+## v2.1.0 — Offline and reminders with the app closed
 
-**Rede primeiro, cache só sem rede.** As navegações sempre esperam o servidor e só usam o cache quando a rede falha de verdade, para não rodar HTML antigo com chunks de outro deploy. Sem cópia da página, o app abre o shell do idioma do usuário, lido do cookie `NEXUS_LOCALE` quando o navegador permite ou do último idioma navegado. `/api/*`, as requisições RSC e as respostas de erro nunca vão para o cache.
+### What changed
 
-**Assinatura sempre em dia.** Com conta e lembretes ativos, o app reenvia a assinatura ao abrir (o servidor faz upsert), o que também atualiza o fuso. Se a chave pública do servidor mudou, a assinatura é refeita com a chave nova. O evento `pushsubscriptionchange` do service worker também reenvia quando o navegador troca a assinatura.
+- **Really offline:** without signal, reloading the page opens the app with the data on the device, instead of the browser's error page. Sync and the session come back by themselves when the connection returns.
+- **Reminders with the app closed in Settings → Reminders**, per device and only with an account. The section warns when permission was denied, when the browser has no support, when the app still needs to be installed on iPhone and when the server has no push configured. Signing out cancels the device's subscription before ending the session.
+- **Privacy:** the policy explains what is stored for reminders and where they go through.
+- **Web Push server:** with an account, reminders for timed tasks can arrive even with the app closed.
+- **New routes:** `GET /api/push/key`, `POST` and `DELETE /api/push/subscribe` and `GET`/`POST /api/push/dispatch` (protected by `CRON_SECRET`).
+- **New tables:** `push_subscriptions` and `push_deliveries` (migration `20261202000000_push_subscriptions`; run `pnpm db:deploy`).
 
-**Opcional.** Sem as chaves VAPID e o `CRON_SECRET`, as rotas de push respondem 503 e o resto do app segue igual.
+### Technical decisions
 
-## v2.0.2 — Instalar o app, cabeçalhos fixos e tema no menu
+**Same rules as the app, in the user's time zone.** The dispatcher converts the current time to the IANA time zone saved with the subscription and reuses `remindersAt`, without a second scheduling rule. It looks at the last 5 minutes to tolerate scheduler delays and only fetches from the database the tasks with a time in that window.
 
-### O que mudou
+**Delivered once.** Each reminder is claimed with the unique key `(subscription, task, day, time)` before sending and confirmed afterwards. An unconfirmed claim expires in 2 minutes, so the reminder isn't lost if the function dies midway. Errors 400, 401, 403, 404 and 410 delete the subscription; 429 and 5xx are retried. Sends run with at most 5 subscriptions at the same time.
 
-- **Instalar o app pelas Configurações**, no computador ou no celular. No Chrome, no Edge e no Android aparece o botão "Instalar o Nexus"; no iPhone, os passos do Safari; nos outros navegadores, como instalar pelo menu. Se o app já estiver instalado, a seção avisa.
-- **Cabeçalho fixo** em Configurações, Apoio, Privacidade, Termos e Status, com o título e o "Voltar" sempre à mão.
-- **Página de apoio mais rápida no celular:** o botão de doar aparece logo no topo, e o fim da página tem "Voltar ao app".
-- **Tema no menu da conta:** um ícone discreto de sol ou lua ao lado do nome e do e-mail.
+**No `vercel.json`.** On Vercel Hobby, Cron runs at most once a day and a per-minute schedule makes the deploy fail. The chosen scheduler is cron-job.org, calling `/api/push/dispatch` every minute with the secret (step by step in the README).
 
-### Decisões técnicas
+**Cache per deploy.** The service worker is registered as `/sw.js?v=<version>`, with the version coming from `VERCEL_DEPLOYMENT_ID`, from `VERCEL_GIT_COMMIT_SHA` or from a random id per build. Each deploy installs a new worker, with its own pages and shell, and deletes the old caches when it activates. The previous shell's files move to the runtime cache, so an open tab doesn't lose its chunks.
 
-**Cabeçalho fixo e rolagem.** Ao navegar, o Next rola até o primeiro elemento da página, mas pula elementos `sticky`. Com o cabeçalho fixo como primeiro elemento, o topo do conteúdo ficava escondido atrás dele. O cabeçalho e o conteúdo agora ficam num contêiner comum, que não é `sticky`, e a página abre no topo de verdade.
+**Network first, cache only without network.** Navigations always wait for the server and only use the cache when the network really fails, so old HTML doesn't run with chunks from another deploy. Without a copy of the page, the app opens the shell in the user's language, read from the `NEXUS_LOCALE` cookie when the browser allows it or from the last language browsed. `/api/*`, RSC requests and error responses never go into the cache.
 
-**Instalação.** O convite de instalação da aba Hoje e a nova seção de Configurações usam a mesma lógica: o evento `beforeinstallprompt`, a detecção do iPhone e a do app já instalado.
+**Subscription always up to date.** With an account and reminders on, the app resends the subscription when it opens (the server upserts it), which also updates the time zone. If the server's public key changed, the subscription is redone with the new key. The service worker's `pushsubscriptionchange` event also resends it when the browser replaces the subscription.
 
-## v2.0.1 — Backup dos dados
+**Optional.** Without the VAPID keys and `CRON_SECRET`, the push routes respond 503 and the rest of the app works the same.
 
-### O que mudou
+## v2.0.2 — Install the app, sticky headers and theme in the menu
 
-- **Exportar e importar dados** em Configurações → Backup, com ou sem conta. A exportação baixa um arquivo `nexus-backup-AAAA-MM-DD.json` com tarefas, objetivos, conclusões, histórico e sequência. A importação mostra quantas tarefas e objetivos o arquivo tem e só substitui os dados do aparelho depois da confirmação.
+### What changed
 
-### Decisões técnicas
+- **Install the app from Settings**, on a computer or phone. On Chrome, Edge and Android the "Install Nexus" button appears; on iPhone, the Safari steps; on other browsers, how to install from the menu. If the app is already installed, the section says so.
+- **Sticky header** in Settings, Support, Privacy, Terms and Status, with the title and "Back" always at hand.
+- **Faster support page on phones:** the donate button appears right at the top, and the end of the page has "Back to the app".
+- **Theme in the account menu:** a discreet sun or moon icon next to the name and email.
 
-**Arquivo tratado como não confiável.** O backup precisa ser do Nexus e estar num formato conhecido, passa pela mesma validação do `localStorage` (`validateState`) e é recusado acima de 5 MB antes de ser lido. Ids antigos são convertidos para UUID. Nada é enviado a um servidor ao exportar ou importar.
+### Technical decisions
 
-**Importar com conta.** Os dados importados ficam marcados como pendentes e sobem na próxima sincronização, passando pela mesma mesclagem de três vias usada entre aparelhos.
+**Sticky header and scrolling.** When navigating, Next scrolls to the first element of the page but skips `sticky` elements. With the sticky header as the first element, the top of the content was hidden behind it. The header and the content are now in a shared container that isn't `sticky`, and the page really opens at the top.
 
-## v2.0.0 — Conta, sincronização e idiomas
+**Installation.** The install invitation on the Today tab and the new Settings section use the same logic: the `beforeinstallprompt` event, iPhone detection and detection of the already installed app.
 
-### O que mudou
+## v2.0.1 — Data backup
 
-- **Conta opcional** com e-mail e senha ou Google. Sem conta, tudo continua só no navegador; com conta, os dados aparecem em todos os aparelhos.
-- **Sincronização entre celular e computador** ao abrir o app, ao voltar para ele e ao reconectar. Alterações feitas offline são mescladas com as de outros aparelhos, e o app avisa quando o mesmo item foi alterado nos dois.
-- **Migração no primeiro login:** os dados do aparelho viram os dados da conta, ou o app pergunta quais manter se os dois lados tiverem dados.
-- **Configurações:** nome da conta, conectar e desconectar o Google, sair, tema, idioma, privacidade, termos, status, apoio e exclusão da conta com todos os dados.
-- **Três idiomas** (português, inglês e espanhol), com endereços traduzidos e sem prefixo de idioma.
-- **Cabeçalho mais simples:** saudação com o primeiro nome, sequência, apoio e conta. O tema foi para Configurações.
-- **Aviso para quem não tem conta** de que os dados ficam só no aparelho.
-- **Medidor de força da senha** e botão para mostrar a senha no cadastro.
-- **Páginas de Privacidade, Termos, Status e Apoio**, além de uma página 404 traduzida.
-- **SEO e compartilhamento:** `robots.txt`, `sitemap.xml`, `hreflang`, Open Graph e imagem de compartilhamento por idioma.
-- **Convite de apoio discreto** ao criar a conta e ao chegar a 7, 30, 100 e 365 dias seguidos.
-- **README em três idiomas** com capturas novas.
+### What changed
 
-### Decisões técnicas
+- **Export and import data** in Settings → Backup, with or without an account. Exporting downloads a `nexus-backup-YYYY-MM-DD.json` file with tasks, goals, completions, history and streak. Importing shows how many tasks and goals the file has and only replaces the data on the device after confirmation.
 
-**Banco e login.** MySQL com Prisma 7 (um único `PrismaClient` por instância e pool pequeno, por causa da Vercel) e Auth.js v5 com sessão em JWT. Senhas guardadas com bcrypt. Contas não são ligadas automaticamente pelo e-mail, para ninguém tomar a conta de outra pessoa; o Google é conectado de dentro de Configurações.
+### Technical decisions
 
-**Sincronização.** O aparelho envia o estado inteiro com um número de revisão. Se outro aparelho gravou antes, o servidor recusa (409) e o cliente faz uma mesclagem de três vias entre a última versão sincronizada, a do aparelho e a da conta.
+**File treated as untrusted.** The backup must come from Nexus and be in a known format, goes through the same validation as `localStorage` (`validateState`) and is rejected above 5 MB before being read. Old ids are converted to UUIDs. Nothing is sent to a server when exporting or importing.
 
-**Rotas e idiomas.** O `proxy.ts` escolhe o idioma pelo cookie, depois pelo navegador e por fim inglês, e reescreve o endereço traduzido para `src/app/[lang]/`, mantendo as páginas estáticas.
+**Importing with an account.** The imported data is marked as pending and is uploaded on the next sync, going through the same three-way merge used between devices.
 
-**Organização.** O código passou a ser organizado por funcionalidade (`features/`, `i18n/`, `server/`, `shared/`), com as regras puras ao lado dos componentes.
+## v2.0.0 — Account, sync and languages
 
-## v1.3.1 — Ajustes de navegação e da aba Tarefas
+### What changed
 
-### O que mudou
+- **Optional account** with email and password or Google. Without an account, everything stays in the browser only; with an account, the data shows up on every device.
+- **Sync between phone and computer** when opening the app, when returning to it and when reconnecting. Changes made offline are merged with those from other devices, and the app warns when the same item was changed on both.
+- **Migration on first sign-in:** the device's data becomes the account's data, or the app asks which to keep if both sides have data.
+- **Settings:** account name, link and unlink Google, sign out, theme, language, privacy, terms, status, support and deleting the account with all its data.
+- **Three languages** (Portuguese, English and Spanish), with translated addresses and no language prefix.
+- **Simpler header:** greeting with the first name, streak, support and account. The theme moved to Settings.
+- **Notice for people without an account** that their data stays only on the device.
+- **Password strength meter** and a button to show the password on sign-up.
+- **Privacy, Terms, Status and Support pages**, plus a translated 404 page.
+- **SEO and sharing:** `robots.txt`, `sitemap.xml`, `hreflang`, Open Graph and a share image per language.
+- **Discreet support invitation** when creating the account and when reaching 7, 30, 100 and 365 days in a row.
+- **README in three languages** with new screenshots.
 
-- **Cada aba abre no topo.** Antes, ao rolar uma aba e trocar para outra, a página continuava na mesma posição. Agora a aba recém-aberta começa no topo, sem animação, e voltar para uma aba restaura a posição em que ela foi deixada. Na aba Tarefas, o filtro e a busca também continuam como estavam.
-- **Arrastar para reordenar na aba Tarefas**, como na aba Hoje. A ordem é a mesma nas duas abas.
-- **Linhas mais simples na aba Tarefas.** Cada tarefa mostra o título e uma única linha cinza com a regra e o horário (ex.: "Seg, Qua, Sex · 19:00", "A cada 3 dias · desde 25 de nov.", "12 de dez. · 14:30", "Até concluir"). A prioridade aparece só como uma bandeira pequena, e o objetivo com o mesmo selo discreto da aba Hoje. Agendadas atrasadas continuam em destaque, menos quando já foram concluídas.
-- **Concluídas hoje ficam riscadas na aba Tarefas**, com o mesmo estilo da aba Hoje. Normais e agendadas ficam riscadas até a virada do dia, quando saem da lista como antes; periódicas e "a cada X dias" ficam riscadas só no dia em que foram feitas. A aba Tarefas não marca nem desmarca e sempre mostra todas, sem o botão de ocultar concluídas da aba Hoje. Para leitor de tela, a tarefa é anunciada como concluída hoje. O título, a busca, os filtros e a lista única ficaram como estavam.
-- **Bandeira de prioridade esmaecida em tarefas concluídas**, nas abas Hoje e Tarefas, acompanhando o texto riscado.
-- **Texto com a largura toda no computador.** Em telas com mouse, os botões de editar e remover aparecem por cima da linha ao passar o mouse ou focar, em vez de reservar espaço vazio à direita. No celular continuam sempre visíveis.
-- **Screenshots de todas as abas** no README.
+### Technical decisions
 
-### Decisões técnicas
+**Database and sign-in.** MySQL with Prisma 7 (a single `PrismaClient` per instance and a small pool, because of Vercel) and Auth.js v5 with JWT sessions. Passwords stored with bcrypt. Accounts aren't linked automatically by email, so nobody can take over someone else's account; Google is linked from inside Settings.
 
-**Posição de rolagem por aba.** A posição de cada aba é guardada em memória ao sair dela (não é salva no `localStorage`). Ao entrar, a aba volta para essa posição ou para o topo se ainda não foi visitada, com `window.scrollTo` sem animação, num `useLayoutEffect` para não aparecer um quadro na posição errada. Antes de rolar, a altura do rodapé é medida na hora (`--footer-height`): ao voltar de Objetivos ou Progresso para Hoje ou Tarefas, o formulário de nova tarefa reaparece, e sem isso o espaço inferior ainda seria o antigo e a posição salva perto do fim seria cortada.
+**Sync.** The device sends the whole state with a revision number. If another device wrote first, the server rejects it (409) and the client does a three-way merge between the last synced version, the device's and the account's.
 
-**Reordenar com filtro ou busca ativos.** A lista visível usa `SortableList` e `moveTask`, como na aba Hoje, que já reordena listas parciais (só as tarefas do dia, separadas por tipo). A tarefa arrastada vai para a posição da tarefa sobre a qual foi solta na ordem completa, e as demais mantêm a ordem relativa, inclusive as que estão escondidas pelo filtro. Assim o resultado é o mesmo com ou sem filtro, e não foi preciso bloquear o arraste durante a busca.
+**Routes and languages.** `proxy.ts` picks the language from the cookie, then from the browser and finally English, and rewrites the translated address to `src/app/[lang]/`, keeping the pages static.
 
-**Filtro e busca da aba Tarefas.** Ficam no estado do app, em memória (sem `localStorage`), como a posição de rolagem e o texto da nova tarefa. Antes eles eram apagados ao trocar de aba, e a rolagem restaurada podia cair num ponto sem relação com a lista. Subir o estado foi mais simples do que manter o painel montado e escondido: o painel continua sendo desmontado e não fica renderizando a lista inteira fora de vista.
+**Organization.** The code is now organized by feature (`features/`, `i18n/`, `server/`, `shared/`), with the pure rules next to the components.
 
-**Resumo da regra.** `describeSchedule` passou a gerar o texto curto da linha, já com o horário, e os nomes dos dias ficaram com inicial maiúscula. O tipo deixou de ter um rótulo próprio na linha e fica implícito no resumo.
+## v1.3.1 — Navigation and Tasks tab adjustments
 
-## v1.3.0 — Tarefas, progresso e histórico
+### What changed
 
-### O que mudou
+- **Each tab opens at the top.** Before, after scrolling a tab and switching to another, the page stayed at the same position. Now the newly opened tab starts at the top, without animation, and returning to a tab restores the position where it was left. On the Tasks tab, the filter and the search also stay as they were.
+- **Drag to reorder on the Tasks tab**, like on the Today tab. The order is the same on both tabs.
+- **Simpler rows on the Tasks tab.** Each task shows the title and a single gray line with the rule and the time (e.g. "Mon, Wed, Fri · 19:00", "Every 3 days · since Nov 25", "Dec 12 · 14:30", "Until done"). Priority appears only as a small flag, and the goal with the same discreet badge as on the Today tab. Overdue scheduled tasks are still highlighted, except when they're already done.
+- **Tasks done today are struck through on the Tasks tab**, with the same style as on the Today tab. Normal and scheduled tasks stay struck through until the day turns, when they leave the list as before; periodic and "every X days" tasks are struck through only on the day they were done. The Tasks tab doesn't check or uncheck and always shows all tasks, without the Today tab's button to hide completed ones. For screen readers, the task is announced as done today. The title, search, filters and the single list stayed as they were.
+- **Faded priority flag on completed tasks**, on the Today and Tasks tabs, matching the struck-through text.
+- **Full-width text on computers.** On screens with a mouse, the edit and remove buttons appear over the row on hover or focus, instead of reserving empty space on the right. On phones they're still always visible.
+- **Screenshots of every tab** in the README.
 
-- **Barra de navegação inferior** com ícone e rótulo: Hoje · Tarefas · Objetivos · Progresso. O cabeçalho fica com o nome, a sequência e a alternância de tema.
-- **Aba Tarefas**: lista de todas as tarefas cadastradas, apareçam hoje ou não (normais, periódicas, a cada X dias e agendadas, inclusive futuras). Cada uma mostra o tipo, a regra de agendamento, o horário, se é prioritária e o objetivo. Há filtro por tipo, busca por texto, edição e remoção com confirmação.
-- **Aba Progresso**: totais (dias concluídos, sequência atual, melhor sequência, ciclos completos e objetivos concluídos) e **mapa de calor do último ano**, um quadrado por dia. A cor fica mais forte conforme o número de tarefas concluídas: os dias que contaram para a sequência são vermelhos e os demais dias com conclusões, verdes (mesmos 4 níveis de intensidade nas duas cores). Tocar em um dia mostra os detalhes. O mapa também pode ser navegado pelo teclado.
-- **Histórico de objetivos**: concluídos e não alcançados saem da lista ativa e vão para a seção Histórico, com a data de encerramento. Podem ser **reabertos**. Ao encerrar, as tarefas vinculadas são desvinculadas e o objetivo perde o destaque; ao reabrir, as tarefas voltam a ser vinculadas (o destaque não volta sozinho). O formulário avisa quando a data de fim escolhida já passou, porque salvar vai encerrar o objetivo.
-- **Periódicas por dias da semana têm data de início opcional** ("A partir de"), que vem preenchida com o dia da criação. Antes dela a tarefa não aparece nem conta.
-- **Os 3 dias iniciais contam para o primeiro ciclo.** Ao completar 3/3, o medidor segue em 3/7 (antes voltava a 0/7). Os ciclos fecham a cada 7 dias seguidos (dia 7, 14, 21…), e não mais em 10, 17, 24….
-- As estatísticas que expandiam no cabeçalho saíram, porque estavam duplicadas com a aba Progresso.
-- **Remover uma tarefa na aba Hoje sempre pede confirmação**, como na aba Tarefas (antes só as prioritárias pediam). Nas prioritárias, o aviso lembra que ela deixa de contar para a sequência.
-- O texto digitado em uma nova tarefa continua lá ao trocar de aba.
+### Technical decisions
 
-### Decisões técnicas
+**Scroll position per tab.** Each tab's position is kept in memory when leaving it (it isn't saved to `localStorage`). On entering, the tab returns to that position or to the top if it hasn't been visited yet, with `window.scrollTo` without animation, in a `useLayoutEffect` so a frame at the wrong position doesn't show. Before scrolling, the footer height is measured right away (`--footer-height`): when going back from Goals or Progress to Today or Tasks, the new task form reappears, and without this the bottom space would still be the old one and a position saved near the end would be cut off.
 
-**Navegação.** Quatro abas não cabiam no seletor do topo em telas de 360 px, ao lado do botão de tema. Por isso a navegação virou uma barra inferior fixa, como em apps de celular, ao alcance do polegar. Cada item tem ícone e rótulo, alvo de toque de 56 px e `aria-current` na aba ativa. A barra respeita a área segura do iPhone (`env(safe-area-inset-bottom)`), e o conteúdo ganha espaço inferior igual à altura real do rodapé (medida com `ResizeObserver` na variável CSS `--footer-height`), para não ficar escondido nem com o formulário de nova tarefa expandido. O mesmo valor vira `scroll-padding-bottom`, para que um campo focado role para cima do rodapé. O cabeçalho fixo é medido do mesmo jeito (`--header-height`) e vira `scroll-padding-top`. Em telas de toque (`pointer: coarse`), a barra de navegação some enquanto o campo de nova tarefa está focado e o teclado está aberto, para sobrar espaço acima dele; no computador ela fica. O teclado é detectado pela altura de `visualViewport` (funções puras em `lib/viewport.ts`), então a barra volta assim que o teclado fecha, mesmo que o campo continue focado (botão voltar do Android). O formulário de nova tarefa continua montado (só fica oculto) nas abas sem ele, por isso o rascunho não se perde ao trocar de aba. No cabeçalho, o grupo da sequência e do tema não encolhe e a pílula não quebra linha; quem encolhe é o bloco do nome e da data, que é truncado. Em telas largas ela continua embaixo, centralizada na mesma largura do conteúdo, que é a opção mais simples e consistente. A barra de adicionar tarefa aparece acima dela em Hoje e em Tarefas. Objetivos tem aba própria (lista ativa e Histórico), e Progresso mostra só os totais e o mapa de calor. A aba ativa não é salva: o app sempre abre em Hoje.
+**Reordering with an active filter or search.** The visible list uses `SortableList` and `moveTask`, like the Today tab, which already reorders partial lists (only the day's tasks, split by type). The dragged task goes to the position of the task it was dropped on in the full order, and the others keep their relative order, including those hidden by the filter. So the result is the same with or without a filter, and dragging didn't need to be blocked during a search.
 
-**Histórico diário (`history`).** Antes não havia registro de quais dias "foram feitos". Agora, cada dia fechado pela avaliação da sequência (`rollover`, inclusive na avaliação retroativa dos dias sem abrir o app) grava `{ day, count, done }`: a data, o número de conclusões registradas no dia e se ele contou para a sequência. O registro começa vazio e só cresce a partir da v1.3.
+**Tasks tab filter and search.** They live in the app state, in memory (no `localStorage`), like the scroll position and the new task's text. Before, they were cleared when switching tabs, and the restored scroll could land somewhere unrelated to the list. Lifting the state was simpler than keeping the panel mounted and hidden: the panel is still unmounted and doesn't keep rendering the whole list out of view.
 
-**Mapa de calor.**
-- Navegação por teclado com *roving tabindex*: só um dia recebe Tab. As setas andam um dia (para cima e para baixo) ou uma semana (para os lados), Home e End vão ao primeiro dia e a hoje, e a seleção acompanha o foco. O mapa usa o padrão de `listbox`: cada dia é um `option` com `aria-selected`, e hoje tem `aria-current="date"`. Antes os dias eram botões com `aria-pressed`, que indica um botão de alternar e não combina com selecionar um item entre vários. Um `grid` exigiria linhas (`row`), e no mapa as semanas são colunas. Os quadrados vazios (dias futuros) ficam ocultos da tecnologia assistiva. Além disso, a linha de descrição abaixo do mapa mostra o dia focado. Essa linha não é `aria-live`, porque o rótulo de cada quadrado já é lido ao receber o foco, e assim nada é anunciado duas vezes. O movimento é uma função pura testada (`heatmapMove`), que não sai do mapa nem vai para dias futuros.
-- Cobre 53 semanas, de domingo a sábado, terminando na semana de hoje. Dias futuros ficam vazios.
-- A contagem vem do histórico; nos dias sem histórico (antes da v1.3), vem do registro de conclusões (`completions`).
-- A intensidade tem 5 níveis, proporcionais ao dia com mais conclusões no período.
-- O vermelho de "contou para a sequência" só aparece onde há histórico: dias antigos não são reconstruídos e ficam em verde. Hoje fica vermelho só quando o dia já está garantido (mesma prévia do medidor). A cor de cada dia sai de uma função pura (`heatShade`). A legenda mostra a escala verde ("Menos … Mais") e um quadrado vermelho para "Contou para a sequência".
-- No celular, o mapa rola na horizontal dentro do card e abre mostrando a semana atual. A página não rola na horizontal. Os rótulos de mês começam na primeira semana inteiramente visível (recalculado ao rolar e ao redimensionar), então o primeiro mês nunca aparece cortado.
+**Rule summary.** `describeSchedule` now generates the short text of the row, already with the time, and the day names are capitalized. The type no longer has its own label on the row and is implied by the summary.
 
-**Reabrir objetivo.**
-- Reabrir limpa `completedOn` e grava `reopenedOn` com a data de hoje.
-- Se a data de fim já passou, é preciso escolher uma nova data de fim, a partir de hoje. Se ainda não passou, o objetivo é reaberto com o mesmo fim.
-- Um objetivo reaberto não volta a se concluir sozinho antes da data de fim, mesmo que todas as tarefas vinculadas já estejam feitas. Sem essa regra, um objetivo de tarefas únicas já concluídas voltaria na hora para o histórico, e não daria para vincular tarefas novas a ele. Ele pode ser marcado como concluído a qualquer momento; depois do fim, com tudo feito, conta como concluído.
-- Data de encerramento no histórico: o dia em que foi marcado como concluído; para não alcançados, a data de fim; para os concluídos automaticamente, o dia da última conclusão vinculada (ou o fim, se ele foi reaberto).
+## v1.3.0 — Tasks, progress and history
 
-**Encerramento de objetivos: resultado congelado e tarefas desvinculadas.**
-- Cada objetivo ganhou `closed: { on, state, progress, taskIds } | null`. "Concluído" (manual ou automático) e "não alcançado" dependem do tempo e do progresso, então não são eventos: `closeFinishedGoals(state, hoje)` detecta os objetivos que passaram a estar encerrados, guarda a data, o estado, o progresso daquele momento e os ids das tarefas vinculadas, e então desvincula essas tarefas (`goalId` e `linkedOn` viram `null`).
-- Ela é idempotente e roda ao carregar, na virada do dia e depois de qualquer mudança no estado (marcar tarefa, concluir objetivo, editar a data de fim…).
-- Objetivo com `closed` usa sempre os valores guardados no progresso, no estado, no Histórico, nos totais e na mensagem de sucesso; nada é recalculado. Por isso desvincular as tarefas não muda o resultado mostrado.
-- O registro de conclusões continua guardando o objetivo de cada conclusão.
-- Objetivos encerrados não aparecem como opção de vínculo no formulário de tarefa.
-- Encerrar tira o destaque (`featured = false`), para a mensagem de sucesso voltar à frase padrão. Reabrir não o devolve. Dados salvos com um objetivo encerrado em destaque perdem o destaque ao carregar.
-- O formulário de objetivo mostra um aviso quando o fim escolhido é antes de hoje (`endsBeforeToday`): ao salvar, o objetivo será encerrado e as tarefas, desvinculadas.
-- Reabrir limpa `closed` e revincula, com `linkedOn` = hoje, as tarefas de `taskIds` que ainda existem e estão sem objetivo. Uma tarefa que foi ligada a outro objetivo nesse meio tempo não é tirada dele. A partir daí o progresso é recalculado normalmente: conclusões únicas já registradas para o objetivo continuam contando, e as recorrentes contam a partir da reabertura.
-- A conclusão automática (todas as tarefas feitas antes do fim) só é congelada na virada do dia. No mesmo dia o objetivo já aparece no Histórico, mas as tarefas continuam vinculadas, e desmarcar a última tarefa (por exemplo, num toque acidental) o devolve à lista ativa. Marcar como concluído e chegar ao fim encerram na hora.
+### What changed
 
-**Data de início das periódicas.** O tipo periódica ganhou `start?` opcional. Sem ele (dados antigos) a tarefa vale desde sempre, como antes. `appliesOn` só considera dias a partir de `start`, então a lista do dia, a regra de dia feito (inclusive a avaliação retroativa), os lembretes e as ocorrências previstas dos objetivos seguem a data sem código extra; no progresso do objetivo, o início efetivo é o maior entre o início do objetivo, o vínculo e o início da tarefa. O formulário reaproveita o campo de data do "a cada X dias": a data passa de um modo para o outro, uma tarefa nova vem com hoje, e ela pode ser limpa ("Sem data"). Na aba Tarefas, a regra mostra "a partir de …" quando a data é futura.
+- **Bottom navigation bar** with icon and label: Today · Tasks · Goals · Progress. The header keeps the name, the streak and the theme toggle.
+- **Tasks tab**: a list of every registered task, whether it shows today or not (normal, periodic, every X days and scheduled, including future ones). Each one shows the type, the scheduling rule, the time, whether it's a priority and the goal. There's a filter by type, text search, editing and removal with confirmation.
+- **Progress tab**: totals (days completed, current streak, best streak, complete cycles and goals completed) and a **heat map of the last year**, one square per day. The color gets stronger with the number of tasks completed: days that counted for the streak are red and other days with completions are green (the same 4 intensity levels in both colors). Tapping a day shows its details. The map can also be navigated with the keyboard.
+- **Goal history**: completed and missed goals leave the active list and go to the History section, with the closing date. They can be **reopened**. On closing, linked tasks are unlinked and the goal loses its highlight; on reopening, the tasks are linked again (the highlight doesn't come back by itself). The form warns when the chosen end date has already passed, because saving will close the goal.
+- **Weekday periodic tasks have an optional start date** ("Starting"), prefilled with the day of creation. Before it, the task doesn't show or count.
+- **The first 3 days count toward the first cycle.** When reaching 3/3, the meter goes on to 3/7 (it used to go back to 0/7). Cycles close every 7 days in a row (day 7, 14, 21…), and no longer at 10, 17, 24….
+- The stats that expanded in the header were removed, because they duplicated the Progress tab.
+- **Removing a task on the Today tab always asks for confirmation**, like on the Tasks tab (before, only priority tasks asked). For priority tasks, the warning reminds that it stops counting for the streak.
+- The text typed in a new task stays there when switching tabs.
 
-**Nova regra de ciclos.** `completesCycle` passa a ser `length % 7 === 0` e `cyclesIn`, `floor(length / 7)`. O total de ciclos já guardado (`streak.totalCycles`) não é recalculado, porque não há histórico confiável para isso; a regra nova vale a partir de agora. Os ciclos da sequência atual e da melhor sequência são derivados do tamanho e mudam automaticamente.
+### Technical decisions
 
-**Formulário de edição compartilhado.** O formulário de editar tarefa saiu de `TaskItem` para `TaskEditor`, usado pela lista do dia e pela aba Tarefas. Como ele é montado com os valores da tarefa, o `reset` do rascunho de agendamento deixou de ser necessário e foi removido. `Kind`, `KIND_LABELS` e `kindOf` foram para `lib/schedule.ts`, para que a lógica de filtro possa usá-los.
+**Navigation.** Four tabs didn't fit in the top selector on 360 px screens, next to the theme button. So navigation became a fixed bottom bar, like in phone apps, within thumb reach. Each item has an icon and a label, a 56 px touch target and `aria-current` on the active tab. The bar respects the iPhone safe area (`env(safe-area-inset-bottom)`), and the content gets bottom space equal to the footer's real height (measured with `ResizeObserver` into the CSS variable `--footer-height`), so it isn't hidden, even with the new task form expanded. The same value becomes `scroll-padding-bottom`, so a focused field scrolls above the footer. The sticky header is measured the same way (`--header-height`) and becomes `scroll-padding-top`. On touch screens (`pointer: coarse`), the navigation bar hides while the new task field is focused and the keyboard is open, to leave room above it; on computers it stays. The keyboard is detected by the `visualViewport` height (pure functions in `lib/viewport.ts`), so the bar comes back as soon as the keyboard closes, even if the field stays focused (Android back button). The new task form stays mounted (only hidden) on tabs without it, so the draft isn't lost when switching tabs. In the header, the streak and theme group doesn't shrink and the pill doesn't wrap; what shrinks is the name and date block, which is truncated. On wide screens the bar stays at the bottom, centered at the same width as the content, which is the simplest and most consistent option. The add task bar appears above it on Today and Tasks. Goals has its own tab (active list and History), and Progress shows only the totals and the heat map. The active tab isn't saved: the app always opens on Today.
 
-**Migração do `localStorage` (v1.2 → v1.3).** A chave continua `nexus:v1`.
-- Dados sem `history` são lidos com histórico vazio.
-- Objetivos sem `reopenedOn` ou `closed` (ou com valor inválido) ficam com `null`. Objetivos já encerrados e ainda com tarefas vinculadas são congelados e desvinculados na primeira execução.
-- Periódicas sem `start` continuam sem ele; uma data de início inválida é removida, sem apagar a tarefa.
-- Registros do histórico são validados (data válida, contagem inteira não negativa, `done` booleano), ordenados por data e sem dias repetidos. Registros inválidos ou de dias ainda não fechados são descartados um a um; um histórico inválido nunca apaga tarefas, objetivos ou a sequência.
-- Há teste com um payload real da v1.2.
+**Daily history (`history`).** Before, there was no record of which days "were done". Now each day closed by the streak evaluation (`rollover`, including the retroactive evaluation of days without opening the app) records `{ day, count, done }`: the date, the number of completions recorded that day and whether it counted for the streak. The record starts empty and only grows from v1.3 on.
 
-### Testes
+**Heat map.**
+- Keyboard navigation with *roving tabindex*: only one day receives Tab. The arrows move one day (up and down) or one week (sideways), Home and End go to the first day and to today, and the selection follows focus. The map uses the `listbox` pattern: each day is an `option` with `aria-selected`, and today has `aria-current="date"`. Before, the days were buttons with `aria-pressed`, which indicates a toggle button and doesn't fit picking one item among many. A `grid` would require rows (`row`), and in the map the weeks are columns. The empty squares (future days) are hidden from assistive technology. Besides that, the description line below the map shows the focused day. That line isn't `aria-live`, because each square's label is already read when it receives focus, so nothing is announced twice. Movement is a tested pure function (`heatmapMove`), which doesn't leave the map or go to future days.
+- It covers 53 weeks, Sunday to Saturday, ending on the current week. Future days are empty.
+- The count comes from the history; on days without history (before v1.3), it comes from the completions record (`completions`).
+- The intensity has 5 levels, proportional to the day with the most completions in the period.
+- The "counted for the streak" red only appears where there is history: old days aren't rebuilt and stay green. Today is red only when the day is already secured (the same preview as the meter). Each day's color comes from a pure function (`heatShade`). The legend shows the green scale ("Less … More") and a red square for "Counted for the streak".
+- On phones, the map scrolls horizontally inside the card and opens showing the current week. The page doesn't scroll horizontally. Month labels start at the first fully visible week (recomputed on scroll and resize), so the first month never appears cut off.
 
-- `progress.test.ts`: mapa de calor, rótulos de mês, descrição do dia e totais.
-- `goals.test.ts`: histórico de objetivos, reabertura e estado do objetivo reaberto.
-- `tasks.test.ts` e `schedule.test.ts`: filtro por tipo e texto, descrição da regra.
-- `streak.test.ts`: gravação do histórico diário e nova regra de ciclos.
-- `storage.test.ts`: migração da v1.2 e validação do histórico.
+**Reopening a goal.**
+- Reopening clears `completedOn` and records `reopenedOn` with today's date.
+- If the end date has already passed, a new end date must be picked, from today on. If it hasn't passed, the goal is reopened with the same end.
+- A reopened goal doesn't complete itself again before the end date, even if all linked tasks are already done. Without this rule, a goal of single tasks already completed would go straight back to history, and new tasks couldn't be linked to it. It can be marked as completed at any time; after the end, with everything done, it counts as completed.
+- Closing date in the history: the day it was marked as completed; for missed goals, the end date; for goals completed automatically, the day of the last linked completion (or the end, if it was reopened).
 
-## v1.2.0 — Objetivos e modo escuro
+**Closing goals: frozen result and unlinked tasks.**
+- Each goal got `closed: { on, state, progress, taskIds } | null`. "Completed" (manual or automatic) and "missed" depend on time and progress, so they aren't events: `closeFinishedGoals(state, today)` detects the goals that became closed, stores the date, the state, the progress at that moment and the ids of the linked tasks, and then unlinks those tasks (`goalId` and `linkedOn` become `null`).
+- It's idempotent and runs on load, when the day turns and after any change in the state (checking a task, completing a goal, editing the end date…).
+- A goal with `closed` always uses the stored values for progress, state, History, totals and the success message; nothing is recomputed. That's why unlinking the tasks doesn't change the result shown.
+- The completions record still stores the goal of each completion.
+- Closed goals don't appear as a link option in the task form.
+- Closing removes the highlight (`featured = false`), so the success message goes back to the default sentence. Reopening doesn't give it back. Saved data with a closed goal highlighted loses the highlight on load.
+- The goal form shows a warning when the chosen end is before today (`endsBeforeToday`): on saving, the goal will be closed and the tasks unlinked.
+- Reopening clears `closed` and relinks, with `linkedOn` = today, the tasks in `taskIds` that still exist and have no goal. A task that was linked to another goal in the meantime isn't taken from it. From then on progress is recomputed normally: single completions already recorded for the goal still count, and recurring ones count from the reopening.
+- Automatic completion (all tasks done before the end) is only frozen when the day turns. On the same day the goal already appears in History, but the tasks stay linked, and unchecking the last task (for example, after an accidental tap) brings it back to the active list. Marking as completed and reaching the end close it right away.
 
-### O que mudou
+**Start date for periodic tasks.** The periodic type got an optional `start?`. Without it (old data) the task applies since always, as before. `appliesOn` only considers days from `start` on, so the day's list, the done-day rule (including the retroactive evaluation), reminders and the goals' expected occurrences follow the date without extra code; in the goal's progress, the effective start is the latest of the goal's start, the link and the task's start. The form reuses the date field of "every X days": the date carries from one mode to the other, a new task comes with today, and it can be cleared ("No date"). On the Tasks tab, the rule shows "starting …" when the date is in the future.
 
-- **Objetivos** com título, data de início e data de fim. Um deles pode ser marcado como **objetivo em destaque**.
-- Objetivos podem ser **reordenados arrastando**, como as tarefas.
-- **Vínculo de tarefas a objetivos** (opcional), no formulário de criar e de editar. A lista do dia mostra o objetivo vinculado discretamente.
-- **Progresso do objetivo** calculado a partir das tarefas vinculadas.
-- **Mensagem de sucesso**: ao concluir o dia, mostra o objetivo em destaque com o progresso e o tempo restante; sem ele, a frase *"Fazer o mínimo todos os dias é melhor que fazer muito e não acabar nada."*
-- **Horário opcional** em tarefas agendadas e periódicas. A tarefa continua aparecendo desde o início do dia; o horário serve para **avisar** com uma notificação do navegador.
-- **Abas Hoje / Objetivos**, para não poluir a tela principal.
-- **Modo escuro** com alternância manual; na primeira visita segue o tema do sistema.
+**New cycle rule.** `completesCycle` becomes `length % 7 === 0` and `cyclesIn`, `floor(length / 7)`. The cycle total already stored (`streak.totalCycles`) isn't recomputed, because there's no reliable history for that; the new rule applies from now on. The cycles of the current streak and of the best streak are derived from the length and change automatically.
 
-### Decisões técnicas
+**Shared edit form.** The task edit form moved from `TaskItem` to `TaskEditor`, used by the day's list and by the Tasks tab. Since it's mounted with the task's values, the `reset` of the scheduling draft was no longer needed and was removed. `Kind`, `KIND_LABELS` and `kindOf` moved to `lib/schedule.ts`, so the filter logic can use them.
 
-**Hábitos foram retirados do escopo.** A primeira versão da v1.2 tinha hábitos como entidade separada. Na prática eles duplicavam o papel das tarefas periódicas, então o vínculo ficou só entre tarefa e objetivo.
+**`localStorage` migration (v1.2 → v1.3).** The key is still `nexus:v1`.
+- Data without `history` is read with an empty history.
+- Goals without `reopenedOn` or `closed` (or with an invalid value) get `null`. Goals already closed and still with linked tasks are frozen and unlinked on the first run.
+- Periodic tasks without `start` stay without it; an invalid start date is removed, without deleting the task.
+- History records are validated (valid date, non-negative integer count, boolean `done`), sorted by date and without repeated days. Invalid records or records of days not yet closed are dropped one by one; an invalid history never deletes tasks, goals or the streak.
+- There's a test with a real v1.2 payload.
 
-**Progresso = ocorrências concluídas ÷ ocorrências previstas no período inteiro.**
-- Periódicas e "a cada X dias": cada dia em que a tarefa vale, entre o início e o fim do objetivo, é uma ocorrência.
-- Normais e agendadas: uma ocorrência cada (agendadas só contam se a data cair até o fim do objetivo).
-- A contagem de uma tarefa recorrente começa no dia em que ela foi vinculada (`linkedOn`), e não no início do objetivo. Vincular no meio do período não gera falhas retroativas. Trocar o objetivo de uma tarefa recomeça a contagem.
-- O progresso considera o período inteiro, então só chega a 100% se tudo for feito até a data de fim.
+### Tests
 
-**Estados do objetivo.**
-- Concluído: todas as ocorrências foram feitas ou o usuário marcou como concluído.
-- Não alcançado: passou da data de fim sem estar concluído.
-- Em andamento: caso contrário.
-- A data de fim pode ser editada para estender o prazo.
+- `progress.test.ts`: heat map, month labels, day description and totals.
+- `goals.test.ts`: goal history, reopening and the state of a reopened goal.
+- `tasks.test.ts` and `schedule.test.ts`: filter by type and text, rule description.
+- `streak.test.ts`: recording the daily history and the new cycle rule.
+- `storage.test.ts`: v1.2 migration and history validation.
 
-**Registro de conclusões (`completions`).** Antes, cada tarefa guardava só a data da última conclusão (`doneOn`), e normais e agendadas concluídas eram removidas na virada do dia. Isso não basta para medir progresso. Agora cada conclusão vira um registro `{ taskId, goalId, day, once }`, adicionado ao marcar e removido ao desmarcar no mesmo dia. O registro sobrevive à remoção da tarefa da lista, o que permite contar tarefas únicas já concluídas. Ele também prepara o histórico da aba de progresso (v1.3).
+## v1.2.0 — Goals and dark mode
 
-**Horário e avisos sem servidor.**
-- O horário (`time`, no formato `HH:MM` local) é opcional e existe só em agendadas e periódicas.
-- O app não tem servidor e não envia dados para fora. Por isso o aviso é agendado no próprio navegador: um timer dispara no próximo horário das tarefas pendentes de hoje.
-- Com isso, o aviso funciona enquanto o app estiver aberto, em primeiro plano ou em outra aba. Com o app fechado não há aviso; isso depende de push com servidor, previsto para a v2.3.
-- A permissão de notificação só é pedida quando o usuário salva uma tarefa com horário.
-- A escolha de quais tarefas avisar e quando (`nextReminderTime`, `remindersAt`) é função pura, testada. Tarefas já concluídas não avisam.
+### What changed
 
-**Service worker mínimo.** No Android, o Chrome só mostra notificações de uma página por meio de um service worker. O `public/sw.js` faz só isso: ao tocar na notificação, foca o app ou o abre. Não há cache offline nem push. Ele é servido sem cache (`Cache-Control: no-cache`), como recomenda o guia de PWA do Next.js, para que atualizações cheguem na hora.
+- **Goals** with a title, a start date and an end date. One of them can be marked as the **featured goal**.
+- Goals can be **reordered by dragging**, like tasks.
+- **Linking tasks to goals** (optional), in the create and edit forms. The day's list shows the linked goal discreetly.
+- **Goal progress** computed from the linked tasks.
+- **Success message**: when the day is completed, it shows the featured goal with its progress and the time left; without one, the sentence *"Doing the minimum every day is better than doing a lot and finishing nothing."*
+- **Optional time** on scheduled and periodic tasks. The task still shows from the start of the day; the time is used to **notify** with a browser notification.
+- **Today / Goals tabs**, to keep the main screen uncluttered.
+- **Dark mode** with a manual toggle; on the first visit it follows the system theme.
 
-**Remoção de objetivo.** As tarefas vinculadas continuam existindo, só perdem o vínculo.
+### Technical decisions
 
-**Migração do `localStorage` (v1.1 → v1.2).** A chave continua `nexus:v1`.
-- Dados sem `goals` e `completions` são lidos com uma lista vazia de objetivos e tarefas sem vínculo.
-- O registro de conclusões começa com as conclusões que já estavam nas tarefas (`doneOn`), para não perder o dia corrente.
-- A sequência e as estatísticas não mudam.
-- Conclusões anteriores à v1.2 não foram guardadas pela versão antiga, então não entram no progresso.
+**Habits were removed from scope.** The first version of v1.2 had habits as a separate entity. In practice they duplicated the role of periodic tasks, so linking stayed only between task and goal.
 
-**Validação ao carregar.**
-- Objetivos e registros de conclusão são validados como as tarefas. Se algum dado for inválido, o estado volta ao inicial, mantendo o comportamento das versões anteriores.
-- Ao carregar, os dados também são deixados coerentes: só um objetivo em destaque e nenhum vínculo para objetivo inexistente.
+**Progress = completed occurrences ÷ expected occurrences over the whole period.**
+- Periodic and "every X days": each day the task applies, between the goal's start and end, is one occurrence.
+- Normal and scheduled: one occurrence each (scheduled tasks only count if the date falls before the goal's end).
+- A recurring task's count starts on the day it was linked (`linkedOn`), not on the goal's start. Linking midway doesn't create retroactive misses. Changing a task's goal restarts the count.
+- Progress considers the whole period, so it only reaches 100% if everything is done by the end date.
 
-**Modo escuro sem "piscar".**
-- Um script inline no `<head>` aplica `data-theme` antes da primeira pintura, como recomenda o guia do Next.js *Preventing flash before hydration*. O script é uma constante do código, sem conteúdo do usuário.
-- A preferência fica em `nexus:theme`. Sem ela, vale `prefers-color-scheme`.
-- O script tem teste: ele é executado com `localStorage` e `matchMedia` simulados e precisa dar o mesmo resultado de `resolveTheme`.
+**Goal states.**
+- Completed: all occurrences were done or the user marked it as completed.
+- Missed: the end date passed without it being completed.
+- In progress: otherwise.
+- The end date can be edited to extend the deadline.
 
-**Paleta escura por variáveis.** Em vez de espalhar `dark:` por todos os componentes, o tema escuro redefine as variáveis de cor do Tailwind (`--color-stone-*`, `--color-white`, `--color-red-*`, `--color-emerald-*`) sob `[data-theme="dark"]`. As ilustrações passaram a usar classes de cor em vez de hexadecimais fixos nos tons neutros.
+**Completions record (`completions`).** Before, each task stored only the date of its last completion (`doneOn`), and completed normal and scheduled tasks were removed when the day turned. That isn't enough to measure progress. Now each completion becomes a record `{ taskId, goalId, day, once }`, added when checking and removed when unchecking on the same day. The record survives the task's removal from the list, which allows counting single tasks already completed. It also prepares the history of the progress tab (v1.3).
 
-**Arrastar para reordenar compartilhado.** A configuração de arrastar (sensores de toque, mouse e teclado, e anúncios para leitor de tela) saiu da lista de tarefas para `SortableList`, usada por tarefas e objetivos. A reordenação em si é uma função pura (`moveById`). Com a ordem manual, o objetivo em destaque não é mais fixado no topo.
+**Time and reminders without a server.**
+- The time (`time`, in local `HH:MM` format) is optional and only exists on scheduled and periodic tasks.
+- The app has no server and doesn't send data out. So the reminder is scheduled in the browser itself: a timer fires at the next time of today's pending tasks.
+- With this, the reminder works while the app is open, in the foreground or in another tab. With the app closed there's no reminder; that depends on push with a server, planned for v2.3.
+- Notification permission is only requested when the user saves a task with a time.
+- Choosing which tasks to notify and when (`nextReminderTime`, `remindersAt`) is a tested pure function. Tasks already done don't notify.
 
-**Componentes compartilhados.** Checkbox redondo, ações de item, botões de formulário, confirmação de remoção e estilos de card foram extraídos para `ui.tsx` e são usados por tarefas e objetivos.
+**Minimal service worker.** On Android, Chrome only shows notifications from a page through a service worker. `public/sw.js` does only that: when the notification is tapped, it focuses the app or opens it. There's no offline cache or push. It's served without cache (`Cache-Control: no-cache`), as the Next.js PWA guide recommends, so updates arrive right away.
 
-**Finais de linha.** O repositório passou a ter `.gitattributes` com `eol=lf`, porque edições no Windows estavam misturando CRLF e LF e gerando diffs falsos.
+**Removing a goal.** Linked tasks keep existing, they only lose the link.
 
-### Testes
+**`localStorage` migration (v1.1 → v1.2).** The key is still `nexus:v1`.
+- Data without `goals` and `completions` is read with an empty list of goals and tasks without links.
+- The completions record starts with the completions that were already on the tasks (`doneOn`), so the current day isn't lost.
+- The streak and the stats don't change.
+- Completions before v1.2 weren't stored by the old version, so they don't count toward progress.
 
-Lógica pura com testes em `node:test`:
-- `goals.test.ts`: progresso, estados, rótulos, destaque, remoção e mensagem de sucesso.
-- `tasks.test.ts`: vínculo e registro de conclusões.
-- `storage.test.ts`: migração e validação.
-- `theme.test.ts`: tema e script inline.
-- `reminders.test.ts` e `dates.test.ts`: próximos avisos e utilitários de horário.
+**Validation on load.**
+- Goals and completion records are validated like tasks. If any data is invalid, the state goes back to the initial one, keeping the behavior of previous versions.
+- On load, the data is also made consistent: only one featured goal and no link to a goal that doesn't exist.
+
+**Dark mode without "flashing".**
+- An inline script in `<head>` applies `data-theme` before the first paint, as recommended by the Next.js guide *Preventing flash before hydration*. The script is a constant in the code, with no user content.
+- The preference is stored in `nexus:theme`. Without it, `prefers-color-scheme` applies.
+- The script is tested: it runs with mocked `localStorage` and `matchMedia` and must give the same result as `resolveTheme`.
+
+**Dark palette through variables.** Instead of spreading `dark:` across every component, the dark theme redefines Tailwind's color variables (`--color-stone-*`, `--color-white`, `--color-red-*`, `--color-emerald-*`) under `[data-theme="dark"]`. The illustrations now use color classes instead of fixed hex values for neutral tones.
+
+**Shared drag to reorder.** The drag setup (touch, mouse and keyboard sensors, and screen reader announcements) moved from the task list to `SortableList`, used by tasks and goals. The reordering itself is a pure function (`moveById`). With manual order, the featured goal is no longer pinned to the top.
+
+**Shared components.** The round checkbox, item actions, form buttons, removal confirmation and card styles were extracted to `ui.tsx` and are used by tasks and goals.
+
+**Line endings.** The repository now has `.gitattributes` with `eol=lf`, because edits on Windows were mixing CRLF and LF and producing false diffs.
+
+### Tests
+
+Pure logic tested with `node:test`:
+- `goals.test.ts`: progress, states, labels, highlight, removal and success message.
+- `tasks.test.ts`: linking and completions record.
+- `storage.test.ts`: migration and validation.
+- `theme.test.ts`: theme and inline script.
+- `reminders.test.ts` and `dates.test.ts`: next reminders and time utilities.

@@ -5,6 +5,7 @@ const pt = {
     support: "Apoie o Nexus · Nexus",
     supportDescription: "O Nexus é gratuito, sem anúncios e feito por um desenvolvedor independente. Veja como apoiar.",
     status: "Status · Nexus",
+    changelog: "Novidades · Nexus",
     description: "Organize as tarefas do dia, acompanhe seus objetivos e mantenha a sequência de dias feitos. Funciona offline e sincroniza entre celular e computador.",
     home: "Nexus · Tarefas, objetivos e sequência diária",
     imageAlt: "Nexus: tarefas, objetivos e sequência diária",
@@ -322,6 +323,8 @@ const pt = {
     deleteFailed: "Não foi possível excluir a conta. Verifique a conexão e tente de novo.",
     deleting: "Excluindo…",
     delete: "Excluir conta",
+    version: (version: string) => `Versão ${version}`,
+    whatsNew: "Ver novidades",
   },
   push: {
     title: "Lembretes",
@@ -333,6 +336,10 @@ const pt = {
     iosInstall: "No iPhone e no iPad, adicione o Nexus à tela de início e abra por lá para ativar os lembretes.",
     unconfigured: "Os lembretes com o app fechado ainda não estão disponíveis no servidor.",
     failed: "Não foi possível ativar os lembretes. Verifique a conexão e tente de novo.",
+  },
+  changelog: {
+    title: "Novidades",
+    current: "Versão atual",
   },
   status: {
     title: "Status do Nexus",

@@ -7,6 +7,7 @@ const es = {
     support: "Apoya Nexus · Nexus",
     supportDescription: "Nexus es gratuito, sin anuncios y hecho por un desarrollador independiente. Mira cómo apoyarlo.",
     status: "Estado · Nexus",
+    changelog: "Novedades · Nexus",
     description: "Organiza las tareas del día, sigue tus objetivos y mantén tu racha diaria. Funciona sin conexión y se sincroniza entre el móvil y el ordenador.",
     home: "Nexus · Tareas, objetivos y rachas diarias",
     imageAlt: "Nexus: tareas, objetivos y rachas diarias",
@@ -325,6 +326,8 @@ const es = {
     deleteFailed: "No se pudo eliminar la cuenta. Revisa la conexión e inténtalo de nuevo.",
     deleting: "Eliminando…",
     delete: "Eliminar cuenta",
+    version: (version: string) => `Versión ${version}`,
+    whatsNew: "Ver novedades",
   },
   push: {
     title: "Recordatorios",
@@ -336,6 +339,10 @@ const es = {
     iosInstall: "En iPhone y iPad, añade Nexus a la pantalla de inicio y ábrelo desde allí para activar los recordatorios.",
     unconfigured: "Los recordatorios con la app cerrada aún no están disponibles en el servidor.",
     failed: "No se pudieron activar los recordatorios. Revisa la conexión e inténtalo de nuevo.",
+  },
+  changelog: {
+    title: "Novedades",
+    current: "Versión actual",
   },
   status: {
     title: "Estado de Nexus",

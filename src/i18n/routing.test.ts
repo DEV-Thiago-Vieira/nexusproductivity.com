@@ -10,10 +10,11 @@ const TABLE: Record<RouteKey, Record<Locale, string>> = {
   privacy: { en: "/privacy", pt: "/privacidade", es: "/privacidad" },
   terms: { en: "/terms", pt: "/termos", es: "/terminos" },
   status: { en: "/status", pt: "/status", es: "/estado" },
+  changelog: { en: "/changelog", pt: "/novidades", es: "/novedades" },
   support: { en: "/support", pt: "/apoiar", es: "/apoyar" },
 };
 
-const FOLDER: Record<RouteKey, string> = { home: "", login: "/login", settings: "/settings", privacy: "/privacy", terms: "/terms", status: "/status", support: "/support" };
+const FOLDER: Record<RouteKey, string> = { home: "", login: "/login", settings: "/settings", privacy: "/privacy", terms: "/terms", status: "/status", support: "/support", changelog: "/changelog" };
 
 const entries = Object.entries(TABLE) as [RouteKey, Record<Locale, string>][];
 
