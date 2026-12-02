@@ -2,6 +2,22 @@
 
 **English** · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
+## v2.1.5 — Tomorrow's summary and hidden history
+
+### What changed
+
+- **Summary of tomorrow's tasks:** at 8 pm, if there are tasks scheduled for the next day, Nexus says how many there are and lists the first three, in time order. It arrives by push with the app closed (with an account and reminders on) and also with the app open.
+- **Hide the goal history:** the History section of the Goals tab has a button to hide or show closed goals. The choice applies to the device.
+- **New column:** `push_subscriptions.locale` (migration `20261203000000_push_subscription_locale`; run `pnpm db:deploy`).
+
+### Technical decisions
+
+**A single rule.** The app and the server use the same functions (`tomorrowScheduled`, `eveSummary`) and the same tag per day, so the phone shows a single notice even when both arrive.
+
+**Device language.** To write the summary, the server now stores the language with the subscription. It is sent again whenever the app opens, and the privacy policy was updated.
+
+**Sent once.** The summary uses the same claim as reminder deliveries, with a fixed id in place of the task id, and is never sent twice on the same day.
+
 ## v2.1.4 — Back to Settings
 
 ### What changed

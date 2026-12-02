@@ -2,6 +2,22 @@
 
 [English](CHANGELOG.md) · [Português](CHANGELOG.pt-BR.md) · **Español**
 
+## v2.1.5 — Resumen de mañana e historial oculto
+
+### Qué cambió
+
+- **Resumen de las tareas de mañana:** a las 20:00, si hay tareas programadas para el día siguiente, Nexus avisa cuántas son y muestra las tres primeras, en orden de hora. Llega por push con la app cerrada (con cuenta y recordatorios activos) y también con la app abierta.
+- **Ocultar el historial de objetivos:** la sección Historial de la pestaña Objetivos tiene un botón para ocultar o mostrar los objetivos cerrados. La elección vale para el dispositivo.
+- **Nueva columna:** `push_subscriptions.locale` (migración `20261203000000_push_subscription_locale`; ejecuta `pnpm db:deploy`).
+
+### Decisiones técnicas
+
+**Una sola regla.** La app y el servidor usan las mismas funciones (`tomorrowScheduled`, `eveSummary`) y la misma etiqueta por día, así que el móvil muestra un único aviso aunque lleguen los dos.
+
+**Idioma del dispositivo.** Para escribir el resumen, el servidor ahora guarda el idioma junto con la suscripción. Se reenvía cada vez que se abre la app, y la política de privacidad se actualizó.
+
+**Envío único.** El resumen usa la misma reserva que las entregas de recordatorios, con un id fijo en lugar del id de la tarea, y nunca se envía dos veces el mismo día.
+
 ## v2.1.4 — Volver a Ajustes
 
 ### Qué cambió
