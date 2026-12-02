@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { useT } from "@/i18n/provider";
+import { isIOS, isStandalone } from "@/shared/lib/platform.ts";
 import { BUTTON } from "./ui";
 
 type BeforeInstallPromptEvent = Event & {
@@ -43,18 +44,6 @@ async function promptInstall(prompt: BeforeInstallPromptEvent | null) {
   const { outcome } = await prompt.userChoice;
   clearDeferred();
   return outcome === "accepted";
-}
-
-function isStandalone() {
-  return (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    (navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIOS() {
-  const ua = navigator.userAgent;
-  return /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
 }
 
 function isMobile() {

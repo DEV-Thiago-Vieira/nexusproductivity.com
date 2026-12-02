@@ -2,7 +2,7 @@ import { DEFAULT_LOCALE, HTML_LANG, isLocale, LOCALES, type Locale } from "./loc
 
 export type RouteKey = "home" | "login" | "settings" | "privacy" | "terms" | "status" | "support";
 
-const ROUTES: readonly RouteKey[] = ["home", "login", "settings", "privacy", "terms", "status", "support"];
+export const ROUTES: readonly RouteKey[] = ["home", "login", "settings", "privacy", "terms", "status", "support"];
 
 const SLUGS: Record<RouteKey, Record<Locale, string>> = {
   home: { en: "", pt: "", es: "" },

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rowsToState, stateToRows } from "./rows.ts";
+import { rowsToState, rowsToTasks, stateToRows } from "./rows.ts";
 import { clone, ID, STATE, TODAY } from "../api/fixtures.ts";
 
 test("estado vira linhas com posição e colunas de agendamento", () => {
@@ -75,4 +75,10 @@ test("linhas corrompidas no banco não viram estado", () => {
   const rows = stateToRows(STATE);
   assert.equal(rowsToState({ ...rows, user: { ...rows.user, streakLastDay: null } }, TODAY), null);
   assert.equal(rowsToState({ ...rows, tasks: [{ ...rows.tasks[0], weekdays: "x" }] }, TODAY), null);
+});
+
+test("linhas de tarefas viram tarefas válidas, descartando as corrompidas", () => {
+  const rows = stateToRows(STATE).tasks;
+  assert.deepEqual(rowsToTasks(rows), STATE.tasks);
+  assert.deepEqual(rowsToTasks([{ ...rows[0], weekdays: "x" }, { ...rows[2], time: "25:00" }, rows[1]]), [STATE.tasks[1]]);
 });

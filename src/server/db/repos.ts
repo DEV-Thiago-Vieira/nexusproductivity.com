@@ -1,15 +1,23 @@
+import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { toDayKey } from "../../shared/lib/dates.ts";
 import type { AccountDeps } from "../api/account.ts";
 import type { CredentialsDeps } from "../auth/credentials.ts";
+import type { DispatchRepo } from "../api/push-dispatch.ts";
+import type { PushRepo } from "../api/push.ts";
 import { db } from "./client.ts";
 import type { RegisterDeps } from "../api/register.ts";
-import { rowsToState, stateToRows } from "./rows.ts";
+import { reclaimDelivery } from "./push-sql.ts";
+import { rowsToState, rowsToTasks, stateToRows, type TaskRow } from "./rows.ts";
 import type { StateRepo } from "../api/state.ts";
 
 const jsonColumn = (value: unknown) => (value === null ? Prisma.DbNull : (value as Prisma.InputJsonValue));
 
-const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002";
+const hasCode = (e: unknown, code: string) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === code;
+
+const isUniqueViolation = (e: unknown) => hasCode(e, "P2002");
+
+const isForeignKeyViolation = (e: unknown) => hasCode(e, "P2003");
 
 export const userRepo: RegisterDeps["users"] & Pick<CredentialsDeps, "findByEmail"> = {
   async create(user) {
@@ -90,4 +98,68 @@ export const stateRepo: StateRepo = {
       },
       { maxWait: 10_000, timeout: 30_000 },
     ),
+};
+
+const MAX_PUSH_DEVICES = 10;
+
+const endpointHash = (endpoint: string) => createHash("sha256").update(endpoint).digest("hex");
+
+export const pushRepo: PushRepo = {
+  async save(userId, { endpoint, ...fields }) {
+    const hash = endpointHash(endpoint);
+    try {
+      await db().pushSubscription.upsert({
+        where: { endpointHash: hash },
+        create: { userId, endpoint, endpointHash: hash, ...fields },
+        update: { userId, ...fields },
+      });
+    } catch (e) {
+      if (isForeignKeyViolation(e)) return false;
+      if (!isUniqueViolation(e)) throw e;
+    }
+    const extra = await db().pushSubscription.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      skip: MAX_PUSH_DEVICES,
+      select: { id: true },
+    });
+    if (extra.length > 0) await db().pushSubscription.deleteMany({ where: { id: { in: extra.map((s) => s.id) } } });
+    return true;
+  },
+  async remove(userId, endpoint) {
+    await db().pushSubscription.deleteMany({ where: { userId, endpointHash: endpointHash(endpoint) } });
+  },
+};
+
+export const dispatchRepo: DispatchRepo = {
+  subscriptions: () =>
+    db().pushSubscription.findMany({ select: { id: true, userId: true, endpoint: true, p256dh: true, auth: true, timeZone: true } }),
+  async tasksFor(userIds, times) {
+    const rows = await db().task.findMany({ where: { userId: { in: userIds }, time: { in: times } } });
+    const byUser = new Map<string, TaskRow[]>(userIds.map((id) => [id, []]));
+    for (const { userId, ...row } of rows) byUser.get(userId)?.push(row);
+    return new Map([...byUser].map(([id, tasks]) => [id, rowsToTasks(tasks)]));
+  },
+  async claim(key, at, staleBefore) {
+    try {
+      await db().pushDelivery.create({ data: { ...key, claimedAt: at } });
+      return true;
+    } catch (e) {
+      if (isForeignKeyViolation(e)) return false;
+      if (!isUniqueViolation(e)) throw e;
+    }
+    return (await db().$executeRaw(reclaimDelivery(key, at, staleBefore))) > 0;
+  },
+  async confirm(key, at) {
+    await db().pushDelivery.updateMany({ where: key, data: { sentAt: at } });
+  },
+  async release(key) {
+    await db().pushDelivery.deleteMany({ where: { ...key, sentAt: null } });
+  },
+  async remove(id) {
+    await db().pushSubscription.deleteMany({ where: { id } });
+  },
+  async prune(before) {
+    await db().pushDelivery.deleteMany({ where: { claimedAt: { lt: before } } });
+  },
 };

@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { signIn, signOut, useSession } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import type { SignInMethods } from "@/server/api/account.ts";
 import { ACCOUNT_DELETE_CONFIRMATION } from "@/shared/lib/account-confirmation.ts";
 import { LOCALE_NAMES } from "@/i18n/dictionaries/index.ts";
 import { HTML_LANG, LOCALES, type Locale } from "@/i18n/locales.ts";
 import { Avatar } from "./account";
 import { forgetAccountOnDevice, readMeta } from "./device-account";
+import { endSession } from "./end-session.ts";
+import { PushSection } from "@/features/reminders/push-section";
 import { switchLocale, useLocale, useLocalePath, useT } from "@/i18n/provider";
 import { GoogleIcon, HeartIcon, LogOutIcon, TrashIcon } from "@/shared/ui/icons";
 import { BackupSection } from "@/features/backup/backup-section";
@@ -259,7 +261,7 @@ function DeleteAccount() {
         body: JSON.stringify({ confirm: ACCOUNT_DELETE_CONFIRMATION }),
       });
       if (!res.ok) throw new Error(String(res.status));
-      await signOut({ redirect: false });
+      await endSession();
       forgetAccountOnDevice(path("home"));
     } catch {
       setError(true);
@@ -314,7 +316,7 @@ function SignOut() {
     setBusy(true);
     setError(false);
     try {
-      await signOut({ redirect: false });
+      await endSession();
       forgetAccountOnDevice(path("home"));
     } catch {
       setError(true);
@@ -344,7 +346,7 @@ export function Settings() {
   const path = useLocalePath();
   const { data: session, status } = useSession();
   const user = status === "authenticated" ? session?.user : null;
-  const { settings: t, common, support, status: { title: statusTitle } } = useT();
+  const { settings: t, common, support, push, status: { title: statusTitle } } = useT();
 
   return (
     <div className="flex flex-1 flex-col">
@@ -374,6 +376,8 @@ export function Settings() {
               </div>
               <GoogleLink />
             </Section>
+
+            <PushSection>{(content) => <Section title={push.title}>{content}</Section>}</PushSection>
 
             <Section title={t.session}>
               <SignOut />

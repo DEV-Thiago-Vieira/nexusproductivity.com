@@ -1,5 +1,5 @@
 import type { DayKey } from "../../shared/lib/dates.ts";
-import { validateState } from "../../shared/lib/storage.ts";
+import { migrateTask, validateState } from "../../shared/lib/storage.ts";
 import type { AppState, Completion, DayRecord, Goal, Task, TaskType } from "../../shared/lib/types.ts";
 
 type UserStateRow = {
@@ -11,7 +11,7 @@ type UserStateRow = {
   showDone: boolean;
 };
 
-type TaskRow = {
+export type TaskRow = {
   id: string;
   position: number;
   text: string;
@@ -135,6 +135,11 @@ const rawGoal = (r: GoalRow) => ({
       ? null
       : { on: r.closedOn, state: r.closedState, progress: { done: r.closedDone, total: r.closedTotal }, taskIds: r.closedTaskIds },
 });
+
+export const rowsToTasks = (rows: TaskRow[]): Task[] =>
+  byPosition(rows)
+    .map((r) => migrateTask(rawTask(r)))
+    .filter((t): t is Task => t !== null);
 
 export function rowsToState(rows: StateRows, today: DayKey): AppState | null {
   const { user } = rows;

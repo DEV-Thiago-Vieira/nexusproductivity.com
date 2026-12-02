@@ -1,0 +1,57 @@
+import { isIOS, isStandalone } from "@/shared/lib/platform.ts";
+import { disablePush, enablePush, fetchPublicKey, pushSupport, refreshPush, settleWithin, type PushManagerLike } from "./push.ts";
+
+const READY_TIMEOUT_MS = 3000;
+
+const fetcher = (url: string, init?: RequestInit) => fetch(url, init);
+
+const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+export function browserPushSupport() {
+  return pushSupport({
+    serviceWorker: "serviceWorker" in navigator,
+    pushManager: "PushManager" in window,
+    notification: "Notification" in window,
+    ios: isIOS(),
+    standalone: isStandalone(),
+  });
+}
+
+async function pushManager(): Promise<PushManagerLike | null> {
+  if (browserPushSupport() !== "supported") return null;
+  const registration = await settleWithin(navigator.serviceWorker.ready, READY_TIMEOUT_MS, null);
+  return (registration?.pushManager as PushManagerLike | undefined) ?? null;
+}
+
+export const loadPublicKey = () => fetchPublicKey(fetcher);
+
+export async function pushEnabledHere() {
+  if (browserPushSupport() !== "supported" || Notification.permission !== "granted") return false;
+  const manager = await pushManager();
+  return Boolean(manager && (await manager.getSubscription().catch(() => null)));
+}
+
+export function requestPermission(): Promise<NotificationPermission> {
+  try {
+    return Promise.resolve(Notification.requestPermission());
+  } catch {
+    return Promise.resolve("denied");
+  }
+}
+
+export async function turnOnPush(publicKey: string, permission: Promise<NotificationPermission>) {
+  const manager = await pushManager();
+  if (!manager) return "failed" as const;
+  return enablePush({ manager, fetch: fetcher, publicKey, timeZone: timeZone(), permission });
+}
+
+export async function turnOffPush() {
+  const manager = await pushManager();
+  if (manager) await disablePush({ manager, fetch: fetcher });
+}
+
+export async function resendPush() {
+  if (!(await pushEnabledHere())) return;
+  const [manager, publicKey] = await Promise.all([pushManager(), loadPublicKey()]);
+  if (manager && publicKey) await refreshPush({ manager, fetch: fetcher, publicKey, timeZone: timeZone() });
+}
