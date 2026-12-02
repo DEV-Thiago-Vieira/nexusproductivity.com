@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { SessionProvider, useSession } from "next-auth/react";
 import { syncServiceWorker } from "@/shared/lib/service-worker.ts";
 import { watchReconnect } from "@/shared/lib/session-recovery.ts";
 import { resendPush } from "@/features/reminders/browser-push.ts";
+import { ReturnTracker } from "./back-link";
 
 function useServiceWorker() {
   useEffect(() => {
@@ -32,6 +33,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <SessionProvider>
       <SessionEffects />
+      <Suspense fallback={null}>
+        <ReturnTracker />
+      </Suspense>
       {children}
     </SessionProvider>
   );
