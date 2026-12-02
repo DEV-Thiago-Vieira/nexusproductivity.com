@@ -138,3 +138,26 @@ test("scheduleOf mantém a data de início da periódica", () => {
   const [t] = addTask([], "1", { text: "x", priority: false, goalId: null, type: "periodic", weekdays: [1], start: D, time: "08:00" }, D);
   assert.deepEqual(scheduleOf(t), { type: "periodic", weekdays: [1], start: D, time: "08:00" });
 });
+
+test("addTask encaixa a tarefa com horário na ordem cronológica", () => {
+  const draft = (text: string, time: string) => ({ text, priority: false, goalId: null, type: "scheduled" as const, date: D, time });
+  let tasks = addTask([], "9", draft("9h", "09:00"), D);
+  tasks = addTask(tasks, "n", { text: "n", priority: false, goalId: null, type: "normal" }, D);
+  tasks = addTask(tasks, "8", draft("8h", "08:00"), D);
+  assert.equal(ids(tasks), "89n");
+});
+
+test("updateTask reposiciona só quando a data ou o horário mudam", () => {
+  const draft = (text: string, time: string) => ({ text, priority: false, goalId: null, type: "scheduled" as const, date: D, time });
+  let tasks = addTask(addTask([], "a", draft("a", "08:00"), D), "b", draft("b", "09:00"), D);
+  tasks = moveTask(tasks, "b", "a");
+  assert.equal(ids(updateTask(tasks, "b", { ...draft("b", "09:00"), text: "novo" }, D)), "ba");
+  assert.equal(ids(updateTask(tasks, "b", draft("b", "07:00"), D)), "ba");
+  assert.equal(ids(updateTask(tasks, "a", draft("a", "10:00"), D)), "ba");
+  assert.equal(ids(updateTask(tasks, "a", draft("a", "06:00"), D)), "ab");
+});
+
+test("updateTask mantém no lugar a tarefa que deixa de ter agenda", () => {
+  const tasks = addTask(addTask([], "a", { text: "a", priority: false, goalId: null, type: "scheduled", date: D, time: "08:00" }, D), "n", { text: "n", priority: false, goalId: null, type: "normal" }, D);
+  assert.equal(ids(updateTask(tasks, "a", { text: "a", priority: false, goalId: null, type: "normal" }, D)), "an");
+});

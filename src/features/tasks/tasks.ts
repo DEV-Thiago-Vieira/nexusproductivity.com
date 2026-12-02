@@ -1,20 +1,25 @@
 import type { DayKey } from "../../shared/lib/dates.ts";
 import { moveById } from "./order.ts";
 import { isRepeating, kindOf, type Kind } from "./schedule.ts";
+import { momentOf, placeTask } from "./timeline.ts";
 import type { AppState, Schedule, Task, TaskDraft } from "../../shared/lib/types.ts";
 
 export function addTask(tasks: Task[], id: string, draft: TaskDraft, today: DayKey): Task[] {
-  return [...tasks, { id, doneOn: null, linkedOn: draft.goalId ? today : null, ...draft }];
+  return placeTask(tasks, { id, doneOn: null, linkedOn: draft.goalId ? today : null, ...draft }, today);
 }
 
 /** Atualiza texto, prioridade e agendamento; trocar o tipo limpa a conclusão. */
 export function updateTask(tasks: Task[], id: string, draft: TaskDraft, today: DayKey): Task[] {
-  return tasks.map((t) => {
-    if (t.id !== id) return t;
-    const linkedOn = draft.goalId === null ? null : draft.goalId === t.goalId ? t.linkedOn : today;
-    return { id: t.id, doneOn: t.type === draft.type ? t.doneOn : null, linkedOn, ...draft };
-  });
+  const current = tasks.find((t) => t.id === id);
+  if (!current) return tasks;
+  const linkedOn = draft.goalId === null ? null : draft.goalId === current.goalId ? current.linkedOn : today;
+  const next: Task = { id, doneOn: current.type === draft.type ? current.doneOn : null, linkedOn, ...draft };
+  const keep = sameSchedule(scheduleOf(current), scheduleOf(next)) || momentOf(next, today) === null;
+  if (keep) return tasks.map((t) => (t.id === id ? next : t));
+  return placeTask(tasks.filter((t) => t.id !== id), next, today);
 }
+
+const sameSchedule = (a: Schedule, b: Schedule) => JSON.stringify(a) === JSON.stringify(b);
 
 export function removeTask(tasks: Task[], id: string): Task[] {
   return tasks.filter((t) => t.id !== id);
