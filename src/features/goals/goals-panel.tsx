@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { addDays, shortDate, type DayKey } from "@/shared/lib/dates.ts";
 import { endsBeforeToday, goalHistory, goalProgress, isValidGoalDraft, progressLabel, statusLabel, timeLabel } from "@/features/goals/goals.ts";
 import type { Locale } from "@/i18n/locales.ts";
@@ -6,6 +6,8 @@ import type { ClosedGoal, Completion, Goal, GoalDraft, GoalProgress, Task } from
 import { useLocale, useT } from "@/i18n/provider";
 import { TargetIcon, TrashIcon } from "@/shared/ui/icons";
 import { DragHandle, SortableList, useSortableRow } from "@/shared/ui/sortable-list";
+import { EyeToggle } from "@/shared/ui/eye-toggle";
+import { historyHidden, setHistoryHidden } from "@/features/goals/history-visibility.ts";
 import { CARD, ConfirmRemove, FormActions, ItemActions, ROW, RoundCheckbox, SMALL_INPUT } from "@/shared/ui/ui";
 
 type Props = {
@@ -28,11 +30,30 @@ const INPUT =
 const period = (start: DayKey, end: DayKey, locale: Locale) =>
   `${shortDate(start, locale, start.slice(0, 4) !== end.slice(0, 4))} → ${shortDate(end, locale, true)}`;
 
+const historyListeners = new Set<() => void>();
+
+const subscribeHistory = (listener: () => void) => {
+  historyListeners.add(listener);
+  return () => {
+    historyListeners.delete(listener);
+  };
+};
+
+function useHistoryHidden(): [boolean, () => void] {
+  const hidden = useSyncExternalStore(subscribeHistory, () => historyHidden(localStorage), () => false);
+  const toggle = () => {
+    setHistoryHidden(localStorage, !hidden);
+    historyListeners.forEach((listener) => listener());
+  };
+  return [hidden, toggle];
+}
+
 export function GoalsPanel({ goals, tasks, completions, today, onAdd, onUpdate, onComplete, onReopen, onRemove, onMove }: Props) {
   const [adding, setAdding] = useState(false);
   const history = goalHistory(goals, tasks, completions, today);
   const closed = new Set(history.map((h) => h.goal.id));
   const active = goals.filter((g) => !closed.has(g.id));
+  const [hidden, toggleHistory] = useHistoryHidden();
   const t = useT();
 
   return (
@@ -86,20 +107,29 @@ export function GoalsPanel({ goals, tasks, completions, today, onAdd, onUpdate, 
       </section>
       {history.length > 0 && (
         <section className="flex flex-col gap-2.5">
-          <h2 className="flex min-h-9 items-center px-1.5 text-[15px] font-bold tracking-tight text-stone-800">{t.goals.history}</h2>
-          <ul className={CARD}>
-            {history.map((item) => (
-              <ClosedGoalItem
-                key={item.goal.id}
-                item={item}
-                tasks={tasks}
-                completions={completions}
-                today={today}
-                onReopen={(end) => onReopen(item.goal.id, end)}
-                onRemove={() => onRemove(item.goal.id)}
-              />
-            ))}
-          </ul>
+          <div className="flex min-h-9 items-center justify-between gap-3 px-1.5">
+            <h2 className="text-[15px] font-bold tracking-tight text-stone-800">{t.goals.history}</h2>
+            <EyeToggle
+              shown={!hidden}
+              label={hidden ? t.goals.showHistory(history.length) : t.goals.hideHistory(history.length)}
+              onToggle={toggleHistory}
+            />
+          </div>
+          {!hidden && (
+            <ul className={CARD}>
+              {history.map((item) => (
+                <ClosedGoalItem
+                  key={item.goal.id}
+                  item={item}
+                  tasks={tasks}
+                  completions={completions}
+                  today={today}
+                  onReopen={(end) => onReopen(item.goal.id, end)}
+                  onRemove={() => onRemove(item.goal.id)}
+                />
+              ))}
+            </ul>
+          )}
         </section>
       )}
     </>

@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { LOCALES, type Locale } from "../../i18n/locales.ts";
 import { canonicalTimeZone } from "../push/due.ts";
 import { error, json, readJson } from "./http.ts";
 
-export type NewSubscription = { endpoint: string; p256dh: string; auth: string; timeZone: string };
+export type NewSubscription = { endpoint: string; p256dh: string; auth: string; timeZone: string; locale?: Locale };
 
 export type PushRepo = {
   save: (userId: string, subscription: NewSubscription) => Promise<boolean>;
@@ -51,6 +52,7 @@ const subscribeSchema = z.object({
     if (zone === null) ctx.addIssue({ code: "custom", message: "invalid time zone" });
     return zone ?? "";
   }),
+  locale: z.enum(LOCALES).optional(),
 });
 
 const unsubscribeSchema = z.object({ endpoint: z.url().max(ENDPOINT_MAX) });
@@ -78,8 +80,9 @@ export function createPushHandlers({ getUserId, publicKey, repo }: PushDeps) {
       if ("response" in input) return input.response;
       const parsed = subscribeSchema.safeParse(input.value);
       if (!parsed.success) return error(400, "invalid subscription");
-      const { endpoint, keys, timeZone } = parsed.data;
-      const saved = await repo.save(input.userId, { endpoint, p256dh: keys.p256dh, auth: keys.auth, timeZone });
+      const { endpoint, keys, timeZone, locale } = parsed.data;
+      const subscription = { endpoint, p256dh: keys.p256dh, auth: keys.auth, timeZone, ...(locale ? { locale } : {}) };
+      const saved = await repo.save(input.userId, subscription);
       return saved ? noContent() : error(401, "unauthorized");
     },
 

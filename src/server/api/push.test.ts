@@ -71,11 +71,17 @@ test("an account that no longer exists gets 401", async () => {
   assert.equal(stored.size, 0);
 });
 
-test("a valid subscription is saved for the session user, with a canonical time zone and no extra fields", async () => {
+test("a valid subscription is saved for the session user, with a canonical time zone, its language and no extra fields", async () => {
   const { stored, post } = setup(A);
   const res = await post(valid({ userId: B, timeZone: "utc", locale: "pt", extra: "x" }));
   assert.equal(res.status, 204);
-  assert.deepEqual(stored.get(ENDPOINT), { userId: A, endpoint: ENDPOINT, p256dh: P256DH, auth: AUTH, timeZone: "UTC" });
+  assert.deepEqual(stored.get(ENDPOINT), { userId: A, endpoint: ENDPOINT, p256dh: P256DH, auth: AUTH, timeZone: "UTC", locale: "pt" });
+});
+
+test("a subscription without a language is saved without changing the stored one", async () => {
+  const { stored, post } = setup(A);
+  assert.equal((await post(valid())).status, 204);
+  assert.equal("locale" in (stored.get(ENDPOINT) ?? {}), false);
 });
 
 test("keys with base64 padding are normalized", async () => {
@@ -121,6 +127,8 @@ test("an invalid subscription returns 400 without saving", async () => {
     valid({ keys: { p256dh: P256DH } }),
     valid({ timeZone: "Marte/Base" }),
     valid({ timeZone: undefined }),
+    valid({ locale: "fr" }),
+    valid({ locale: 1 }),
   ]) {
     const res = await post(body);
     assert.equal(res.status, 400, JSON.stringify(body)?.slice(0, 120));

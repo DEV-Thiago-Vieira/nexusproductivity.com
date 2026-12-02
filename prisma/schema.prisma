@@ -144,6 +144,7 @@ model PushSubscription {
   p256dh       String         @db.VarChar(128)
   auth         String         @db.VarChar(64)
   timeZone     String         @map("time_zone") @db.VarChar(64)
+  locale       String         @default("en") @db.VarChar(2)
   createdAt    DateTime       @default(now()) @map("created_at")
   user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   deliveries   PushDelivery[]

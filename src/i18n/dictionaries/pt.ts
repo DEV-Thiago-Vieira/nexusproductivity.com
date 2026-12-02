@@ -135,6 +135,8 @@ const pt = {
     add: "+ Novo",
     empty: "Um objetivo tem início e fim. Vincule tarefas a ele: o progresso avança quando elas são feitas nos dias previstos.",
     history: "Histórico",
+    hideHistory: (count: number) => `Ocultar histórico (${count})`,
+    showHistory: (count: number) => `Mostrar histórico (${count})`,
     removeDetail: "As tarefas vinculadas continuam, sem vínculo.",
     complete: (title: string) => `Marcar "${title}" como concluído`,
     reopen: "Reabrir",
@@ -336,6 +338,8 @@ const pt = {
     iosInstall: "No iPhone e no iPad, adicione o Nexus à tela de início e abra por lá para ativar os lembretes.",
     unconfigured: "Os lembretes com o app fechado ainda não estão disponíveis no servidor.",
     failed: "Não foi possível ativar os lembretes. Verifique a conexão e tente de novo.",
+    eveTitle: (count: number) => `Amanhã você tem ${count} ${count === 1 ? "tarefa agendada" : "tarefas agendadas"}`,
+    eveMore: (count: number) => `e mais ${count}`,
   },
   changelog: {
     title: "Novidades",

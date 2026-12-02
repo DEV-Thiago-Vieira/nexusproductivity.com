@@ -137,6 +137,8 @@ const es = {
     add: "+ Nuevo",
     empty: "Un objetivo tiene inicio y fin. Vincula tareas a él: el progreso avanza cuando se hacen en los días previstos.",
     history: "Historial",
+    hideHistory: (count: number) => `Ocultar historial (${count})`,
+    showHistory: (count: number) => `Mostrar historial (${count})`,
     removeDetail: "Las tareas vinculadas se mantienen, sin vínculo.",
     complete: (title) => `Marcar "${title}" como completado`,
     reopen: "Reabrir",
@@ -339,6 +341,8 @@ const es = {
     iosInstall: "En iPhone y iPad, añade Nexus a la pantalla de inicio y ábrelo desde allí para activar los recordatorios.",
     unconfigured: "Los recordatorios con la app cerrada aún no están disponibles en el servidor.",
     failed: "No se pudieron activar los recordatorios. Revisa la conexión e inténtalo de nuevo.",
+    eveTitle: (count: number) => `Mañana tienes ${count} ${count === 1 ? "tarea programada" : "tareas programadas"}`,
+    eveMore: (count: number) => `y ${count} más`,
   },
   changelog: {
     title: "Novedades",

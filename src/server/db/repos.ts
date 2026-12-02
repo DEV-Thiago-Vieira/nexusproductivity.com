@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { toDayKey } from "../../shared/lib/dates.ts";
+import { DEFAULT_LOCALE, isLocale } from "../../i18n/locales.ts";
 import type { AccountDeps } from "../api/account.ts";
 import type { CredentialsDeps } from "../auth/credentials.ts";
 import type { DispatchRepo } from "../api/push-dispatch.ts";
@@ -131,15 +132,22 @@ export const pushRepo: PushRepo = {
   },
 };
 
+async function tasksByUser(userIds: string[], where: Prisma.TaskWhereInput) {
+  const rows = await db().task.findMany({ where: { ...where, userId: { in: userIds } } });
+  const byUser = new Map<string, TaskRow[]>(userIds.map((id) => [id, []]));
+  for (const { userId, ...row } of rows) byUser.get(userId)?.push(row);
+  return new Map([...byUser].map(([id, tasks]) => [id, rowsToTasks(tasks)]));
+}
+
 export const dispatchRepo: DispatchRepo = {
-  subscriptions: () =>
-    db().pushSubscription.findMany({ select: { id: true, userId: true, endpoint: true, p256dh: true, auth: true, timeZone: true } }),
-  async tasksFor(userIds, times) {
-    const rows = await db().task.findMany({ where: { userId: { in: userIds }, time: { in: times } } });
-    const byUser = new Map<string, TaskRow[]>(userIds.map((id) => [id, []]));
-    for (const { userId, ...row } of rows) byUser.get(userId)?.push(row);
-    return new Map([...byUser].map(([id, tasks]) => [id, rowsToTasks(tasks)]));
+  async subscriptions() {
+    const rows = await db().pushSubscription.findMany({
+      select: { id: true, userId: true, endpoint: true, p256dh: true, auth: true, timeZone: true, locale: true },
+    });
+    return rows.map((row) => ({ ...row, locale: isLocale(row.locale) ? row.locale : DEFAULT_LOCALE }));
   },
+  tasksFor: (userIds, times) => tasksByUser(userIds, { time: { in: times } }),
+  scheduledFor: (userIds, days) => tasksByUser(userIds, { type: "scheduled", date: { in: days } }),
   async claim(key, at, staleBefore) {
     try {
       await db().pushDelivery.create({ data: { ...key, claimedAt: at } });

@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, HTML_LANG, LOCALES } from "@/i18n/locales.ts";
 import { isIOS, isStandalone } from "@/shared/lib/platform.ts";
 import { disablePush, enablePush, fetchPublicKey, pushSupport, refreshPush, reminderPrompt, settleWithin, type PushManagerLike } from "./push.ts";
 
@@ -8,6 +9,8 @@ const OPT_OUT_KEY = "nexus:push-off";
 const fetcher = (url: string, init?: RequestInit) => fetch(url, init);
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+const locale = () => LOCALES.find((l) => HTML_LANG[l] === document.documentElement.lang) ?? DEFAULT_LOCALE;
 
 export function browserPushSupport() {
   return pushSupport({
@@ -44,7 +47,7 @@ export function requestPermission(): Promise<NotificationPermission> {
 export async function turnOnPush(publicKey: string, permission: Promise<NotificationPermission>) {
   const manager = await pushManager();
   if (!manager) return "failed" as const;
-  return enablePush({ manager, fetch: fetcher, publicKey, timeZone: timeZone(), permission });
+  return enablePush({ manager, fetch: fetcher, publicKey, timeZone: timeZone(), locale: locale(), permission });
 }
 
 export async function turnOffPush() {
@@ -55,7 +58,7 @@ export async function turnOffPush() {
 export async function resendPush() {
   if (!(await pushEnabledHere())) return;
   const [manager, publicKey] = await Promise.all([pushManager(), loadPublicKey()]);
-  if (manager && publicKey) await refreshPush({ manager, fetch: fetcher, publicKey, timeZone: timeZone() });
+  if (manager && publicKey) await refreshPush({ manager, fetch: fetcher, publicKey, timeZone: timeZone(), locale: locale() });
 }
 
 export function pushOptedOut() {

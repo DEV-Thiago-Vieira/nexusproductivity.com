@@ -41,7 +41,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       {
         title: "Notificações",
         body: [
-          "Se você ativar os lembretes com o app fechado, guardamos no servidor a assinatura de notificações deste aparelho (um endereço técnico e as chaves de criptografia criadas pelo navegador) e o fuso horário dele, para enviar cada lembrete na hora certa.",
+          "Se você ativar os lembretes com o app fechado, guardamos no servidor a assinatura de notificações deste aparelho (um endereço técnico e as chaves de criptografia criadas pelo navegador) o fuso horário e o idioma dele, para enviar cada lembrete na hora certa e no seu idioma, inclusive o resumo das 20h com as tarefas agendadas para o dia seguinte.",
           "A entrega passa pelo serviço de notificações do navegador, mantido pelo Google, pela Mozilla, pela Apple ou pela Microsoft. O conteúdo do lembrete vai criptografado e esses serviços não conseguem lê-lo.",
           "Para não repetir um lembrete, o servidor guarda um registro de cada envio, com o identificador da tarefa, o dia e o horário. Esses registros são apagados depois de 2 dias.",
           "Ao desativar os lembretes neste aparelho ou sair da conta, a assinatura é apagada do servidor. Sem conexão, o cancelamento acontece só no aparelho, e o servidor apaga a assinatura na próxima tentativa de envio, quando o serviço de notificações a recusar. Ao excluir a conta, todas as assinaturas dela são apagadas.",
@@ -103,7 +103,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       {
         title: "Notifications",
         body: [
-          "If you turn on reminders with the app closed, we keep this device's notification subscription on the server (a technical address and the encryption keys created by the browser) along with its time zone, so each reminder is sent at the right time.",
+          "If you turn on reminders with the app closed, we keep this device's notification subscription on the server (a technical address and the encryption keys created by the browser) along with its time zone and language, so each reminder is sent at the right time and in your language, including the 8 pm summary of the tasks scheduled for the next day.",
           "Delivery goes through the browser's notification service, run by Google, Mozilla, Apple or Microsoft. The reminder content is encrypted and these services cannot read it.",
           "To avoid repeating a reminder, the server keeps a record of each delivery, with the task identifier, the day and the time. These records are deleted after 2 days.",
           "When you turn off reminders on this device or sign out, the subscription is deleted from the server. Without a connection, the cancellation only happens on the device, and the server deletes the subscription on the next delivery attempt, when the notification service rejects it. When you delete your account, all its subscriptions are deleted.",
@@ -165,7 +165,7 @@ export const PRIVACY: Record<Locale, LegalDoc> = {
       {
         title: "Notificaciones",
         body: [
-          "Si activas los recordatorios con la app cerrada, guardamos en el servidor la suscripción de notificaciones de este dispositivo (una dirección técnica y las claves de cifrado creadas por el navegador) y su zona horaria, para enviar cada recordatorio a la hora correcta.",
+          "Si activas los recordatorios con la app cerrada, guardamos en el servidor la suscripción de notificaciones de este dispositivo (una dirección técnica y las claves de cifrado creadas por el navegador) y su zona horaria e idioma, para enviar cada recordatorio a la hora correcta y en tu idioma, incluido el resumen de las 20:00 con las tareas programadas para el día siguiente.",
           "La entrega pasa por el servicio de notificaciones del navegador, gestionado por Google, Mozilla, Apple o Microsoft. El contenido del recordatorio va cifrado y esos servicios no pueden leerlo.",
           "Para no repetir un recordatorio, el servidor guarda un registro de cada envío, con el identificador de la tarea, el día y la hora. Estos registros se borran después de 2 días.",
           "Al desactivar los recordatorios en este dispositivo o cerrar sesión, la suscripción se borra del servidor. Sin conexión, la cancelación ocurre solo en el dispositivo, y el servidor borra la suscripción en el siguiente intento de envío, cuando el servicio de notificaciones la rechace. Al eliminar la cuenta, se borran todas sus suscripciones.",

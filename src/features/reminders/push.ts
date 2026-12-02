@@ -1,3 +1,5 @@
+import type { Locale } from "../../i18n/locales.ts";
+
 export type PushSupport = "supported" | "ios-install" | "unsupported";
 
 export type PushResult = "enabled" | "denied" | "unconfigured" | "failed";
@@ -18,7 +20,7 @@ export type PushManagerLike = {
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>;
 
-type Sync = { manager: PushManagerLike; fetch: Fetch; publicKey: string; timeZone: string };
+type Sync = { manager: PushManagerLike; fetch: Fetch; publicKey: string; timeZone: string; locale?: Locale };
 
 const KEY_URL = "/api/push/key";
 
@@ -87,7 +89,7 @@ async function currentSubscription({ manager, publicKey }: Sync, create: boolean
 async function send(sync: Sync, subscription: PushSubscriptionLike): Promise<PushResult> {
   const body = subscriptionBody(subscription.toJSON(), sync.timeZone);
   if (!body) return "failed";
-  const res = await sendJson(sync.fetch, "POST", body);
+  const res = await sendJson(sync.fetch, "POST", sync.locale ? { ...body, locale: sync.locale } : body);
   if (res.ok) return "enabled";
   return res.status === 503 ? "unconfigured" : "failed";
 }
