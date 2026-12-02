@@ -337,6 +337,8 @@ const en = {
     iosInstall: "On iPhone and iPad, add Nexus to your Home Screen and open it from there to turn on reminders.",
     unconfigured: "Reminders with the app closed aren't available on the server yet.",
     failed: "Could not turn on reminders. Check your connection and try again.",
+    eveTitle: (count: number) => `Tomorrow you have ${count} scheduled ${count === 1 ? "task" : "tasks"}`,
+    eveMore: (count: number) => `and ${count} more`,
   },
   changelog: {
     title: "What's new",

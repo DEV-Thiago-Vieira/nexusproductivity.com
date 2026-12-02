@@ -336,6 +336,8 @@ const pt = {
     iosInstall: "No iPhone e no iPad, adicione o Nexus à tela de início e abra por lá para ativar os lembretes.",
     unconfigured: "Os lembretes com o app fechado ainda não estão disponíveis no servidor.",
     failed: "Não foi possível ativar os lembretes. Verifique a conexão e tente de novo.",
+    eveTitle: (count: number) => `Amanhã você tem ${count} ${count === 1 ? "tarefa agendada" : "tarefas agendadas"}`,
+    eveMore: (count: number) => `e mais ${count}`,
   },
   changelog: {
     title: "Novidades",

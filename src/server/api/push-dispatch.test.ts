@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { Task } from "../../shared/lib/types.ts";
+import type { Locale } from "../../i18n/locales.ts";
+import { EVE_TASK_ID } from "../../features/reminders/eve.ts";
 import { CLAIM_TTL_MS, createDispatchHandler, DISPATCH_CONCURRENCY, isBearer, type DeliveryKey, type DispatchRepo, type PushPayload, type SendResult, type StoredSubscription } from "./push-dispatch.ts";
 
 const SECRET = "cron-secret-for-tests";
@@ -14,13 +16,14 @@ const MON = "2026-11-30";
 const task = (id: string, text: string, time: string, over: Partial<Task> = {}): Task =>
   ({ id, text, priority: false, type: "periodic", weekdays: [1], time, doneOn: null, goalId: null, linkedOn: null, ...over }) as Task;
 
-const sub = (id: string, userId: string, timeZone: string): StoredSubscription => ({
+const sub = (id: string, userId: string, timeZone: string, locale: Locale = "en"): StoredSubscription => ({
   id,
   userId,
   endpoint: `https://fcm.googleapis.com/fcm/send/${id}`,
   p256dh: "p",
   auth: "a",
   timeZone,
+  locale,
 });
 
 const keyOf = (k: DeliveryKey) => `${k.subscriptionId}|${k.taskId}|${k.day}|${k.time}`;
@@ -29,12 +32,16 @@ type Delivery = { claimedAt: Date; sentAt: Date | null };
 
 function memoryRepo(subs: StoredSubscription[], tasks: Record<string, Task[]>) {
   const deliveries = new Map<string, Delivery>();
-  const state = { subs: [...subs], deliveries, pruned: [] as Date[], asked: [] as { users: string[]; times: string[] }[] };
+  const state = { subs: [...subs], deliveries, pruned: [] as Date[], asked: [] as { users: string[]; times: string[] }[], askedDays: [] as { users: string[]; days: string[] }[] };
   const repo: DispatchRepo = {
     subscriptions: async () => state.subs.map((s) => ({ ...s })),
     tasksFor: async (userIds, times) => {
       state.asked.push({ users: [...userIds].sort(), times: [...times].sort() });
       return new Map(userIds.map((id) => [id, (tasks[id] ?? []).filter((t) => t.type !== "normal" && t.time && times.includes(t.time))]));
+    },
+    scheduledFor: async (userIds, days) => {
+      state.askedDays.push({ users: [...userIds].sort(), days: [...days].sort() });
+      return new Map(userIds.map((id) => [id, (tasks[id] ?? []).filter((t) => t.type === "scheduled" && days.includes(t.date))]));
     },
     claim: async (key, at, staleBefore) => {
       const current = deliveries.get(keyOf(key));
@@ -253,4 +260,47 @@ test("sends with limited concurrency", async () => {
   assert.deepEqual(await (await call()).json(), { sent: 25, failed: 0, removed: 0 });
   assert.equal(sent.length, 25);
   assert.ok(peak > 1 && peak <= DISPATCH_CONCURRENCY, String(peak));
+});
+
+const EVE_AT = new Date("2026-11-30T23:00:00Z");
+
+const eveSetup = () =>
+  setup({
+    subs: [sub("s-a", A, "America/Sao_Paulo", "pt"), sub("s-b", B, "Asia/Tokyo")],
+    tasks: {
+      [A]: [
+        task(T1, "Dentist", "09:30", { type: "scheduled", date: "2026-12-01" } as Partial<Task>),
+        task(T2, "Weekly", "07:00"),
+      ],
+      [B]: [task(T3, "Later", "10:00", { type: "scheduled", date: "2026-12-02" } as Partial<Task>)],
+    },
+    now: EVE_AT,
+  });
+
+test("at 20:00 local time, sends a summary of tomorrow's scheduled tasks in the device language", async () => {
+  const { call, sent, state } = eveSetup();
+  assert.deepEqual(await (await call()).json(), { sent: 1, failed: 0, removed: 0 });
+  assert.deepEqual(sent, [
+    { subscription: "s-a", payload: { title: "Amanhã você tem 1 tarefa agendada", body: "09:30 Dentist", tag: "eve:2026-11-30", url: "/" } },
+  ]);
+  assert.deepEqual(confirmed(state), [`s-a|${EVE_TASK_ID}|2026-11-30|20:00`]);
+});
+
+test("the summary is sent once and only asks for tomorrow's tasks of those at 20:00", async () => {
+  const { call, sent, state, setNow } = eveSetup();
+  await call();
+  setNow(new Date(EVE_AT.getTime() + 2 * 60_000));
+  await call();
+  assert.equal(sent.length, 1);
+  assert.deepEqual(state.askedDays[0], { users: [A], days: ["2026-12-01"] });
+});
+
+test("without scheduled tasks tomorrow, nothing is sent and outside 20:00 tomorrow is not queried", async () => {
+  const { call, sent, state } = setup({ now: EVE_AT, subs: [sub("s-a", A, "America/Sao_Paulo")], tasks: { [A]: [] } });
+  await call();
+  assert.equal(sent.length, 0);
+  const morning = setup({ subs: [sub("s-a", A, "America/Sao_Paulo")] });
+  await morning.call();
+  assert.deepEqual(morning.state.askedDays, []);
+  assert.equal(state.askedDays.length, 1);
 });

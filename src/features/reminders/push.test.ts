@@ -136,12 +136,12 @@ test("enablePush replaces a subscription made with another key", async () => {
   assert.deepEqual(log, ["unsubscribe https://push.test/old", "subscribe 4,1,2"]);
 });
 
-test("refreshPush resends the existing subscription with the current time zone", async () => {
+test("refreshPush resends the existing subscription with the current time zone and language", async () => {
   const { fetch, sent } = fakeFetch();
   const { manager, log } = fakeManager({ endpoint: "https://push.test/a", key: KEY });
-  assert.equal(await refreshPush({ manager, fetch, publicKey: KEY, timeZone: "Europe/Lisbon" }), "enabled");
+  assert.equal(await refreshPush({ manager, fetch, publicKey: KEY, timeZone: "Europe/Lisbon", locale: "es" }), "enabled");
   assert.deepEqual(log, []);
-  assert.deepEqual(sent, [{ url: "/api/push/subscribe", method: "POST", body: { endpoint: "https://push.test/a", keys: { p256dh: "p", auth: "a" }, timeZone: "Europe/Lisbon" } }]);
+  assert.deepEqual(sent, [{ url: "/api/push/subscribe", method: "POST", body: { endpoint: "https://push.test/a", keys: { p256dh: "p", auth: "a" }, timeZone: "Europe/Lisbon", locale: "es" } }]);
 });
 
 test("refreshPush subscribes again when the server key changed", async () => {

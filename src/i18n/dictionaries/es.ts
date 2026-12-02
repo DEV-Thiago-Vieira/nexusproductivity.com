@@ -339,6 +339,8 @@ const es = {
     iosInstall: "En iPhone y iPad, añade Nexus a la pantalla de inicio y ábrelo desde allí para activar los recordatorios.",
     unconfigured: "Los recordatorios con la app cerrada aún no están disponibles en el servidor.",
     failed: "No se pudieron activar los recordatorios. Revisa la conexión e inténtalo de nuevo.",
+    eveTitle: (count: number) => `Mañana tienes ${count} ${count === 1 ? "tarea programada" : "tareas programadas"}`,
+    eveMore: (count: number) => `y ${count} más`,
   },
   changelog: {
     title: "Novedades",

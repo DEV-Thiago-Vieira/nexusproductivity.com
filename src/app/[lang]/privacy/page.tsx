@@ -14,5 +14,5 @@ export default async function PrivacyPage({ params }: PageProps<"/[lang]/privacy
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const related = { route: "terms", text: getDictionary(lang).common.terms } as const;
-  return <LegalPage doc={PRIVACY[lang]} locale={lang} updated="2026-12-01" related={related} />;
+  return <LegalPage doc={PRIVACY[lang]} locale={lang} updated="2026-12-02" related={related} />;
 }
