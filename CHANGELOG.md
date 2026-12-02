@@ -2,6 +2,20 @@
 
 **English** · [Português](CHANGELOG.pt-BR.md) · [Español](CHANGELOG.es.md)
 
+## v2.1.3 — Version and what's new in the app
+
+### What changed
+
+- **Version in Settings:** the App section shows the installed version, with a "See what's new" link.
+- **What's new page** (`/changelog`) with the release history in the user's language, also available offline.
+- **Changelog in three languages:** English, Portuguese and Spanish.
+
+### Technical decisions
+
+**A single source.** The page is generated at build time from the `CHANGELOG*.md` files, with no duplicated text. A test makes sure the three files have the same versions and start with the version in `package.json`.
+
+**No external links.** What's new opens inside the app, which still doesn't send the user or any data to other services.
+
 ## v2.1.2 — Past dates, round icon and Google picture
 
 ### What changed

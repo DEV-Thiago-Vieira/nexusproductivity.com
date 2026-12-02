@@ -2,6 +2,20 @@
 
 [English](CHANGELOG.md) · [Português](CHANGELOG.pt-BR.md) · **Español**
 
+## v2.1.3 — Versión y novedades en la app
+
+### Qué cambió
+
+- **Versión en Ajustes:** la sección App muestra la versión instalada, con un enlace "Ver novedades".
+- **Página de novedades** (`/novedades`) con el historial de versiones en el idioma del usuario, también disponible sin conexión.
+- **Changelog en tres idiomas:** inglés, portugués y español.
+
+### Decisiones técnicas
+
+**Una sola fuente.** La página se genera en el build a partir de los archivos `CHANGELOG*.md`, sin texto duplicado. Una prueba garantiza que los tres archivos tienen las mismas versiones y empiezan por la versión del `package.json`.
+
+**Sin enlaces externos.** Las novedades se abren dentro de la app, que sigue sin enviar al usuario ni datos a otros servicios.
+
 ## v2.1.2 — Fechas pasadas, icono redondo y foto de Google
 
 ### Qué cambió
