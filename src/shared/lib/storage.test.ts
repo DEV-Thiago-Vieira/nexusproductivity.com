@@ -6,7 +6,6 @@ import { rollover } from "../../features/progress/streak.ts";
 
 const TODAY = "2026-01-10";
 
-/** Dados salvos pela v1.0 (recorrentes diárias). */
 const V1 = JSON.stringify({
   tasks: [
     { id: "r1", text: "Ler", type: "recurring", doneOn: "2026-01-09" },
@@ -17,7 +16,7 @@ const V1 = JSON.stringify({
   showDone: false,
 });
 
-test("migração: recorrentes viram periódicas prioritárias de todos os dias, sem perder nada", () => {
+test("migration: recurring tasks become daily priority periodic tasks, losing nothing", () => {
   const s = parseState(V1, TODAY);
   assert.deepEqual(s.tasks, [
     { id: "r1", text: "Ler", priority: true, type: "periodic", weekdays: [0, 1, 2, 3, 4, 5, 6], doneOn: "2026-01-09", goalId: null, linkedOn: null },
@@ -28,15 +27,15 @@ test("migração: recorrentes viram periódicas prioritárias de todos os dias, 
   assert.equal(s.showDone, false);
 });
 
-test("migração: sequência atual continua com a regra nova", () => {
+test("migration: the current streak continues under the new rule", () => {
   const done = JSON.parse(V1);
-  done.tasks[2].doneOn = "2026-01-09"; // todas as recorrentes feitas no último dia
+  done.tasks[2].doneOn = "2026-01-09";
   const s = rollover(parseState(JSON.stringify(done), TODAY), TODAY);
   assert.equal(s.streak.length, 6);
   assert.equal(s.streak.completedDays, 15);
 });
 
-test("migração: dados da primeira versão sem best/completedDays", () => {
+test("migration: first-version data without best/completedDays", () => {
   const raw = JSON.stringify({
     tasks: [{ id: "r", text: "r", type: "recurring", doneOn: null }],
     streak: { length: 2, totalCycles: 0, lastDay: "2026-01-09" },
@@ -47,7 +46,7 @@ test("migração: dados da primeira versão sem best/completedDays", () => {
   assert.equal(s.showDone, true);
 });
 
-test("migração: tarefas sem prioridade (v1.1) — periódicas viram prioritárias, as demais não", () => {
+test("migration: tasks without priority (v1.1), periodic ones become priority and the rest do not", () => {
   const p = migrateTask({ id: "p", text: "p", type: "periodic", weekdays: [1], doneOn: null });
   const s = migrateTask({ id: "s", text: "s", type: "scheduled", date: TODAY, doneOn: null });
   const n = migrateTask({ id: "n", text: "n", type: "normal", doneOn: null });
@@ -56,7 +55,7 @@ test("migração: tarefas sem prioridade (v1.1) — periódicas viram prioritár
   assert.equal(n?.priority, false);
 });
 
-test("migração da v1.1: sem objetivos, tarefas sem vínculo, conclusões de hoje registradas, sequência mantida", () => {
+test("v1.1 migration: no goals, unlinked tasks, today's completions recorded, streak kept", () => {
   const v11 = {
     tasks: [
       { id: "p", text: "p", priority: true, type: "periodic", weekdays: [1], doneOn: "2026-01-09" },
@@ -83,7 +82,7 @@ test("migração da v1.1: sem objetivos, tarefas sem vínculo, conclusões de ho
   assert.deepEqual(s.streak, v11.streak);
 });
 
-test("vínculo para objetivo inexistente é limpo ao carregar", () => {
+test("a link to a missing goal is cleared on load", () => {
   const raw = JSON.stringify({
     tasks: [
       { id: "a", text: "a", priority: false, type: "normal", doneOn: null, goalId: "sumiu", linkedOn: TODAY },
@@ -103,7 +102,7 @@ test("vínculo para objetivo inexistente é limpo ao carregar", () => {
   );
 });
 
-test("mais de um objetivo em destaque salvo: mantém só o primeiro", () => {
+test("more than one saved featured goal: only the first is kept", () => {
   const g = (id: string) => ({ id, title: id, start: TODAY, end: TODAY, featured: true, completedOn: null });
   const raw = JSON.stringify({
     tasks: [],
@@ -124,7 +123,7 @@ const V12 = JSON.stringify({
     { id: "n", text: "Mercado", priority: false, type: "normal", doneOn: null, goalId: "g", linkedOn: "2026-01-05" },
   ],
   goals: [
-    { id: "g", title: "Hábito de leitura", start: "2026-01-01", end: "2026-03-31", featured: true, completedOn: null },
+    { id: "g", title: "Reading habit", start: "2026-01-01", end: "2026-03-31", featured: true, completedOn: null },
     { id: "h", title: "Curso", start: "2025-10-01", end: "2025-12-31", featured: false, completedOn: "2025-12-20" },
   ],
   completions: [
@@ -136,7 +135,7 @@ const V12 = JSON.stringify({
   showDone: false,
 });
 
-test("migração da v1.2: tudo é mantido e o histórico diário começa vazio", () => {
+test("v1.2 migration: everything is kept and the daily history starts empty", () => {
   const before = JSON.parse(V12);
   const s = parseState(V12, TODAY);
   assert.deepEqual(s.tasks, before.tasks);
@@ -150,13 +149,13 @@ test("migração da v1.2: tudo é mantido e o histórico diário começa vazio",
   );
 });
 
-test("migração da v1.2: a primeira virada já grava o histórico do dia fechado", () => {
+test("v1.2 migration: the first rollover already records the closed day's history", () => {
   const s = rollover(parseState(V12, TODAY), TODAY);
   assert.deepEqual(s.history, [{ day: "2026-01-09", count: 1, done: true }]);
   assert.equal(s.streak.length, 4);
 });
 
-test("histórico diário: valida cada dia, ordena e remove dias repetidos", () => {
+test("daily history: validates each day, sorts and removes duplicate days", () => {
   assert.deepEqual(migrateDayRecord({ day: TODAY, count: 2, done: true }), { day: TODAY, count: 2, done: true });
   assert.equal(migrateDayRecord({ day: "x", count: 2, done: true }), null);
   assert.equal(migrateDayRecord({ day: TODAY, count: -1, done: true }), null);
@@ -174,7 +173,7 @@ test("histórico diário: valida cada dia, ordena e remove dias repetidos", () =
   ]);
 });
 
-test("histórico diário inválido é descartado sem perder tarefas, objetivos e sequência", () => {
+test("an invalid daily history is dropped without losing tasks, goals or streak", () => {
   const before = JSON.parse(V12);
   const keep = (history: unknown) => {
     const s = parseState(JSON.stringify({ ...before, history }), TODAY);
@@ -192,7 +191,7 @@ test("histórico diário inválido é descartado sem perder tarefas, objetivos e
   );
 });
 
-test("histórico diário: ignora dias ainda não fechados", () => {
+test("daily history: ignores days not yet closed", () => {
   const before = JSON.parse(V12);
   const history = [
     { day: "2026-01-08", count: 1, done: true },
@@ -207,13 +206,13 @@ test("histórico diário: ignora dias ainda não fechados", () => {
   ]);
 });
 
-test("objetivo com data de reabertura inválida é mantido, sem a data", () => {
+test("a goal with an invalid reopening date is kept, without the date", () => {
   const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: null, reopenedOn: null, closed: null };
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: "x" }), g);
   assert.deepEqual(migrateGoal({ ...g, reopenedOn: 5 }), g);
 });
 
-test("formato novo é lido como está", () => {
+test("the new format is read as is", () => {
   const state = {
     tasks: [
       { id: "p", text: "p", priority: false, type: "periodic", weekdays: [1, 3, 5], doneOn: null, goalId: null, linkedOn: null },
@@ -235,14 +234,14 @@ test("formato novo é lido como está", () => {
   assert.deepEqual(parseState(JSON.stringify(state), TODAY), state);
 });
 
-test("dados inválidos voltam ao estado inicial", () => {
+test("invalid data falls back to the initial state", () => {
   const empty = initialState(TODAY);
   assert.deepEqual(parseState(null, TODAY), empty);
   assert.deepEqual(parseState("{", TODAY), empty);
   assert.deepEqual(parseState(JSON.stringify({ tasks: [], streak: { length: 0 } }), TODAY), empty);
   assert.equal(migrateTask({ id: "x", text: "x", type: "periodic", weekdays: [], doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "periodic", weekdays: [7], doneOn: null }), null);
-  assert.equal(migrateTask({ id: "x", text: "x", type: "scheduled", date: "amanhã", doneOn: null }), null);
+  assert.equal(migrateTask({ id: "x", text: "x", type: "scheduled", date: "tomorrow", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "outro", doneOn: null }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "normal", doneOn: 5 }), null);
   assert.equal(migrateTask({ id: "x", text: "x", type: "normal", priority: "sim", doneOn: null }), null);
@@ -270,7 +269,7 @@ test("dados inválidos voltam ao estado inicial", () => {
   assert.deepEqual(parseState(JSON.stringify({ ...base, completions: [{}] }), TODAY), empty);
 });
 
-test("resultado congelado do objetivo: validado ao carregar; inválido vira null sem derrubar o app", () => {
+test("frozen goal result: validated on load; invalid becomes null without breaking the app", () => {
   const g = { id: "g", title: "t", start: TODAY, end: TODAY, featured: false, completedOn: TODAY, reopenedOn: null, closed: null };
   const closed = { on: TODAY, state: "missed", progress: { done: 1, total: 2 }, taskIds: ["a"] };
   assert.deepEqual(migrateGoal({ ...g, closed }), { ...g, closed });
@@ -289,7 +288,7 @@ test("resultado congelado do objetivo: validado ao carregar; inválido vira null
   }
 });
 
-test("migração: objetivo já encerrado é congelado e desvinculado na primeira execução", () => {
+test("migration: an already closed goal is frozen and unlinked on the first run", () => {
   const data = JSON.parse(V12);
   data.tasks[1].goalId = "h";
   data.tasks[1].linkedOn = "2025-10-01";
@@ -309,17 +308,17 @@ test("migração: objetivo já encerrado é congelado e desvinculado na primeira
   assert.deepEqual(s.completions, data.completions);
 });
 
-test("migração: periódica sem data de início continua valendo desde sempre; data inválida é removida", () => {
+test("migration: a periodic task without a start date keeps applying always; an invalid date is removed", () => {
   const base = { id: "p", text: "p", priority: true, type: "periodic", weekdays: [1], doneOn: null, goalId: null, linkedOn: null };
   const old = migrateTask(base);
   assert.deepEqual(old, base);
   assert.equal(old && "start" in old, false);
   assert.deepEqual(migrateTask({ ...base, start: TODAY }), { ...base, start: TODAY });
-  assert.deepEqual(migrateTask({ ...base, start: "amanhã" }), base);
+  assert.deepEqual(migrateTask({ ...base, start: "tomorrow" }), base);
   assert.deepEqual(parseState(V12, TODAY).tasks[0], JSON.parse(V12).tasks[0]);
 });
 
-test("migração: objetivo já encerrado em destaque perde o destaque ao carregar", () => {
+test("migration: an already closed featured goal loses the feature on load", () => {
   const data = JSON.parse(V12);
   const closed = { on: "2025-12-20", state: "done", progress: { done: 0, total: 0 }, taskIds: [] };
   data.goals = [
@@ -335,12 +334,12 @@ test("migração: objetivo já encerrado em destaque perde o destaque ao carrega
   );
 });
 
-test("validateState: aceita o objeto já lido e devolve o mesmo resultado de parseState", () => {
+test("validateState: accepts the parsed object and returns the same result as parseState", () => {
   const data = JSON.parse(V12);
   assert.deepEqual(validateState(data, TODAY), parseState(V12, TODAY));
 });
 
-test("validateState: valor inválido devolve null em vez do estado inicial", () => {
+test("validateState: an invalid value returns null instead of the initial state", () => {
   for (const bad of [null, undefined, "x", 3, [], {}, { tasks: [], streak: { length: 0 } }, { ...JSON.parse(V12), goals: "x" }]) {
     assert.equal(validateState(bad, TODAY), null);
   }

@@ -2,14 +2,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { nextTheme, parseTheme, resolveTheme, THEME_KEY, themeScript } from "./theme.ts";
 
-test("parseTheme aceita só light ou dark", () => {
+test("parseTheme accepts only light or dark", () => {
   assert.equal(parseTheme("light"), "light");
   assert.equal(parseTheme("dark"), "dark");
   assert.equal(parseTheme("blue"), null);
   assert.equal(parseTheme(null), null);
 });
 
-test("resolveTheme: preferência salva vence; sem ela, segue o sistema", () => {
+test("resolveTheme: the saved preference wins; without it, the system is followed", () => {
   assert.equal(resolveTheme("light", true), "light");
   assert.equal(resolveTheme("dark", false), "dark");
   assert.equal(resolveTheme(null, true), "dark");
@@ -17,7 +17,7 @@ test("resolveTheme: preferência salva vence; sem ela, segue o sistema", () => {
   assert.equal(resolveTheme("lixo", true), "dark");
 });
 
-test("nextTheme alterna", () => {
+test("nextTheme toggles", () => {
   assert.equal(nextTheme("light"), "dark");
   assert.equal(nextTheme("dark"), "light");
 });
@@ -36,7 +36,7 @@ const runScript = (saved: string | null, systemDark: boolean, storageFails = fal
   return attrs["data-theme"];
 };
 
-test("themeScript aplica o mesmo tema que resolveTheme antes da página aparecer", () => {
+test("themeScript applies the same theme as resolveTheme before the page shows", () => {
   assert.equal(runScript("dark", false), "dark");
   assert.equal(runScript("light", true), "light");
   assert.equal(runScript(null, true), "dark");

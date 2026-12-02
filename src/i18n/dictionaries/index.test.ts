@@ -12,12 +12,12 @@ const shape = (value: unknown): unknown => {
   return typeof value;
 };
 
-test("getDictionary: cada idioma tem as mesmas chaves, listas e funções do português", () => {
+test("getDictionary: every language has the same keys, lists and functions as Portuguese", () => {
   const reference = shape(getDictionary("pt"));
   for (const locale of LOCALES) assert.deepEqual(shape(getDictionary(locale)), reference, locale);
 });
 
-test("getDictionary: devolve o texto de cada idioma", () => {
+test("getDictionary: returns each language's text", () => {
   assert.equal(getDictionary("pt").nav.today, "Hoje");
   assert.equal(getDictionary("en").nav.today, "Today");
   assert.equal(getDictionary("es").nav.today, "Hoy");
@@ -25,7 +25,7 @@ test("getDictionary: devolve o texto de cada idioma", () => {
   assert.equal(getDictionary("es").common.days(2), "2 días");
 });
 
-test("nenhum texto fica vazio", () => {
+test("no text is empty", () => {
   const empty = (value: unknown, path: string): string[] => {
     if (typeof value === "string") return value.trim() === "" ? [path] : [];
     if (typeof value === "object" && value !== null) return Object.entries(value).flatMap(([k, v]) => empty(v, `${path}.${k}`));
@@ -34,10 +34,10 @@ test("nenhum texto fica vazio", () => {
   for (const locale of LOCALES) assert.deepEqual(empty(getDictionary(locale), locale), []);
 });
 
-test("LOCALE_NAMES: cada idioma no próprio idioma", () => {
+test("LOCALE_NAMES: each language in its own language", () => {
   assert.deepEqual(LOCALE_NAMES, { en: "English", pt: "Português", es: "Español" });
 });
 
-test("localeCookie: grava o idioma por um ano em todo o site", () => {
+test("localeCookie: stores the language for a year across the site", () => {
   assert.equal(localeCookie("es"), "NEXUS_LOCALE=es; path=/; max-age=31536000; SameSite=Lax");
 });

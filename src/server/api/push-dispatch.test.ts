@@ -68,7 +68,7 @@ type Sent = { subscription: string; payload: PushPayload };
 function setup({
   subs = [sub("s-a", A, "America/Sao_Paulo"), sub("s-b", B, "Asia/Tokyo")],
   tasks = {
-    [A]: [task(T1, "Remédio", "08:00"), task(T2, "Feita", "08:00", { doneOn: MON })],
+    [A]: [task(T1, "Medicine", "08:00"), task(T2, "Done", "08:00", { doneOn: MON })],
     [B]: [task(T3, "Treino", "20:00")],
   } as Record<string, Task[]>,
   secret = SECRET as string | null,
@@ -95,14 +95,14 @@ function setup({
   return { call, sent, state, setNow: (d: Date) => (clock = d) };
 }
 
-test("isBearer compara o segredo inteiro", () => {
+test("isBearer compares the whole secret", () => {
   assert.equal(isBearer(`Bearer ${SECRET}`, SECRET), true);
   for (const bad of [null, "", SECRET, `Bearer ${SECRET}x`, `Bearer ${SECRET.slice(0, -1)}`, `bearer ${SECRET}`, `Bearer  ${SECRET}`]) {
     assert.equal(isBearer(bad, SECRET), false, String(bad));
   }
 });
 
-test("sem CRON_SECRET configurado: 503 e nada é enviado", async () => {
+test("without CRON_SECRET: 503 and nothing is sent", async () => {
   for (const secret of [null, "", "   "]) {
     const { call, sent } = setup({ secret });
     assert.equal((await call(`Bearer ${secret}`)).status, 503);
@@ -110,20 +110,20 @@ test("sem CRON_SECRET configurado: 503 e nada é enviado", async () => {
   }
 });
 
-test("segredo ausente ou errado: 401 e nada é enviado", async () => {
+test("missing or wrong secret: 401 and nothing is sent", async () => {
   const { call, sent, state } = setup();
   for (const auth of [null, "Bearer errado", SECRET, `Basic ${SECRET}`]) assert.equal((await call(auth)).status, 401);
   assert.equal(sent.length, 0);
   assert.equal(state.deliveries.size, 0);
 });
 
-test("sem chaves VAPID: 503 mesmo com o segredo certo", async () => {
+test("without VAPID keys: 503 even with the right secret", async () => {
   const { call, sent } = setup({ configured: false });
   assert.equal((await call()).status, 503);
   assert.equal(sent.length, 0);
 });
 
-test("envia a cada assinatura só as tarefas do próprio usuário, no fuso dele", async () => {
+test("each subscription gets only its own user's tasks, in that user's time zone", async () => {
   const { call, sent, state } = setup();
   const res = await call();
   assert.equal(res.status, 200);
@@ -132,20 +132,20 @@ test("envia a cada assinatura só as tarefas do próprio usuário, no fuso dele"
   assert.deepEqual(
     [...sent].sort((x, y) => x.subscription.localeCompare(y.subscription)),
     [
-      { subscription: "s-a", payload: { title: "Remédio", body: "Nexus · 08:00", tag: `${T1}:08:00`, url: "/" } },
+      { subscription: "s-a", payload: { title: "Medicine", body: "Nexus · 08:00", tag: `${T1}:08:00`, url: "/" } },
       { subscription: "s-b", payload: { title: "Treino", body: "Nexus · 20:00", tag: `${T3}:20:00`, url: "/" } },
     ],
   );
   assert.deepEqual(confirmed(state), [`s-a|${T1}|${MON}|08:00`, `s-b|${T3}|${MON}|20:00`]);
 });
 
-test("aceita POST além de GET", async () => {
+test("accepts POST as well as GET", async () => {
   const { call, sent } = setup();
   assert.equal((await call(`Bearer ${SECRET}`, "POST")).status, 200);
   assert.equal(sent.length, 2);
 });
 
-test("cron atrasado ainda entrega dentro da janela de tolerância, e não fora dela", async () => {
+test("a late cron still delivers within the tolerance window, and not outside it", async () => {
   const late = setup({ now: new Date("2026-11-30T11:04:59Z") });
   await late.call();
   assert.equal(late.sent.length, 2);
@@ -154,7 +154,7 @@ test("cron atrasado ainda entrega dentro da janela de tolerância, e não fora d
   assert.equal(tooLate.sent.length, 0);
 });
 
-test("o mesmo lembrete não é entregue duas vezes à mesma assinatura", async () => {
+test("the same reminder is never delivered twice to the same subscription", async () => {
   const { call, sent, setNow } = setup();
   await call();
   setNow(new Date("2026-11-30T11:03:00Z"));
@@ -163,13 +163,13 @@ test("o mesmo lembrete não é entregue duas vezes à mesma assinatura", async (
   assert.equal(sent.length, 2);
 });
 
-test("cada aparelho do usuário recebe o seu", async () => {
+test("each of the user's devices gets its own", async () => {
   const { call, sent } = setup({ subs: [sub("s-a", A, "America/Sao_Paulo"), sub("s-a2", A, "America/Sao_Paulo")] });
   await call();
   assert.deepEqual(sent.map((s) => s.subscription).sort(), ["s-a", "s-a2"]);
 });
 
-test("assinatura recusada de vez pelo serviço é apagada", async () => {
+test("a subscription permanently rejected by the service is deleted", async () => {
   const { call, state } = setup({ result: (id) => (id === "s-a" ? "gone" : "sent") });
   const res = await call();
   assert.deepEqual(await res.json(), { sent: 1, failed: 0, removed: 1 });
@@ -180,7 +180,7 @@ test("assinatura recusada de vez pelo serviço é apagada", async () => {
   assert.deepEqual(confirmed(state), [`s-b|${T3}|${MON}|20:00`]);
 });
 
-test("falha temporária libera o lembrete para a próxima rodada", async () => {
+test("a temporary failure releases the reminder for the next run", async () => {
   let fail = true;
   const { call, sent, state, setNow } = setup({ result: (id) => (fail && id === "s-a" ? "failed" : "sent") });
   assert.deepEqual(await (await call()).json(), { sent: 1, failed: 1, removed: 0 });
@@ -191,7 +191,7 @@ test("falha temporária libera o lembrete para a próxima rodada", async () => {
   assert.equal(sent.length, 3);
 });
 
-test("fuso inválido guardado não derruba as outras assinaturas", async () => {
+test("a stored invalid time zone does not break other subscriptions", async () => {
   const { call, sent } = setup({ subs: [sub("s-x", A, "Marte/Base"), sub("s-a", A, "America/Sao_Paulo")] });
   assert.equal((await call()).status, 200);
   assert.deepEqual(
@@ -200,20 +200,20 @@ test("fuso inválido guardado não derruba as outras assinaturas", async () => {
   );
 });
 
-test("limpa o registro de entregas antigas", async () => {
+test("prunes old delivery records", async () => {
   const { call, state } = setup();
   await call();
   assert.equal(state.pruned.length, 1);
   assert.ok(state.pruned[0] < new Date("2026-11-29T11:02:00Z"));
 });
 
-test("sem assinaturas não consulta tarefas", async () => {
+test("without subscriptions it does not query tasks", async () => {
   const { call, state } = setup({ subs: [] });
   assert.deepEqual(await (await call()).json(), { sent: 0, failed: 0, removed: 0 });
   assert.deepEqual(state.asked, []);
 });
 
-test("busca só as tarefas dos donos das assinaturas, nos horários da janela de cada fuso", async () => {
+test("queries only the subscription owners' tasks, at the window times of each time zone", async () => {
   const { call, state } = setup();
   await call();
   assert.deepEqual(state.asked, [
@@ -221,7 +221,7 @@ test("busca só as tarefas dos donos das assinaturas, nos horários da janela de
   ]);
 });
 
-test("reserva interrompida antes do envio é retomada depois da margem de expiração", async () => {
+test("a claim interrupted before sending is taken back after the expiry margin", async () => {
   const { call, sent, state } = setup({ subs: [sub("s-a", A, "America/Sao_Paulo")] });
   state.deliveries.set(`s-a|${T1}|${MON}|08:00`, { claimedAt: new Date(Date.parse("2026-11-30T11:02:00Z") - CLAIM_TTL_MS - 1), sentAt: null });
   assert.deepEqual(await (await call()).json(), { sent: 1, failed: 0, removed: 0 });
@@ -229,14 +229,14 @@ test("reserva interrompida antes do envio é retomada depois da margem de expira
   assert.deepEqual(confirmed(state), [`s-a|${T1}|${MON}|08:00`]);
 });
 
-test("reserva recente de outra rodada não é enviada de novo", async () => {
+test("a recent claim from another run is not sent again", async () => {
   const { call, sent, state } = setup({ subs: [sub("s-a", A, "America/Sao_Paulo")] });
   state.deliveries.set(`s-a|${T1}|${MON}|08:00`, { claimedAt: new Date(Date.parse("2026-11-30T11:02:00Z") - CLAIM_TTL_MS + 1000), sentAt: null });
   assert.deepEqual(await (await call()).json(), { sent: 0, failed: 0, removed: 0 });
   assert.equal(sent.length, 0);
 });
 
-test("envia com concorrência limitada", async () => {
+test("sends with limited concurrency", async () => {
   const subs = Array.from({ length: 25 }, (_, i) => sub(`s-${i}`, A, "America/Sao_Paulo"));
   let active = 0;
   let peak = 0;

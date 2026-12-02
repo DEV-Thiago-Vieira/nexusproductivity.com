@@ -15,7 +15,7 @@ const empty = initialState(TODAY);
 const withTasks: AppState = { ...empty, tasks: [task("a")] };
 const meta = (over: Partial<SyncMeta> = {}): SyncMeta => ({ userId: USER, revision: 3, dirty: false, ...over });
 
-test("parseSyncMeta aceita apenas metadados válidos", () => {
+test("parseSyncMeta accepts only valid metadata", () => {
   assert.deepEqual(parseSyncMeta(JSON.stringify(meta())), meta());
   assert.equal(parseSyncMeta(null), null);
   assert.equal(parseSyncMeta("{"), null);
@@ -26,7 +26,7 @@ test("parseSyncMeta aceita apenas metadados válidos", () => {
   assert.equal(parseSyncMeta(JSON.stringify({ ...meta(), dirty: "sim" })), null);
 });
 
-test("hasMeaningfulData ignora um estado vazio", () => {
+test("hasMeaningfulData ignores an empty state", () => {
   assert.equal(hasMeaningfulData(empty), false);
   assert.equal(hasMeaningfulData({ ...empty, showDone: false }), false);
   assert.equal(hasMeaningfulData(withTasks), true);
@@ -34,11 +34,11 @@ test("hasMeaningfulData ignora um estado vazio", () => {
   assert.equal(hasMeaningfulData({ ...empty, history: [{ day: "2026-11-30", count: 1, done: true }] }), true);
 });
 
-test("summarize conta tarefas e objetivos", () => {
+test("summarize counts tasks and goals", () => {
   assert.deepEqual(summarize(withTasks), { tasks: 1, goals: 0 });
 });
 
-test("parseServerState valida a resposta do servidor", () => {
+test("parseServerState validates the server response", () => {
   assert.deepEqual(parseServerState({ state: null, revision: 0 }, TODAY), { state: null, revision: 0 });
   const parsed = parseServerState({ state: withTasks, revision: 4 }, TODAY);
   assert.equal(parsed?.revision, 4);
@@ -50,13 +50,13 @@ test("parseServerState valida a resposta do servidor", () => {
   assert.equal(parseServerState(null, TODAY), null);
 });
 
-test("conta sem dados no servidor: envia o estado local com revisão 0", () => {
+test("account without server data: sends the local state with revision 0", () => {
   const server = { state: null, revision: 0 };
   assert.deepEqual(resolvePull({ meta: null, userId: USER, local: withTasks, server }), { type: "push", baseRevision: 0 });
   assert.deepEqual(resolvePull({ meta: meta(), userId: USER, local: withTasks, server }), { type: "push", baseRevision: 0 });
 });
 
-test("estado ilegível no servidor: envia sobre a revisão atual do servidor, sem provocar conflito", () => {
+test("unreadable server state: sends over the server's current revision without causing a conflict", () => {
   const server = { state: null, revision: 7 };
   assert.deepEqual(resolvePull({ meta: meta(), userId: USER, local: withTasks, server }), { type: "push", baseRevision: 7 });
   assert.deepEqual(resolvePull({ meta: meta({ userId: OTHER }), userId: USER, local: withTasks, server }), {
@@ -65,7 +65,7 @@ test("estado ilegível no servidor: envia sobre a revisão atual do servidor, se
   });
 });
 
-test("dados de outra conta neste aparelho nunca são enviados nem misturados", () => {
+test("data from another account on this device is never sent or mixed", () => {
   const foreign = meta({ userId: OTHER, dirty: true });
   assert.deepEqual(resolvePull({ meta: foreign, userId: USER, local: withTasks, server: { state: null, revision: 0 } }), {
     type: "reset",
@@ -77,22 +77,22 @@ test("dados de outra conta neste aparelho nunca são enviados nem misturados", (
   });
 });
 
-test("primeiro login com dados locais e dados na conta: pergunta", () => {
+test("first sign-in with local data and account data: asks", () => {
   const server = { state: withTasks, revision: 2 };
   assert.deepEqual(resolvePull({ meta: null, userId: USER, local: withTasks, server }), { type: "ask" });
 });
 
-test("primeiro login sem dados locais relevantes: adota a conta", () => {
+test("first sign-in without meaningful local data: adopts the account", () => {
   const server = { state: withTasks, revision: 2 };
   assert.deepEqual(resolvePull({ meta: null, userId: USER, local: empty, server }), { type: "adopt", notify: false });
 });
 
-test("primeiro login com conta vazia: envia os dados locais sobre a revisão atual", () => {
+test("first sign-in with an empty account: sends the local data over the current revision", () => {
   const server = { state: empty, revision: 5 };
   assert.deepEqual(resolvePull({ meta: null, userId: USER, local: withTasks, server }), { type: "push", baseRevision: 5 });
 });
 
-test("mesma revisão: envia se há alterações pendentes, senão nada a fazer", () => {
+test("same revision: sends pending changes, otherwise nothing to do", () => {
   const server = { state: withTasks, revision: 3 };
   assert.deepEqual(resolvePull({ meta: meta({ dirty: true }), userId: USER, local: withTasks, server }), {
     type: "push",
@@ -101,12 +101,12 @@ test("mesma revisão: envia se há alterações pendentes, senão nada a fazer",
   assert.deepEqual(resolvePull({ meta: meta(), userId: USER, local: withTasks, server }), { type: "none" });
 });
 
-test("servidor com revisão diferente e nada pendente aqui: adota e avisa", () => {
+test("server at a different revision and nothing pending here: adopts and notifies", () => {
   const server = { state: withTasks, revision: 7 };
   assert.deepEqual(resolvePull({ meta: meta(), userId: USER, local: empty, server }), { type: "adopt", notify: true });
 });
 
-test("servidor com revisão diferente e alterações pendentes aqui: mescla em vez de descartar", () => {
+test("server at a different revision with pending changes here: merges instead of discarding", () => {
   const server = { state: withTasks, revision: 7 };
   assert.deepEqual(resolvePull({ meta: meta({ dirty: true }), userId: USER, local: empty, server }), { type: "merge" });
 });

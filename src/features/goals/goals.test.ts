@@ -56,26 +56,26 @@ const state = (over: Partial<AppState> = {}): AppState => ({
   ...over,
 });
 
-test("goalProgress: periódica conta cada dia em que vale, do vínculo até o fim", () => {
+test("goalProgress: a periodic task counts every day it applies, from the link to the end", () => {
   const g = goal("g", { start: MON, end: "2026-12-13" });
   const mwf = task("t", { type: "periodic", weekdays: [1, 3, 5], goalId: "g", linkedOn: TODAY } as Partial<Task>);
   const completions = [done("t", MON), done("t", "2026-12-02"), done("t", "2026-12-01")];
   assert.deepEqual(goalProgress(g, [mwf], completions), { done: 2, total: 6 });
 });
 
-test("goalProgress: vínculo feito depois do início conta só a partir do vínculo", () => {
+test("goalProgress: a link made after the start counts only from the link", () => {
   const g = goal("g", { start: "2026-11-01", end: "2026-11-30" });
   const daily = task("t", { type: "periodic", weekdays: ALL_WEEKDAYS, goalId: "g", linkedOn: TODAY } as Partial<Task>);
   assert.deepEqual(goalProgress(g, [daily], [done("t", TODAY)]), { done: 1, total: 4 });
 });
 
-test("goalProgress: a cada X dias segue o calendário da tarefa dentro do período", () => {
+test("goalProgress: every-X-days follows the task's calendar within the period", () => {
   const g = goal("g", { start: MON, end: "2026-12-09" });
   const every3 = task("t", { type: "interval", every: 3, start: "2026-11-29", goalId: "g", linkedOn: MON } as Partial<Task>);
   assert.deepEqual(goalProgress(g, [every3], [done("t", "2026-12-02")]), { done: 1, total: 3 });
 });
 
-test("goalProgress: normal e agendada valem uma ocorrência, mesmo depois de removidas da lista", () => {
+test("goalProgress: normal and scheduled tasks count once, even after leaving the list", () => {
   const g = goal("g");
   const pending = task("n", { goalId: "g", linkedOn: TODAY });
   const scheduled = task("s", { type: "scheduled", date: "2026-12-10", goalId: "g", linkedOn: TODAY } as Partial<Task>);
@@ -83,7 +83,7 @@ test("goalProgress: normal e agendada valem uma ocorrência, mesmo depois de rem
   assert.deepEqual(goalProgress(g, [pending, scheduled], [gone]), { done: 1, total: 3 });
 });
 
-test("goalProgress: ignora tarefas de outros objetivos e conclusões fora do período", () => {
+test("goalProgress: ignores tasks of other goals and completions outside the period", () => {
   const g = goal("g", { start: MON, end: "2026-12-06" });
   const mine = task("a", { type: "periodic", weekdays: [1], goalId: "g", linkedOn: MON } as Partial<Task>);
   const other = task("b", { type: "periodic", weekdays: [1], goalId: "x", linkedOn: MON } as Partial<Task>);
@@ -91,7 +91,7 @@ test("goalProgress: ignora tarefas de outros objetivos e conclusões fora do per
   assert.deepEqual(goalProgress(g, [mine, other], completions), { done: 0, total: 1 });
 });
 
-test("goalState: concluído quando tudo foi feito ou marcado; não alcançado depois do fim", () => {
+test("goalState: done when everything is done or marked; missed after the end", () => {
   const g = goal("g", { start: MON, end: "2026-12-06" });
   const t = task("t", { type: "periodic", weekdays: [1], goalId: "g", linkedOn: MON } as Partial<Task>);
   assert.equal(goalState(g, [t], [], TODAY), "active");
@@ -102,7 +102,7 @@ test("goalState: concluído quando tudo foi feito ou marcado; não alcançado de
   assert.equal(goalState(g, [], [], "2027-01-01"), "missed");
 });
 
-test("progressLabel e timeLabel", () => {
+test("progressLabel and timeLabel", () => {
   assert.equal(progressLabel({ done: 5, total: 13 }, "pt"), "5 de 13 (38%)");
   assert.equal(progressLabel({ done: 0, total: 0 }, "pt"), "Nenhuma tarefa vinculada");
   assert.equal(timeLabel(goal("g", { start: "2026-12-01" }), TODAY, "pt"), "Começa em 4 dias");
@@ -113,7 +113,7 @@ test("progressLabel e timeLabel", () => {
   assert.equal(timeLabel(goal("g", { end: "2026-11-20" }), TODAY, "pt"), "Encerrado");
 });
 
-test("completeGoal marca com a data de hoje", () => {
+test("completeGoal marks it with today's date", () => {
   const goals = completeGoal([goal("a"), goal("b")], "a", TODAY);
   assert.deepEqual(
     goals.map((g) => g.completedOn),
@@ -121,7 +121,7 @@ test("completeGoal marca com a data de hoje", () => {
   );
 });
 
-test("só um objetivo pode estar em destaque", () => {
+test("only one goal can be featured", () => {
   let goals = addGoal([], "a", draft({ featured: true }));
   goals = addGoal(goals, "b", draft({ featured: true }));
   assert.deepEqual(
@@ -141,7 +141,7 @@ test("só um objetivo pode estar em destaque", () => {
   assert.equal(featuredGoal(goals), null);
 });
 
-test("addGoal limpa espaços; updateGoal estende o fim e mantém a conclusão", () => {
+test("addGoal trims spaces; updateGoal extends the end and keeps the completion", () => {
   let goals = addGoal([], "a", draft({ title: "  Renda  " }));
   assert.deepEqual(goals[0], {
     id: "a",
@@ -159,7 +159,7 @@ test("addGoal limpa espaços; updateGoal estende o fim e mantém a conclusão", 
   assert.equal(goals[0].completedOn, TODAY);
 });
 
-test("validação: título, início e fim obrigatórios, fim não antes do início", () => {
+test("validation: title, start and end are required, end not before start", () => {
   assert.ok(isValidGoalDraft(draft()));
   assert.ok(isValidGoalDraft(draft({ start: TODAY, end: TODAY })));
   assert.ok(!isValidGoalDraft(draft({ title: "  " })));
@@ -168,7 +168,7 @@ test("validação: título, início e fim obrigatórios, fim não antes do iníc
   assert.ok(!isValidGoalDraft(draft({ start: "2026-12-02", end: "2026-12-01" })));
 });
 
-test("remover objetivo: tarefas vinculadas continuam, sem vínculo", () => {
+test("removing a goal keeps its linked tasks, unlinked", () => {
   const s = state({
     goals: [goal("g1"), goal("g2")],
     tasks: [task("t1", { goalId: "g1", linkedOn: TODAY }), task("t2", { goalId: "g2", linkedOn: TODAY })],
@@ -187,19 +187,19 @@ test("remover objetivo: tarefas vinculadas continuam, sem vínculo", () => {
   );
 });
 
-test("linkableGoals: objetivos em andamento, mantendo o já vinculado", () => {
-  const goals = [goal("ativo"), goal("feito", { completedOn: TODAY }), goal("vencido", { end: "2026-01-01" })];
+test("linkableGoals: ongoing goals, keeping the one already linked", () => {
+  const goals = [goal("active"), goal("done", { completedOn: TODAY }), goal("expired", { end: "2026-01-01" })];
   assert.deepEqual(
     linkableGoals(goals, [], [], TODAY, null).map((g) => g.id),
-    ["ativo"],
+    ["active"],
   );
   assert.deepEqual(
-    linkableGoals(goals, [], [], TODAY, "feito").map((g) => g.id),
-    ["ativo", "feito"],
+    linkableGoals(goals, [], [], TODAY, "done").map((g) => g.id),
+    ["active", "done"],
   );
 });
 
-test("successMessage: objetivo em destaque com progresso e tempo, ou a frase padrão", () => {
+test("successMessage: featured goal with progress and time, or the default phrase", () => {
   const g = goal("g", { title: "Casa", start: MON, end: "2026-12-07", featured: true });
   const t = task("t", { type: "periodic", weekdays: [1], goalId: "g", linkedOn: MON } as Partial<Task>);
   assert.deepEqual(successMessage([goal("a"), g], [t], [], TODAY, "pt"), {
@@ -214,14 +214,14 @@ test("successMessage: objetivo em destaque com progresso e tempo, ou a frase pad
   });
 });
 
-test("statusLabel: concluído, não alcançado ou o tempo restante", () => {
+test("statusLabel: done, missed or the time left", () => {
   const g = goal("g", { end: "2026-12-31" });
   assert.equal(statusLabel("done", g, TODAY, "pt"), "Concluído");
   assert.equal(statusLabel("missed", g, TODAY, "pt"), "Não alcançado");
   assert.equal(statusLabel("active", g, TODAY, "pt"), "Faltam 34 dias");
 });
 
-test("moveGoal reordena os objetivos", () => {
+test("moveGoal reorders the goals", () => {
   const goals = [goal("a"), goal("b", { featured: true }), goal("c")];
   assert.deepEqual(
     moveGoal(goals, "c", "a").map((g) => g.id),
@@ -229,7 +229,7 @@ test("moveGoal reordena os objetivos", () => {
   );
 });
 
-test("goalHistory: só concluídos e não alcançados, do encerramento mais recente ao mais antigo", () => {
+test("goalHistory: only done and missed goals, from the latest closing to the oldest", () => {
   const t = task("t", { type: "periodic", weekdays: [1], goalId: "auto", linkedOn: MON } as Partial<Task>);
   const n = task("n", { goalId: "once", linkedOn: "2026-11-02" });
   const goals = [
@@ -252,7 +252,7 @@ test("goalHistory: só concluídos e não alcançados, do encerramento mais rece
   );
 });
 
-test("reabrir: limpa a conclusão, exige fim a partir de hoje e guarda o dia da reabertura", () => {
+test("reopening clears the completion, requires an end from today on and stores the reopening day", () => {
   const reopen = (g: Goal, end: string) => reopenGoal(state({ goals: [g] }), g.id, TODAY, end).goals[0];
   const marked = goal("a", { completedOn: "2026-11-20" });
   assert.deepEqual(reopen(marked, marked.end), { ...marked, completedOn: null, reopenedOn: TODAY });
@@ -271,7 +271,7 @@ test("reabrir: limpa a conclusão, exige fim a partir de hoje e guarda o dia da 
   assert.equal(reopenGoal(s, "m", TODAY, "fim"), s);
 });
 
-test("reaberto com tudo feito continua em andamento até o fim e conclui sozinho depois dele", () => {
+test("a reopened goal with everything done stays ongoing until the end and completes itself afterwards", () => {
   const n = task("n", { goalId: "g", linkedOn: "2026-11-02" });
   const completions = [done("n", "2026-11-03", "g", true)];
   const reopened = goal("g", { reopenedOn: TODAY });
@@ -293,7 +293,7 @@ const closure = (over: Partial<GoalClosure> = {}): GoalClosure => ({
   ...over,
 });
 
-test("objetivo encerrado usa o resultado congelado no progresso, no estado, no histórico e no vínculo", () => {
+test("a closed goal uses its frozen result for progress, state, history and linking", () => {
   const g = goal("g", { closed: closure({ state: "missed" }) });
   const t = task("t", { goalId: "g", linkedOn: TODAY });
   assert.deepEqual(goalProgress(g, [t], []), { done: 3, total: 4 });
@@ -305,14 +305,14 @@ test("objetivo encerrado usa o resultado congelado no progresso, no estado, no h
   assert.deepEqual(linkableGoals([g], [], [], TODAY, null), []);
 });
 
-test("closeFinishedGoals congela o resultado dos objetivos que acabaram de encerrar", () => {
+test("closeFinishedGoals freezes the result of goals that just closed", () => {
   const tasks = [
-    task("a", { goalId: "ativo", linkedOn: TODAY }),
+    task("a", { goalId: "active", linkedOn: TODAY }),
     task("b", { goalId: "marcado", linkedOn: "2026-11-02" }),
-    task("c", { type: "periodic", weekdays: [1], goalId: "vencido", linkedOn: "2026-11-02" } as Partial<Task>),
+    task("c", { type: "periodic", weekdays: [1], goalId: "expired", linkedOn: "2026-11-02" } as Partial<Task>),
   ];
-  const goals = [goal("ativo"), goal("marcado", { completedOn: "2026-11-20" }), goal("vencido", { end: "2026-11-10" })];
-  const completions = [done("c", "2026-11-02", "vencido")];
+  const goals = [goal("active"), goal("marcado", { completedOn: "2026-11-20" }), goal("expired", { end: "2026-11-10" })];
+  const completions = [done("c", "2026-11-02", "expired")];
   const s = closeFinishedGoals(state({ tasks, goals, completions }), TODAY);
   assert.equal(s.goals[0].closed, null);
   assert.deepEqual(s.goals[1].closed, { on: "2026-11-20", state: "done", progress: { done: 0, total: 1 }, taskIds: ["b"] });
@@ -320,18 +320,18 @@ test("closeFinishedGoals congela o resultado dos objetivos que acabaram de encer
   assert.deepEqual(
     s.tasks.map((t) => [t.id, t.goalId, t.linkedOn]),
     [
-      ["a", "ativo", TODAY],
+      ["a", "active", TODAY],
       ["b", null, null],
       ["c", null, null],
     ],
   );
   assert.deepEqual(s.completions, completions);
   assert.equal(closeFinishedGoals(s, TODAY), s);
-  const open = state({ goals: [goal("ativo")] });
+  const open = state({ goals: [goal("active")] });
   assert.equal(closeFinishedGoals(open, TODAY), open);
 });
 
-test("closeFinishedGoals: conclusão automática só congela na virada do dia, para desfazer um toque acidental", () => {
+test("closeFinishedGoals: automatic completion only freezes at the day rollover, so an accidental tap can be undone", () => {
   const tasks = [task("a", { goalId: "g", linkedOn: "2026-11-02", doneOn: TODAY })];
   const completions = [done("a", TODAY, "g", true)];
   const s = closeFinishedGoals(state({ tasks, goals: [goal("g")], completions }), TODAY);
@@ -344,7 +344,7 @@ test("closeFinishedGoals: conclusão automática só congela na virada do dia, p
   assert.equal(next.tasks[0].goalId, null);
 });
 
-test("reabrir revincula as tarefas do encerramento que ainda existem e estão sem objetivo", () => {
+test("reopening relinks the closing's tasks that still exist and have no goal", () => {
   const g = goal("g", { completedOn: "2026-11-20", closed: closure({ taskIds: ["livre", "outro", "sumiu"] }) });
   const tasks = [task("livre"), task("outro", { goalId: "h", linkedOn: "2026-11-25" }), task("solta")];
   const s = reopenGoal(state({ goals: [g, goal("h")], tasks }), "g", TODAY, g.end);
@@ -359,7 +359,7 @@ test("reabrir revincula as tarefas do encerramento que ainda existem e estão se
   assert.deepEqual(s.goals[0], { ...g, completedOn: null, reopenedOn: TODAY, closed: null });
 });
 
-test("ao reabrir, o progresso é recalculado: conclusões únicas continuam e recorrentes contam a partir da reabertura", () => {
+test("on reopening, progress is recalculated: one-off completions stay and recurring ones count from the reopening", () => {
   const g = goal("g", { end: "2026-11-10", closed: closure({ state: "missed", on: "2026-11-10", taskIds: ["n", "p"] }) });
   const tasks = [task("n"), task("p", { type: "periodic", weekdays: ALL_WEEKDAYS } as Partial<Task>)];
   const completions = [done("n", "2026-11-03", "g", true), done("p", "2026-11-04", "g")];
@@ -368,19 +368,19 @@ test("ao reabrir, o progresso é recalculado: conclusões únicas continuam e re
   assert.equal(goalState(s.goals[0], s.tasks, s.completions, TODAY), "active");
 });
 
-test("goalProgress: periódica com data de início conta a partir do maior entre início do objetivo, vínculo e início da tarefa", () => {
+test("goalProgress: a periodic task with a start date counts from the latest of goal start, link and task start", () => {
   const g = goal("g", { start: MON, end: "2026-12-13" });
   const daily = task("t", { type: "periodic", weekdays: ALL_WEEKDAYS, start: "2026-12-10", goalId: "g", linkedOn: TODAY } as Partial<Task>);
   assert.deepEqual(goalProgress(g, [daily], [done("t", "2026-12-10")]), { done: 1, total: 4 });
 });
 
-test("endsBeforeToday: avisa quando o fim escolhido já passou", () => {
+test("endsBeforeToday: warns when the chosen end has passed", () => {
   assert.ok(endsBeforeToday(draft({ end: "2026-11-26" }), TODAY));
   assert.ok(!endsBeforeToday(draft({ end: TODAY }), TODAY));
   assert.ok(!endsBeforeToday(draft({ end: "x" }), TODAY));
 });
 
-test("encerrar tira o destaque e reabrir não o devolve", () => {
+test("closing removes the feature and reopening does not restore it", () => {
   const s = closeFinishedGoals(state({ goals: [goal("g", { featured: true, completedOn: "2026-11-20" })] }), TODAY);
   assert.equal(s.goals[0].featured, false);
   assert.equal(featuredGoal(s.goals), null);
@@ -389,7 +389,7 @@ test("encerrar tira o destaque e reabrir não o devolve", () => {
   assert.equal(reopened.goals[0].featured, false);
 });
 
-test("rótulos de objetivo em inglês e espanhol", () => {
+test("goal labels in English and Spanish", () => {
   assert.equal(progressLabel({ done: 5, total: 13 }, "en"), "5 of 13 (38%)");
   assert.equal(progressLabel({ done: 0, total: 0 }, "en"), "No linked tasks");
   assert.equal(progressLabel({ done: 5, total: 13 }, "es"), "5 de 13 (38%)");
@@ -408,7 +408,7 @@ test("rótulos de objetivo em inglês e espanhol", () => {
   assert.equal(statusLabel("missed", g, TODAY, "es"), "No alcanzado");
 });
 
-test("successMessage: frase padrão no idioma escolhido", () => {
+test("successMessage: default phrase in the chosen language", () => {
   assert.deepEqual(successMessage([], [], [], TODAY, "en"), {
     type: "quote",
     text: "Doing the minimum every day beats doing a lot and never finishing anything.",

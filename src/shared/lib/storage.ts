@@ -18,13 +18,6 @@ export function initialState(today: DayKey): AppState {
 
 const isWeekday = (v: unknown): v is Weekday => Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 6;
 
-/**
- * Valida uma tarefa salva e a converte para o formato atual.
- * - v1.0: `recurring` (todo dia) vira `periodic` com todos os dias marcados.
- * - Sem `priority` (antes da prioridade existir): periódicas eram as que valiam para a
- *   sequência, então viram prioritárias; normais e agendadas não.
- * Retorna null se o valor for inválido.
- */
 export function migrateTask(value: unknown): Task | null {
   if (typeof value !== "object" || value === null) return null;
   const t = value as Record<string, unknown>;

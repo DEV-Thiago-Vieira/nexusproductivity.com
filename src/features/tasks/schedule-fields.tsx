@@ -1,15 +1,27 @@
-import { useState } from "react";
-import { type DayKey, addDays, weekdayNames } from "@/shared/lib/dates.ts";
-import { ALL_WEEKDAYS, kindOf, MAX_INTERVAL, MIN_INTERVAL, toggleWeekday, type Kind } from "@/features/tasks/schedule.ts";
+import { useEffect, useState } from "react";
+import { type DayKey, addDays, toTimeKey, weekdayNames } from "@/shared/lib/dates.ts";
+import { ALL_WEEKDAYS, kindOf, MAX_INTERVAL, MIN_INTERVAL, firstDayOf, pastIssue, toggleWeekday, type Kind } from "@/features/tasks/schedule.ts";
 import type { Schedule, Weekday } from "@/shared/lib/types.ts";
 import { useLocale, useT } from "@/i18n/provider";
 import { FlagIcon } from "@/shared/ui/icons";
-import { SMALL_INPUT } from "@/shared/ui/ui";
+import { ALERT, SMALL_INPUT } from "@/shared/ui/ui";
 
 export type PeriodicMode = "weekdays" | "interval";
 
-/** Rascunho do agendamento em um formulário; guarda dias, intervalo e data mesmo ao trocar de tipo. */
-export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "normal" }) {
+const CLOCK_MS = 15_000;
+
+function useClock() {
+  const [now, setNow] = useState(() => toTimeKey(new Date()));
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(toTimeKey(new Date())), CLOCK_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
+}
+
+export function useScheduleDraft(today: DayKey, saved?: Schedule) {
+  const initial: Schedule = saved ?? { type: "normal" };
+  const now = useClock();
   const [kind, setKind] = useState<Kind>(kindOf(initial.type));
   const [mode, setMode] = useState<PeriodicMode>(initial.type === "interval" ? "interval" : "weekdays");
   const [weekdays, setWeekdays] = useState<Weekday[]>(
@@ -32,13 +44,35 @@ export function useScheduleDraft(today: DayKey, initial: Schedule = { type: "nor
           : { type: "periodic", weekdays, ...(start ? { start } : {}), ...withTime }
         : { type: "normal" };
 
-  return { schedule, kind, mode, time, setKind, setMode, setWeekdays, setEvery, setStart, setDate, setTime };
+  const issue = pastIssue(schedule, saved ?? null, today, now);
+  const savedDay = saved && firstDayOf(saved);
+  const minDay = savedDay !== undefined && savedDay < today ? undefined : today;
+
+  return { schedule, kind, mode, time, issue, minDay, setKind, setMode, setWeekdays, setEvery, setStart, setDate, setTime };
 }
 
 export type ScheduleDraft = ReturnType<typeof useScheduleDraft>;
 
-/** Campos do tipo escolhido: dias da semana ou intervalo (periódica), data (agendada). */
 export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
+  return (
+    <>
+      <ScheduleInputs draft={draft} />
+      <PastNotice draft={draft} />
+    </>
+  );
+}
+
+function PastNotice({ draft }: { draft: ScheduleDraft }) {
+  const f = useT().scheduleForm;
+  if (!draft.issue) return null;
+  return (
+    <p role="alert" className={`${ALERT} mt-2`}>
+      {draft.issue === "date" ? f.pastDate : f.pastTime}
+    </p>
+  );
+}
+
+function ScheduleInputs({ draft }: { draft: ScheduleDraft }) {
   const { schedule } = draft;
   const locale = useLocale();
   const f = useT().scheduleForm;
@@ -129,6 +163,7 @@ export function ScheduleFields({ draft }: { draft: ScheduleDraft }) {
           <input
             type="date"
             required
+            min={draft.minDay}
             value={schedule.date}
             onChange={(e) => draft.setDate(e.target.value)}
             className={SMALL_INPUT}
@@ -151,6 +186,7 @@ function StartField({ draft, value, optional = false }: { draft: ScheduleDraft; 
         <input
           type="date"
           required={!optional}
+          min={draft.minDay}
           value={value}
           onChange={(e) => draft.setStart(e.target.value)}
           className={SMALL_INPUT}
@@ -201,7 +237,6 @@ function TimeField({ draft }: { draft: ScheduleDraft }) {
   );
 }
 
-/** Liga/desliga a prioridade: as prioritárias do dia decidem a sequência. */
 export function PriorityToggle({
   value,
   onChange,

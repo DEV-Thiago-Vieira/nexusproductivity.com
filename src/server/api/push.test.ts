@@ -44,48 +44,48 @@ function setup(userId: string | null, publicKey: string | null = PUBLIC_KEY) {
   return { stored, users, key: handlers.key, post: (body: unknown) => send("POST", body), del: (body: unknown) => send("DELETE", body) };
 }
 
-test("chave pública: 200 com a chave, 503 quando o push não está configurado", async () => {
+test("public key: 200 with the key, 503 when push is not configured", async () => {
   const res = setup(null).key();
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { publicKey: PUBLIC_KEY });
   assert.equal(setup(null, null).key().status, 503);
 });
 
-test("sem push configurado: assinar e cancelar respondem 503 sem gravar", async () => {
+test("without push configured: subscribe and unsubscribe answer 503 without saving", async () => {
   const { stored, post, del } = setup(A, null);
   assert.equal((await post(valid())).status, 503);
   assert.equal((await del({ endpoint: ENDPOINT })).status, 503);
   assert.equal(stored.size, 0);
 });
 
-test("sem sessão: 401 e nada é gravado", async () => {
+test("no session: 401 and nothing is saved", async () => {
   const { stored, post, del } = setup(null);
   assert.equal((await post(valid())).status, 401);
   assert.equal((await del({ endpoint: ENDPOINT })).status, 401);
   assert.equal(stored.size, 0);
 });
 
-test("conta que não existe mais recebe 401", async () => {
+test("an account that no longer exists gets 401", async () => {
   const { stored, post } = setup("cccccccc-0000-4000-8000-000000000000");
   assert.equal((await post(valid())).status, 401);
   assert.equal(stored.size, 0);
 });
 
-test("assinatura válida é salva para o usuário da sessão, com fuso canônico e sem campos extras", async () => {
+test("a valid subscription is saved for the session user, with a canonical time zone and no extra fields", async () => {
   const { stored, post } = setup(A);
   const res = await post(valid({ userId: B, timeZone: "utc", locale: "pt", extra: "x" }));
   assert.equal(res.status, 204);
   assert.deepEqual(stored.get(ENDPOINT), { userId: A, endpoint: ENDPOINT, p256dh: P256DH, auth: AUTH, timeZone: "UTC" });
 });
 
-test("chaves com padding base64 são normalizadas", async () => {
+test("keys with base64 padding are normalized", async () => {
   const { stored, post } = setup(A);
   assert.equal((await post(valid({ keys: { p256dh: `${P256DH}=`, auth: `${AUTH}==` } }))).status, 204);
   assert.equal(stored.get(ENDPOINT)?.p256dh, P256DH);
   assert.equal(stored.get(ENDPOINT)?.auth, AUTH);
 });
 
-test("serviços de push conhecidos são aceitos", async () => {
+test("known push services are accepted", async () => {
   const { stored, post } = setup(A);
   for (const endpoint of [
     "https://fcm.googleapis.com/fcm/send/x",
@@ -98,7 +98,7 @@ test("serviços de push conhecidos são aceitos", async () => {
   assert.equal(stored.size, 4);
 });
 
-test("assinatura inválida devolve 400 sem gravar", async () => {
+test("an invalid subscription returns 400 without saving", async () => {
   const { stored, post } = setup(A);
   const shortKey = Buffer.concat([Buffer.from([4]), Buffer.alloc(10)]).toString("base64url");
   const notUncompressed = Buffer.concat([Buffer.from([2]), Buffer.alloc(64)]).toString("base64url");
@@ -113,7 +113,7 @@ test("assinatura inválida devolve 400 sem gravar", async () => {
     valid({ endpoint: "https://fcm.googleapis.com:8443/x" }),
     valid({ endpoint: "https://user:pw@fcm.googleapis.com/x" }),
     valid({ endpoint: `https://fcm.googleapis.com/${"x".repeat(2048)}` }),
-    valid({ endpoint: "não é url" }),
+    valid({ endpoint: "not a url" }),
     valid({ keys: { p256dh: shortKey, auth: AUTH } }),
     valid({ keys: { p256dh: notUncompressed, auth: AUTH } }),
     valid({ keys: { p256dh: P256DH, auth: "a+b/c" } }),
@@ -129,11 +129,11 @@ test("assinatura inválida devolve 400 sem gravar", async () => {
   assert.equal(stored.size, 0);
 });
 
-test("corpo grande demais devolve 413", async () => {
+test("a body that is too large returns 413", async () => {
   assert.equal((await setup(A).post(valid({ padding: "x".repeat(10_000) }))).status, 413);
 });
 
-test("cancelar remove só a assinatura do próprio usuário", async () => {
+test("unsubscribing removes only the user's own subscription", async () => {
   const a = setup(A);
   await a.post(valid());
   const other = "https://fcm.googleapis.com/fcm/send/de-b";
@@ -145,7 +145,7 @@ test("cancelar remove só a assinatura do próprio usuário", async () => {
   assert.equal((await a.del({ endpoint: ENDPOINT })).status, 204);
 });
 
-test("cancelar com corpo inválido devolve 400", async () => {
+test("unsubscribing with an invalid body returns 400", async () => {
   const { del } = setup(A);
   for (const body of ["{", {}, { endpoint: 3 }, { endpoint: "x" }, { endpoint: `https://a.co/${"x".repeat(2048)}` }]) {
     assert.equal((await del(body)).status, 400, JSON.stringify(body)?.slice(0, 80));

@@ -1,4 +1,3 @@
-/** Chave de dia no horário local, no formato "YYYY-MM-DD". Ordenável como string. */
 import { HTML_LANG, type Locale } from "../../i18n/locales.ts";
 
 export type DayKey = string;
@@ -25,7 +24,6 @@ export function isDayKey(value: unknown): value is DayKey {
   return typeof value === "string" && DAY_KEY.test(value) && toDayKey(fromDayKey(value)) === value;
 }
 
-/** Dias de `from` até `to` (negativo se `to` vier antes). Independe de horário de verão. */
 export function daysBetween(from: DayKey, to: DayKey): number {
   const utc = (k: DayKey) => {
     const [y, m, d] = k.split("-").map(Number);
@@ -34,12 +32,10 @@ export function daysBetween(from: DayKey, to: DayKey): number {
   return Math.round((utc(to) - utc(from)) / 86_400_000);
 }
 
-/** Dia da semana local (0 = domingo … 6 = sábado). */
 export function weekdayOf(key: DayKey): number {
   return fromDayKey(key).getDay();
 }
 
-/** Milissegundos até a próxima meia-noite local. */
 export function msUntilNextMidnight(now: Date): number {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   return next.getTime() - now.getTime();

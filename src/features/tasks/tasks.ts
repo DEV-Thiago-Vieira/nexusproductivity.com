@@ -8,7 +8,6 @@ export function addTask(tasks: Task[], id: string, draft: TaskDraft, today: DayK
   return placeTask(tasks, { id, doneOn: null, linkedOn: draft.goalId ? today : null, ...draft }, today);
 }
 
-/** Atualiza texto, prioridade e agendamento; trocar o tipo limpa a conclusão. */
 export function updateTask(tasks: Task[], id: string, draft: TaskDraft, today: DayKey): Task[] {
   const current = tasks.find((t) => t.id === id);
   if (!current) return tasks;
@@ -25,23 +24,16 @@ export function removeTask(tasks: Task[], id: string): Task[] {
   return tasks.filter((t) => t.id !== id);
 }
 
-/** Move a tarefa `id` para a posição da tarefa `overId`, mantendo a ordem das demais. */
 export function moveTask(tasks: Task[], id: string, overId: string): Task[] {
   return moveById(tasks, id, overId);
 }
 
-/**
- * Alterna feita/não feita hoje, registrando a data de conclusão.
- * Periódicas voltam pendentes no próximo dia em que se aplicam;
- * normal e agendada concluídas são removidas na virada do dia (ver rollover).
- */
 export function toggleTask(tasks: Task[], id: string, today: DayKey): Task[] {
   return tasks.map((t) =>
     t.id === id ? { ...t, doneOn: t.doneOn === today ? null : today } : t,
   );
 }
 
-/** Extrai só o agendamento de uma tarefa. */
 export function scheduleOf(task: Task): Schedule {
   if (task.type === "normal") return { type: "normal" };
   const time = task.time === undefined ? {} : { time: task.time };

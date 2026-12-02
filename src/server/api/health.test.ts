@@ -9,7 +9,7 @@ function setup(ping: () => Promise<void>, env: Record<string, string | undefined
   return createHealthHandler({ pingDatabase: ping, version: "2.0.0", env, now: () => NOW, elapsed: () => (clock += 12), timeoutMs: 50 });
 }
 
-test("tudo funcionando: 200, status ok e latência do banco", async () => {
+test("everything working: 200, status ok and database latency", async () => {
   const res = await setup(async () => {})();
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("cache-control"), "no-store");
@@ -21,7 +21,7 @@ test("tudo funcionando: 200, status ok e latência do banco", async () => {
   });
 });
 
-test("banco fora do ar: 503 sem expor a mensagem de erro", async () => {
+test("database down: 503 without exposing the error message", async () => {
   const res = await setup(async () => {
     throw new Error("Access denied for user secret@host");
   })();
@@ -32,13 +32,13 @@ test("banco fora do ar: 503 sem expor a mensagem de erro", async () => {
   assert.doesNotMatch(JSON.stringify(body), /secret|denied/);
 });
 
-test("banco lento demais conta como fora do ar", async () => {
+test("a database that is too slow counts as down", async () => {
   const res = await setup(() => new Promise(() => {}))();
   assert.equal(res.status, 503);
   assert.equal((await res.json()).checks.database.ok, false);
 });
 
-test("sem segredo de login: degradado; sem Google: login ok mas google false", async () => {
+test("no auth secret: degraded; no Google: auth ok but google false", async () => {
   const noSecret = await (await setup(async () => {}, {})()).json();
   assert.equal(noSecret.status, "degraded");
   assert.deepEqual(noSecret.checks.auth, { ok: false, google: false });

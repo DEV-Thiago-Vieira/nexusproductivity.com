@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { watchReconnect } from "./session-recovery.ts";
 
-test("watchReconnect busca a sessão de novo quando a conexão volta e a sessão está ausente", async () => {
+test("watchReconnect fetches the session again when the connection returns and the session is missing", async () => {
   const target = new EventTarget();
   let calls = 0;
   const stop = watchReconnect(target, "unauthenticated", async () => void calls++);
@@ -14,7 +14,7 @@ test("watchReconnect busca a sessão de novo quando a conexão volta e a sessão
   assert.equal(calls, 2);
 });
 
-test("watchReconnect não faz nada com sessão ativa ou ainda carregando", () => {
+test("watchReconnect does nothing with an active or loading session", () => {
   const target = new EventTarget();
   let calls = 0;
   for (const status of ["authenticated", "loading"]) {
@@ -25,7 +25,7 @@ test("watchReconnect não faz nada com sessão ativa ou ainda carregando", () =>
   assert.equal(calls, 0);
 });
 
-test("watchReconnect engole falhas da nova tentativa", async () => {
+test("watchReconnect swallows retry failures", async () => {
   const target = new EventTarget();
   let failed = false;
   const stop = watchReconnect(target, "unauthenticated", () => {

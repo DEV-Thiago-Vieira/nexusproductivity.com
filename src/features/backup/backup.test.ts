@@ -12,38 +12,38 @@ const sample: AppState = {
   tasks: [{ id: ID, text: "Ler", priority: true, type: "normal", doneOn: null, goalId: null, linkedOn: null }],
 };
 
-test("o backup leva o app, a versão do formato, a data e o estado", () => {
+test("the backup carries the app, the format version, the date and the state", () => {
   const backup = JSON.parse(createBackup(sample, new Date("2026-12-01T15:00:00.000Z")));
   assert.deepEqual(backup, { app: "nexus", format: 1, exportedAt: "2026-12-01T15:00:00.000Z", state: sample });
 });
 
-test("o nome do arquivo usa a data do dia", () => {
+test("the file name uses today's date", () => {
   assert.equal(backupFileName(TODAY), "nexus-backup-2026-12-01.json");
 });
 
-test("um backup exportado volta igual ao importar", () => {
+test("an exported backup comes back unchanged when imported", () => {
   const result = parseBackup(createBackup(sample, new Date()), TODAY);
   assert.ok("state" in result);
   assert.deepEqual(result.state, sample);
   assert.deepEqual(result.summary, { tasks: 1, goals: 0 });
 });
 
-test("arquivos que não são backups do Nexus são recusados", () => {
+test("files that are not Nexus backups are rejected", () => {
   for (const text of ["", "{", "[]", "null", JSON.stringify({ app: "outro", format: 1, state: sample }), JSON.stringify({ app: "nexus", format: 99, state: sample })]) {
     assert.deepEqual(parseBackup(text, TODAY), { error: "invalid" }, text.slice(0, 40));
   }
 });
 
-test("estado corrompido dentro do backup é recusado", () => {
+test("a corrupted state inside the backup is rejected", () => {
   const broken = JSON.stringify({ app: "nexus", format: 1, state: { tasks: "x" } });
   assert.deepEqual(parseBackup(broken, TODAY), { error: "invalid" });
 });
 
-test("arquivos grandes demais são recusados antes de ler", () => {
+test("files that are too large are rejected before reading", () => {
   assert.deepEqual(parseBackup("x".repeat(BACKUP_MAX_BYTES + 1), TODAY), { error: "tooLarge" });
 });
 
-test("ids antigos que não são UUID são convertidos ao importar", () => {
+test("old ids that are not UUIDs are converted on import", () => {
   const old = { ...sample, tasks: [{ ...sample.tasks[0], id: "abc123" }] };
   const result = parseBackup(JSON.stringify({ app: "nexus", format: 1, exportedAt: "x", state: old }), TODAY);
   assert.ok("state" in result);
